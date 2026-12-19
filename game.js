@@ -723,7 +723,14 @@ function lightScene(home) {
 }
 const order = [0, 1, 2, 3, 4];
 renderer.domElement.addEventListener("click", (e) => {
-  if (mode !== "home" || cam.aspect < 1.08) return;
+  if (mode !== "home" || viewer.visible) return;
+  if (
+    Math.abs(e.clientX - innerWidth * 0.5) < innerHeight * 0.188 &&
+    e.clientY > innerHeight * 0.31 &&
+    e.clientY < innerHeight * 0.742
+  )
+    return viewer.toggle();
+  if (cam.aspect < 1.08) return;
   const dx = e.clientX - innerWidth * 0.5,
     dy = e.clientY / innerHeight;
   if (
@@ -943,6 +950,7 @@ function row() {
 }
 function start() {
   if (mode === "run") return;
+  if (viewer.visible) viewer.toggle();
   if (window.AudioContext) {
     audio ??= new AudioContext();
     audio.resume().catch(() => {});
@@ -1016,6 +1024,21 @@ function move(d) {
 }
 onkeydown = (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || $("book").open) return;
+  if (mode === "home" && e.key === "v" && !e.repeat) return viewer.toggle();
+  if (viewer.visible) {
+    if (e.repeat) return;
+    if (e.key === "Escape") return viewer.toggle();
+    if (e.key === " " || e.key === "Enter") {
+      if (
+        e.target instanceof HTMLButtonElement &&
+        e.target.matches(":focus-visible")
+      )
+        return;
+      e.preventDefault();
+      return viewer.swap();
+    }
+    if (e.key === "c" || e.key === "r") return;
+  }
   if (mode === "home" && e.key === "c") return $("course").click();
   if (mode === "home" && e.key === "r") return $("records").click();
   if (
@@ -1046,6 +1069,7 @@ onblur = () => {
 let touch;
 window.ontouchstart = (e) => {
   touch =
+    !viewer.visible &&
     !$("book").open &&
     e.touches.length === 1 &&
     (mode === "lost" || mode === "home" || !e.target.closest?.("button"))
@@ -1645,6 +1669,7 @@ let choice = 4,
 const cup = makeCup(),
   wing = wingCrest(),
   finishGate = finishLine();
+const viewer = makeViewer(renderer.domElement);
 select(0);
 let army = Array.from({ length: 8 }, () => bindTitan(colossus.clone(), 5));
 // All eight runners share one draw per moving part. The source rigs supply
@@ -1695,7 +1720,7 @@ function select(d) {
   choice = order[(order.indexOf(choice) + d + order.length) % order.length];
   clear();
 
-  $("map").textContent = powers[choice];
+  viewer.refresh();
   Array.from($("pips").children).forEach((pip, i) =>
     pip.classList.toggle("on", i === choice),
   );
@@ -1705,7 +1730,6 @@ function select(d) {
   }
   finishGate.visible = false;
   lightScene(true);
-  $("name").textContent = names[choice];
 }
 $("back").onclick = () => select(0);
 $("next").onclick = () => select(1);
@@ -1953,8 +1977,9 @@ function frame(now) {
     const steps = Math.ceil(dt * 60);
     for (let i = 0; i < steps && mode === "run"; i++) tick(dt / steps);
   }
-  const runner = boost ? activeForm : cast[choice],
-    rum = runner === founder,
+  const closeUp = home && viewer.visible;
+  const runner = closeUp ? viewer.actor : boost ? activeForm : cast[choice],
+    rum = !home && runner === founder,
     human = isHuman(),
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
   for (let a of [...models, monster, pilot, erenChaser]) a.visible = false;
@@ -1991,7 +2016,7 @@ function frame(now) {
     runner.scale.y *= 1 - squash;
     runner.scale.x *= 1 + squash * 0.55;
   }
-  runner.pose(t, !home, home ? 0 : air / 2.7, lean);
+  if (!closeUp) runner.pose(t, !home, home ? 0 : air / 2.7, lean);
   if (!rum && !home) {
     const enemy = human ? erenChaser : pilot,
       close = chasePressure(),
@@ -2077,7 +2102,7 @@ function frame(now) {
     drawTrack(false);
   }
   let narrow = cam.aspect < 0.85;
-  if (home) lineup(runner, cam.aspect < 1.08);
+  if (home && !closeUp) lineup(runner, cam.aspect < 1.08);
 
   if (mode === "run")
     wideShot += ((rum ? 1 : 0) - wideShot) * (1 - Math.exp(-dt * 10));
@@ -2102,6 +2127,7 @@ function frame(now) {
     scoutCamera.rotation.x = -0.437;
     scoutCamera.updateProjectionMatrix();
   }
+  if (closeUp) viewer.pose(runner, dt);
   land.rotation.y = frontView ? pi : 0;
   document.body.classList.toggle("reversed", frontView);
   cam.updateProjectionMatrix();

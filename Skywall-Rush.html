@@ -853,6 +853,74 @@ body:not(.studio):has(#menu:not([hidden])) header {
     mask-image: linear-gradient(90deg, #000, transparent 20% 80%, #000);
   }
 }
+#plate {
+  position: relative;
+  padding: 0;
+}
+#plate svg {
+  position: absolute;
+  right: 1.1em;
+  top: 1.1em;
+  width: 2.3em;
+  height: 2.3em;
+  color: #c6ebff;
+  filter: drop-shadow(0 1px #111b34);
+}
+body:not(.viewing) :is(#closeUp, #shift),
+.viewing :is(#go, #logo, #course, nav, #plate svg) {
+  display: none;
+}
+.viewing {
+  background-color: var(--splash);
+  background-image:
+    radial-gradient(circle, #fff3 1px, transparent 1.25px),
+    radial-gradient(ellipse at center, #fffae2 0%, transparent 75%),
+    repeating-conic-gradient(
+      from 8deg at 50% 52%,
+      #fffdde20 0deg 6deg,
+      transparent 6deg 14deg
+    );
+  background-size:
+    5px 5px,
+    cover,
+    cover;
+}
+.viewing canvas {
+  cursor: grab;
+}
+.viewing canvas:active {
+  cursor: grabbing;
+}
+#closeUp {
+  position: absolute;
+  top: var(--top);
+  left: var(--edge);
+  font-size: clamp(12px, 2.1vh, 21px);
+  height: var(--key);
+  padding: 0 0.85em;
+}
+#closeUp svg {
+  height: 1em;
+  width: 1em;
+  transform: rotate(180deg);
+  color: var(--gold);
+}
+.viewing #map {
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+}
+.viewing #name {
+  font-size: 3em;
+}
+#shift {
+  font-size: 4.2em;
+  height: 2.11em;
+  width: 9.75em;
+}
+@media (max-height: 520px) {
+  #plate svg {
+    display: none;
+  }
+}
 </style>
 </head>
 <body class="studio">
@@ -911,6 +979,7 @@ body:not(.studio):has(#menu:not([hidden])) header {
 </nav>
 <section id="menu">
 <div id="glints" aria-hidden="true"></div>
+<button id="closeUp" class="minor"><svg><use href="#arrow"/></svg>BACK</button>
 <img id="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NTAgMjUwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNpbHZlciIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iLjQ2IiBzdG9wLWNvbG9yPSIjZmZmZGU5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjQ3IiBzdG9wLWNvbG9yPSIjYzRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjODJjZGZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdW5zaGluZSIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZmFjMCIvPjxzdG9wIG9mZnNldD0iLjIyIiBzdG9wLWNvbG9yPSIjZmZlNjQzIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjUzIiBzdG9wLWNvbG9yPSIjZmZjZTBhIi8+PHN0b3Agb2Zmc2V0PSIuNTQiIHN0b3AtY29sb3I9IiNmZmFlMDAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjZjMTAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cGF0aCBpZD0ic2t5d2FsbCIgZD0iCiAgICAgIE0wIDEwTDEwIDBINTdWMTlIMjNWMjdINDlMNTggMzZWNjZMNDggNzZIMFY1NkgzNFY0OEg5TDAgMzlaCiAgICAgIE02NCAwSDg3VjI4TDEwNCAwSDEzMEwxMDUgMzZMMTI5IDc2SDEwMkw4NyA0OFY3Nkg2NFoKICAgICAgTTEzMiAwSDE1NkwxNjYgMjVMMTc2IDBIMjAwTDE3OCA0NlY3NkgxNTRWNDZaCiAgICAgIE0yMDMgMEgyMjVMMjI5IDQwTDIzOCAwSDI1N0wyNjQgNDBMMjcxIDBIMjkyTDI3NiA3NkgyNTNMMjQ2IDQ0TDIzOSA3NkgyMTVaCiAgICAgIE0zMDMgMEgzMzlMMzU1IDc2SDMzMkwzMzAgNjJIMzEyTDMwOSA3NkgyODZaIE0zMjEgMThMMzE1IDQ0SDMyNloKICAgICAgTTM1OCAwSDM4MVY1Nkg0MTBWNzZIMzU4WiBNNDE2IDBINDM5VjU2SDQ2OVY3Nkg0MTZaIi8+CiAgICA8cGF0aCBpZD0icnVzaCIgZD0iCiAgICAgIE0wIDBINjVMNzggMTNWNTFMNjUgNjJMODIgOTdINDlMMzIgNjRIMjlWOTdIMFogTTI5IDIzVjQySDQ5VjIzWgogICAgICBNODYgMEgxMTZWNzFIMTM1VjBIMTY1VjgzTDE1MSA5N0gxMDBMODYgODNaCiAgICAgIE0xNzMgMTNMMTg2IDBIMjQ3VjI1SDIwM1YzNUgyMzZMMjQ4IDQ3Vjg0TDIzNSA5N0gxNzNWNzFIMjE3VjYxSDE4NUwxNzMgNTBaCiAgICAgIE0yNTYgMEgyODZWMzRIMzA3VjBIMzM3Vjk3SDMwN1Y2MUgyODZWOTdIMjU2WiIvPgogICAgPGcgaWQ9IndpbmciIHN0cm9rZT0iIzEwMjA0MyI+CiAgICAgIDxwYXRoIHN0cm9rZS13aWR0aD0iMTgiIGZpbGw9IiNmZmYiIGQ9Ik0xNjQgOTlMMTYgNjZRMjIgOTMgNTcgMTEwTDM3IDEwNVE1MiAxMzcgOTIgMTQ0TDc1IDE0M1E5MyAxNzAgMTQ0IDE3MEwyMTUgMTY4WiIvPgogICAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjUiIGZpbGw9InVybCgjc2lsdmVyKSIgZD0iTTE3MSAxMTBMMTYgNjZRMjMgOTQgNjEgMTA0TDE0NiAxMjdMNDIgMTA5UTYzIDEzNyAxMDIgMTQxTDE1MSAxNDhMODMgMTQ1UTExMCAxNzEgMTc1IDE2NUwyMjEgMTY0WiIvPgogICAgICA8cGF0aCBmaWxsPSIjZWYzYzIyIiBzdHJva2Utd2lkdGg9IjgiIGQ9Ik0yMDIgMTE5TDExMiAxMDlMMTQxIDEzMEwxMTYgMTM2TDE0NyAxNTFMMTI0IDE2MkwxOTMgMTc3WiIvPgogICAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmQ3MjYiIGQ9Ik0xNzYgMTMyTDE0MSAxMjFMMTY0IDE0NEwxNDYgMTQyTDE4NSAxNjNaIi8+CiAgICA8L2c+CiAgICA8cGF0aCBpZD0ic3BhcmsiIGZpbGw9IiNmZmZlZDkiIHN0cm9rZT0iIzE0MjEzYSIgc3Ryb2tlLXdpZHRoPSIzIiBkPSJNMCAtMjFRMiAtMiAxNyAwUTIgMiAwIDIxUS0yIDIgLTE3IDBRLTIgLTIgMCAtMjFaIi8+CiAgPC9kZWZzPgogIDxnIHRyYW5zZm9ybT0icm90YXRlKC00IDMyNSAxMjApIj4KICAgIDx1c2UgaHJlZj0iI3dpbmciLz48dXNlIGhyZWY9IiN3aW5nIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NTApIHNjYWxlKC0xIDEpIi8+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDMgMjgpIHNrZXdYKC0xMCkiPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiMxMTIyNDUiIHN0cm9rZS13aWR0aD0iMjEiIHk9IjEwIi8+CiAgICAgIDx1c2UgaHJlZj0iI3NreXdhbGwiIHN0cm9rZT0iIzExMjI0NSIgc3Ryb2tlLXdpZHRoPSIyMCIvPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiMyMzU3OTMiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0iIzIzNTc5MyIgeT0iOCIvPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiMxMzIyNGEiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0iIzEzMjI0YSIgeT0iNCIvPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0idXJsKCNzaWx2ZXIpIi8+CiAgICA8L2c+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjIgMTA0KSBza2V3WCgtMTIpIHNjYWxlKDEuMDQgLjg4KSI+CiAgICAgIDx1c2UgaHJlZj0iI3J1c2giIHN0cm9rZT0iIzBkMWI0MSIgc3Ryb2tlLXdpZHRoPSIyMyIgeT0iMTEiLz4KICAgICAgPHVzZSBocmVmPSIjcnVzaCIgc3Ryb2tlPSIjMGQxYjQxIiBzdHJva2Utd2lkdGg9IjIxIi8+CiAgICAgIDx1c2UgaHJlZj0iI3J1c2giIHN0cm9rZT0iI2NiMzAxNSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSIjY2IzMDE1IiB5PSIxMCIvPgogICAgICA8dXNlIGhyZWY9IiNydXNoIiBzdHJva2U9IiM0NTE3MmQiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0iIzQ1MTcyZCIgeT0iNCIvPgogICAgICA8dXNlIGhyZWY9IiNydXNoIiBzdHJva2U9IiNmZmY5YWUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJ1cmwoI3N1bnNoaW5lKSIvPgogICAgPC9nPgogICAgPHBhdGggZmlsbD0iIzEzMjE0NCIgZD0iTTE1MCAxOTdINDc2TDQ0OSAyMzVIMTc1WiIvPgogICAgPHBhdGggZmlsbD0iI2ViMzIyOCIgZD0iTTE1OSAxOThINDY4TDQ0NyAyMjhIMTc5WiIvPgogICAgPHRleHQgeD0iMzE0IiB5PSIyMjEiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSGlyYWdpbm8gS2FrdSBHb3RoaWMgUHJvTiwgWXUgR290aGljLCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMjAiIGxldHRlci1zcGFjaW5nPSIzIj7jgrnjgqvjgqTjgqbjgqnjg7zjg6sg44Op44OD44K344OlPC90ZXh0PgogICAgPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg3IDMxKSIvPgogICAgPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyNyAxNDYpIHNjYWxlKDEuMikiLz4KICAgIDx1c2UgaHJlZj0iI3NwYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1ODkgNDIpIHNjYWxlKC44KSIvPgogICAgPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExNyAxODQpIHNjYWxlKC42KSIvPgogIDwvZz4KPC9zdmc+Cg==" alt="Skywall Rush">
 <div id="scorecard">
 <h1 id="titleText">PAUSED</h1>
@@ -919,10 +988,12 @@ body:not(.studio):has(#menu:not([hidden])) header {
 <footer>
 <div id="picker">
 <button id="prev" class="round" aria-label="Previous runner"><svg><use href="#arrow"/></svg></button>
-<div id="plate" aria-live="polite"><div id="name">Attack Titan</div><div id="map"></div></div>
+<button id="plate" type="button" aria-expanded="false" aria-live="polite"><span id="name">Attack Titan</span><span id="map"></span>
+<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M17 17L25 25M7 11H15"/><path class="plus" d="M11 7V15"/></svg></button>
 <button id="next" class="round" aria-label="Next runner"><svg><use href="#arrow"/></svg></button>
 </div>
 <div id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<button id="shift" class="action">TITAN FORM</button>
 <button id="go" class="action">START RUN</button>
 <button id="back" class="minor">CHANGE RUNNER</button>
 </footer>
@@ -1798,7 +1869,19 @@ function coatPanels(trunk, id) {
 <script>// Portrait coordinates run down from the crown in 400 units per model unit.
 // The gaze lives on the face mesh so the lid, ink and cornea stay registered
 // through head turns. No eye meshes, per-frame texture uploads or new passes.
+function trackSkylight(shader) {
+  shader.vertexShader =
+    "varying vec2 headFacing;\n" +
+    shader.vertexShader.replace(
+      "#include <project_vertex>",
+      `
+    #include <project_vertex>
+    headFacing=normalize(normalMatrix[2]).xy;
+  `,
+    );
+}
 const polishedIris = `
+  varying vec2 headFacing;
   float softCircle(vec2 p,float r,float aa){
     return 1.-smoothstep(r-aa,r+aa,length(p));
   }
@@ -1823,10 +1906,10 @@ const polishedIris = `
     vec3 white=mix(vec3(.48,.36,.435),vec3(1.,.967,.928),lightMask);
     vec3 result=mix(white,iris,softCircle(p,1.,aa));
     // One broad skylight, a reflected pin light and a warm bounce.
-    vec2 sky=p+vec2(.32,.36);
+    vec2 sky=p+vec2(.32,.36)+vec2(.26,-.22)*headFacing;
     result+=vec3(.16,.21,.31)*softCircle(sky,.23,.21);
     result=mix(result,vec3(1.28,1.27,1.22),softCircle(sky,.211,aa));
-    result+=vec3(.87,.94,1.)*softCircle(p+vec2(.55,.063),.072,aa);
+    result+=vec3(.87,.94,1.)*softCircle(sky+vec2(.23,-.297),.072,aa);
     result+=vec3(1.,.91,.61)*softCircle(p-vec2(.45,.446),.087,aa);
     return result;
   }
@@ -1898,6 +1981,7 @@ function facePerformance(mat, id, small) {
   const gaze = new T.Vector4(0, 0, 1, spec[10]),
     resolve = { value: 0 };
   mat.onBeforeCompile = (shader) => {
+    trackSkylight(shader);
     Object.assign(shader.uniforms, {
       outerLashes: { value: id === 2 ? 1 : 0 },
       gaze: { value: gaze },
@@ -1956,7 +2040,9 @@ function facePerformance(mat, id, small) {
       : T.MathUtils.smoothstep(t, 2.92, 2.997) *
         (1 - T.MathUtils.smoothstep(t, 3.016, 3.15));
     const glance = Math.tanh(sin(phase * 1.8) * 4);
-    gaze.x = run ? bank * 13 - 26 * yaw : glance * 4.9 - 36 * yaw;
+    gaze.x = run
+      ? bank * 13 - 26 * yaw
+      : glance * 4.9 - 22 * Math.tanh(yaw * 1.7);
     gaze.y = run ? -2 - 5 * lift : 1.7 * cos(phase * 1.6);
     gaze.z =
       (1 - blink) * (run ? 0.91 + 0.09 * lift : 1 + 0.019 * sin(phase * 2.7));
@@ -2027,6 +2113,7 @@ function enamelFace(canvas, type) {
   map.anisotropy = 4;
   const mat = new T.MeshStandardMaterial({ map, roughness: 0.71 });
   mat.onBeforeCompile = (shader) => {
+    trackSkylight(shader);
     Object.assign(shader.uniforms, {
       socket: { value: new T.Vector4(x / w, y / h, rx / w, ry / h) },
       tint: { value: new T.Color(color) },
@@ -2775,8 +2862,10 @@ function titanSculpt(p, type) {
     founder = type === "founder";
   const rings = [
     [0.911, 0, 0],
-    [0.865, 0.334, 0.287],
-    [0.705, 0.564, 0.531],
+    [0.881, 0.236, 0.203],
+    [0.812, 0.422, 0.395],
+    [0.712, 0.564, 0.531],
+    [0.587, 0.667, 0.651],
     [0.425, 0.733, 0.712],
     [0.184, 0.745, 0.738],
     [0.018, 0.734, 0.739],
@@ -5056,6 +5145,124 @@ function finishLine() {
   return gate;
 }
 </script>
+<script>// The showcase reuses the live rigs and materials. It never sets boost,
+// advances the course or spawns followers.
+function makeViewer(canvas) {
+  let visible = false,
+    shifted = false,
+    drag = null,
+    angle = 0,
+    aim = 0;
+  const labels = ["エレン", "アルミン", "ジーク", "ピーク", "進撃の巨人"];
+  const giants = [
+    "進撃の巨人",
+    "超大型巨人",
+    "獣の巨人",
+    "車力の巨人",
+    "始祖の巨人",
+  ];
+  const costumes = [
+    "Attack Titan",
+    "Colossal Titan",
+    "Beast Titan",
+    "Cart Titan",
+    "Founding Titan",
+  ];
+  const colors = ["#00a492", "#1b97dc", "#d48320", "#c55278", "#d44a30"];
+  function refresh() {
+    angle = aim = 0;
+    drag = null;
+    const enlarged = visible && shifted;
+    $("name").textContent = enlarged ? costumes[choice] : names[choice];
+    $("map").textContent = visible
+      ? (shifted ? giants : labels)[choice]
+      : powers[choice];
+    $("plate").setAttribute(
+      "aria-label",
+      (visible ? "Close portrait of " : "View portrait of ") +
+        $("name").textContent,
+    );
+    $("shift").textContent = shifted ? "RUNNER" : "TITAN FORM";
+    $("shift").setAttribute(
+      "aria-label",
+      "Show " + (shifted ? names[choice] : costumes[choice]),
+    );
+    document.body.style.setProperty("--splash", colors[choice]);
+  }
+  function toggle() {
+    if (mode !== "home") return;
+    visible = !visible;
+    shifted = false;
+    touch = null;
+    document.body.classList.toggle("viewing", visible);
+    $("plate").setAttribute("aria-expanded", String(visible));
+    $("plate").blur();
+    studio.visible = !visible;
+    refresh();
+  }
+  function swap() {
+    shifted = !shifted;
+    refresh();
+  }
+  $("plate").onclick = toggle;
+  $("closeUp").onclick = toggle;
+  $("shift").onclick = swap;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!visible || !e.isPrimary) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = e.clientX;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (drag === null || !e.isPrimary) return;
+    aim = T.MathUtils.clamp(
+      ((e.clientX - drag) * 2.9) / Math.min(innerWidth, innerHeight),
+      -1.3,
+      1.3,
+    );
+  });
+  canvas.addEventListener("lostpointercapture", () => {
+    drag = null;
+    aim = 0;
+  });
+  function pose(runner, dt) {
+    angle += (aim - angle) * (1 - Math.exp(-dt * (drag === null ? 6 : 26)));
+    const yaw = angle + 0.128 * sin(time * 0.92);
+    const cartView = runner === cart,
+      beast = runner === ape,
+      bones = runner === founder;
+    // Pivot at the head, including the Cart's long neck and Founder's skull.
+    const z = cartView ? 1.43 : beast ? 0.27 : bones ? 1.47 : 0;
+    runner.scale.setScalar(1);
+    runner.rotation.y = yaw;
+    runner.position.set(-z * sin(yaw), 0, -z * cos(yaw));
+    runner.pose(time * (beast ? 0.97 : 2.15), false);
+    if (beast) {
+      // Keep the small head centred while the massive shoulders see-saw.
+      const body = runner.children[0];
+      runner.position.x += 2.48 * Math.sin(body.rotation.z) * Math.cos(yaw);
+    }
+    const height = cartView ? 1.38 : beast ? 2.43 : bones ? 1.45 : 2.01;
+    const d =
+      (cartView ? 6.67 : beast ? 4.06 : bones ? 4.5 : 5.42) *
+      Math.max(1, (beast ? 0.719 : 0.649) / cam.aspect);
+    cam.position.set(0, height + 0.22, d);
+    cam.rotation.set(-0.043 - 0.22 / d, 0, 0);
+    cam.fov = 32;
+  }
+  return {
+    toggle,
+    swap,
+    pose,
+    refresh,
+    get visible() {
+      return visible;
+    },
+    get actor() {
+      return (shifted ? forms : cast)[choice];
+    },
+  };
+}
+</script>
 <script>"use strict";
 const T = THREE,
   scene = new T.Scene(),
@@ -5781,7 +5988,14 @@ function lightScene(home) {
 }
 const order = [0, 1, 2, 3, 4];
 renderer.domElement.addEventListener("click", (e) => {
-  if (mode !== "home" || cam.aspect < 1.08) return;
+  if (mode !== "home" || viewer.visible) return;
+  if (
+    Math.abs(e.clientX - innerWidth * 0.5) < innerHeight * 0.188 &&
+    e.clientY > innerHeight * 0.31 &&
+    e.clientY < innerHeight * 0.742
+  )
+    return viewer.toggle();
+  if (cam.aspect < 1.08) return;
   const dx = e.clientX - innerWidth * 0.5,
     dy = e.clientY / innerHeight;
   if (
@@ -6001,6 +6215,7 @@ function row() {
 }
 function start() {
   if (mode === "run") return;
+  if (viewer.visible) viewer.toggle();
   if (window.AudioContext) {
     audio ??= new AudioContext();
     audio.resume().catch(() => {});
@@ -6074,6 +6289,21 @@ function move(d) {
 }
 onkeydown = (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || $("book").open) return;
+  if (mode === "home" && e.key === "v" && !e.repeat) return viewer.toggle();
+  if (viewer.visible) {
+    if (e.repeat) return;
+    if (e.key === "Escape") return viewer.toggle();
+    if (e.key === " " || e.key === "Enter") {
+      if (
+        e.target instanceof HTMLButtonElement &&
+        e.target.matches(":focus-visible")
+      )
+        return;
+      e.preventDefault();
+      return viewer.swap();
+    }
+    if (e.key === "c" || e.key === "r") return;
+  }
   if (mode === "home" && e.key === "c") return $("course").click();
   if (mode === "home" && e.key === "r") return $("records").click();
   if (
@@ -6104,6 +6334,7 @@ onblur = () => {
 let touch;
 window.ontouchstart = (e) => {
   touch =
+    !viewer.visible &&
     !$("book").open &&
     e.touches.length === 1 &&
     (mode === "lost" || mode === "home" || !e.target.closest?.("button"))
@@ -6703,6 +6934,7 @@ let choice = 4,
 const cup = makeCup(),
   wing = wingCrest(),
   finishGate = finishLine();
+const viewer = makeViewer(renderer.domElement);
 select(0);
 let army = Array.from({ length: 8 }, () => bindTitan(colossus.clone(), 5));
 // All eight runners share one draw per moving part. The source rigs supply
@@ -6753,7 +6985,7 @@ function select(d) {
   choice = order[(order.indexOf(choice) + d + order.length) % order.length];
   clear();
 
-  $("map").textContent = powers[choice];
+  viewer.refresh();
   Array.from($("pips").children).forEach((pip, i) =>
     pip.classList.toggle("on", i === choice),
   );
@@ -6763,7 +6995,6 @@ function select(d) {
   }
   finishGate.visible = false;
   lightScene(true);
-  $("name").textContent = names[choice];
 }
 $("back").onclick = () => select(0);
 $("next").onclick = () => select(1);
@@ -7011,8 +7242,9 @@ function frame(now) {
     const steps = Math.ceil(dt * 60);
     for (let i = 0; i < steps && mode === "run"; i++) tick(dt / steps);
   }
-  const runner = boost ? activeForm : cast[choice],
-    rum = runner === founder,
+  const closeUp = home && viewer.visible;
+  const runner = closeUp ? viewer.actor : boost ? activeForm : cast[choice],
+    rum = !home && runner === founder,
     human = isHuman(),
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
   for (let a of [...models, monster, pilot, erenChaser]) a.visible = false;
@@ -7049,7 +7281,7 @@ function frame(now) {
     runner.scale.y *= 1 - squash;
     runner.scale.x *= 1 + squash * 0.55;
   }
-  runner.pose(t, !home, home ? 0 : air / 2.7, lean);
+  if (!closeUp) runner.pose(t, !home, home ? 0 : air / 2.7, lean);
   if (!rum && !home) {
     const enemy = human ? erenChaser : pilot,
       close = chasePressure(),
@@ -7135,7 +7367,7 @@ function frame(now) {
     drawTrack(false);
   }
   let narrow = cam.aspect < 0.85;
-  if (home) lineup(runner, cam.aspect < 1.08);
+  if (home && !closeUp) lineup(runner, cam.aspect < 1.08);
 
   if (mode === "run")
     wideShot += ((rum ? 1 : 0) - wideShot) * (1 - Math.exp(-dt * 10));
@@ -7160,6 +7392,7 @@ function frame(now) {
     scoutCamera.rotation.x = -0.437;
     scoutCamera.updateProjectionMatrix();
   }
+  if (closeUp) viewer.pose(runner, dt);
   land.rotation.y = frontView ? pi : 0;
   document.body.classList.toggle("reversed", frontView);
   cam.updateProjectionMatrix();

@@ -62,6 +62,7 @@
 </nav>
 <section id="menu">
 <div id="glints" aria-hidden="true"></div>
+<button id="closeUp" class="minor"><svg><use href="#arrow"/></svg>BACK</button>
 <img id="logo" src="crest.svg" alt="Skywall Rush">
 <div id="scorecard">
 <h1 id="titleText">PAUSED</h1>
@@ -70,10 +71,12 @@
 <footer>
 <div id="picker">
 <button id="prev" class="round" aria-label="Previous runner"><svg><use href="#arrow"/></svg></button>
-<div id="plate" aria-live="polite"><div id="name">Attack Titan</div><div id="map"></div></div>
+<button id="plate" type="button" aria-expanded="false" aria-live="polite"><span id="name">Attack Titan</span><span id="map"></span>
+<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M17 17L25 25M7 11H15"/><path class="plus" d="M11 7V15"/></svg></button>
 <button id="next" class="round" aria-label="Next runner"><svg><use href="#arrow"/></svg></button>
 </div>
 <div id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<button id="shift" class="action">TITAN FORM</button>
 <button id="go" class="action">START RUN</button>
 <button id="back" class="minor">CHANGE RUNNER</button>
 </footer>
@@ -91,6 +94,7 @@
 <script src="bend.js"></script>
 <script src="ink.js"></script>
 <script src="cup.js"></script>
+<script src="viewer.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

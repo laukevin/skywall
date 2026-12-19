@@ -16,9 +16,13 @@ Armin becomes the Colossal Titan, Zeke becomes the Beast Titan, and Pieck become
 
 ## Character art and motion
 
-The nine-second `cast-motion.mp4` preview shows the actual game models at reduced stride speed. The game runs without the video. Each human has an illustrated face with separate open and closed eyes. The Attack, Founding and Colossal Titans have individual painted textures wrapped around sculpted heads. The Cart and Beast keep their dedicated facial geometry.
+Select a figure or its nameplate to see a close-up. Drag to turn the model. Use **Titan Form** and **Runner** to switch between the two forms, or browse with the arrows. Back returns to the lineup. The keyboard shortcuts are V to open the viewer, Space to switch form and Escape to exit. This preview leaves your starting form and power-ups untouched.
 
-`portraits.js` builds the textures locally. `motion.js` controls the two-bone leg solver, elbow movement and fabric folds. The Cart has four independently timed paws, and the Founding Titan moves its ribs in sequence. Hero animation uses the simulation clock so pause and resume preserve the pose.
+[All nine portraits](portraits.jpg) are captured directly from the interactive viewer. The [motion reel](cast-motion.mp4) shows the models at reduced stride speed. Neither file is needed to play.
+
+The portraits combine sculpted facial features with illustrated contours. `portraits.js` paints the skin, cheek details, brows and mouth drawings. `eyes.js` animates the human eyelids and gaze and shades the irises. `titan-art.js` uses painted masks to fit that shader to each Titan. `viewer.js` frames the live models for close inspection.
+
+`motion.js` controls the two-bone leg solver, elbow movement and fabric folds. The Cart has four independently timed paws, and the Founding Titan moves its ribs in sequence. Hero animation uses the simulation clock so pause and resume preserve the pose.
 
 ## Development
 
@@ -33,6 +37,10 @@ deps=$(mktemp -d)
 npm install --prefix "$deps" playwright
 NODE_PATH="$deps/node_modules" node smoke.cjs
 NODE_PATH="$deps/node_modules" node controls.cjs
+NODE_PATH="$deps/node_modules" node wall-cup.cjs
+NODE_PATH="$deps/node_modules" node portraits.cjs --sheet
 ```
 
 The smoke test steers all five runners through 1,850 metres with key events. It checks transformations, hazard interactions, both turn directions and jump timing. The controls test drives Chrome with keyboard and emulated touchscreen input, including pause, retry and the reversed camera.
+
+The portrait test checks all runner and transformation pairings at desktop and phone sizes. Omit `--sheet` to skip writing `portraits.jpg`.

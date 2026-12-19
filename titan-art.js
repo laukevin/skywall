@@ -28,6 +28,7 @@ function enamelFace(canvas, type) {
   map.anisotropy = 4;
   const mat = new T.MeshStandardMaterial({ map, roughness: 0.71 });
   mat.onBeforeCompile = (shader) => {
+    trackSkylight(shader);
     Object.assign(shader.uniforms, {
       socket: { value: new T.Vector4(x / w, y / h, rx / w, ry / h) },
       tint: { value: new T.Color(color) },

@@ -1,7 +1,19 @@
 // Portrait coordinates run down from the crown in 400 units per model unit.
 // The gaze lives on the face mesh so the lid, ink and cornea stay registered
 // through head turns. No eye meshes, per-frame texture uploads or new passes.
+function trackSkylight(shader) {
+  shader.vertexShader =
+    "varying vec2 headFacing;\n" +
+    shader.vertexShader.replace(
+      "#include <project_vertex>",
+      `
+    #include <project_vertex>
+    headFacing=normalize(normalMatrix[2]).xy;
+  `,
+    );
+}
 const polishedIris = `
+  varying vec2 headFacing;
   float softCircle(vec2 p,float r,float aa){
     return 1.-smoothstep(r-aa,r+aa,length(p));
   }
@@ -26,10 +38,10 @@ const polishedIris = `
     vec3 white=mix(vec3(.48,.36,.435),vec3(1.,.967,.928),lightMask);
     vec3 result=mix(white,iris,softCircle(p,1.,aa));
     // One broad skylight, a reflected pin light and a warm bounce.
-    vec2 sky=p+vec2(.32,.36);
+    vec2 sky=p+vec2(.32,.36)+vec2(.26,-.22)*headFacing;
     result+=vec3(.16,.21,.31)*softCircle(sky,.23,.21);
     result=mix(result,vec3(1.28,1.27,1.22),softCircle(sky,.211,aa));
-    result+=vec3(.87,.94,1.)*softCircle(p+vec2(.55,.063),.072,aa);
+    result+=vec3(.87,.94,1.)*softCircle(sky+vec2(.23,-.297),.072,aa);
     result+=vec3(1.,.91,.61)*softCircle(p-vec2(.45,.446),.087,aa);
     return result;
   }
@@ -101,6 +113,7 @@ function facePerformance(mat, id, small) {
   const gaze = new T.Vector4(0, 0, 1, spec[10]),
     resolve = { value: 0 };
   mat.onBeforeCompile = (shader) => {
+    trackSkylight(shader);
     Object.assign(shader.uniforms, {
       outerLashes: { value: id === 2 ? 1 : 0 },
       gaze: { value: gaze },
@@ -159,7 +172,9 @@ function facePerformance(mat, id, small) {
       : T.MathUtils.smoothstep(t, 2.92, 2.997) *
         (1 - T.MathUtils.smoothstep(t, 3.016, 3.15));
     const glance = Math.tanh(sin(phase * 1.8) * 4);
-    gaze.x = run ? bank * 13 - 26 * yaw : glance * 4.9 - 36 * yaw;
+    gaze.x = run
+      ? bank * 13 - 26 * yaw
+      : glance * 4.9 - 22 * Math.tanh(yaw * 1.7);
     gaze.y = run ? -2 - 5 * lift : 1.7 * cos(phase * 1.6);
     gaze.z =
       (1 - blink) * (run ? 0.91 + 0.09 * lift : 1 + 0.019 * sin(phase * 2.7));

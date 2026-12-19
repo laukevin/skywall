@@ -847,3 +847,71 @@ body:not(.studio):has(#menu:not([hidden])) header {
     mask-image: linear-gradient(90deg, #000, transparent 20% 80%, #000);
   }
 }
+#plate {
+  position: relative;
+  padding: 0;
+}
+#plate svg {
+  position: absolute;
+  right: 1.1em;
+  top: 1.1em;
+  width: 2.3em;
+  height: 2.3em;
+  color: #c6ebff;
+  filter: drop-shadow(0 1px #111b34);
+}
+body:not(.viewing) :is(#closeUp, #shift),
+.viewing :is(#go, #logo, #course, nav, #plate svg) {
+  display: none;
+}
+.viewing {
+  background-color: var(--splash);
+  background-image:
+    radial-gradient(circle, #fff3 1px, transparent 1.25px),
+    radial-gradient(ellipse at center, #fffae2 0%, transparent 75%),
+    repeating-conic-gradient(
+      from 8deg at 50% 52%,
+      #fffdde20 0deg 6deg,
+      transparent 6deg 14deg
+    );
+  background-size:
+    5px 5px,
+    cover,
+    cover;
+}
+.viewing canvas {
+  cursor: grab;
+}
+.viewing canvas:active {
+  cursor: grabbing;
+}
+#closeUp {
+  position: absolute;
+  top: var(--top);
+  left: var(--edge);
+  font-size: clamp(12px, 2.1vh, 21px);
+  height: var(--key);
+  padding: 0 0.85em;
+}
+#closeUp svg {
+  height: 1em;
+  width: 1em;
+  transform: rotate(180deg);
+  color: var(--gold);
+}
+.viewing #map {
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+}
+.viewing #name {
+  font-size: 3em;
+}
+#shift {
+  font-size: 4.2em;
+  height: 2.11em;
+  width: 9.75em;
+}
+@media (max-height: 520px) {
+  #plate svg {
+    display: none;
+  }
+}
