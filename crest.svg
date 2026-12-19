@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 250" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="silver" x2="0" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".46" stop-color="#fffde9"/>
+      <stop offset=".47" stop-color="#c4efff"/><stop offset="1" stop-color="#82cdff"/>
+    </linearGradient>
+    <linearGradient id="sunshine" x2="0" y2="1">
+      <stop stop-color="#fffac0"/><stop offset=".22" stop-color="#ffe643"/>
+      <stop offset=".53" stop-color="#ffce0a"/><stop offset=".54" stop-color="#ffae00"/><stop offset="1" stop-color="#ff6c10"/>
+    </linearGradient>
+    <path id="skywall" d="
+      M0 10L10 0H57V19H23V27H49L58 36V66L48 76H0V56H34V48H9L0 39Z
+      M64 0H87V28L104 0H130L105 36L129 76H102L87 48V76H64Z
+      M132 0H156L166 25L176 0H200L178 46V76H154V46Z
+      M203 0H225L229 40L238 0H257L264 40L271 0H292L276 76H253L246 44L239 76H215Z
+      M303 0H339L355 76H332L330 62H312L309 76H286Z M321 18L315 44H326Z
+      M358 0H381V56H410V76H358Z M416 0H439V56H469V76H416Z"/>
+    <path id="rush" d="
+      M0 0H65L78 13V51L65 62L82 97H49L32 64H29V97H0Z M29 23V42H49V23Z
+      M86 0H116V71H135V0H165V83L151 97H100L86 83Z
+      M173 13L186 0H247V25H203V35H236L248 47V84L235 97H173V71H217V61H185L173 50Z
+      M256 0H286V34H307V0H337V97H307V61H286V97H256Z"/>
+    <g id="wing" stroke="#102043">
+      <path stroke-width="18" fill="#fff" d="M164 99L16 66Q22 93 57 110L37 105Q52 137 92 144L75 143Q93 170 144 170L215 168Z"/>
+      <path stroke-width="5" fill="url(#silver)" d="M171 110L16 66Q23 94 61 104L146 127L42 109Q63 137 102 141L151 148L83 145Q110 171 175 165L221 164Z"/>
+      <path fill="#ef3c22" stroke-width="8" d="M202 119L112 109L141 130L116 136L147 151L124 162L193 177Z"/>
+      <path stroke="none" fill="#ffd726" d="M176 132L141 121L164 144L146 142L185 163Z"/>
+    </g>
+    <path id="spark" fill="#fffed9" stroke="#14213a" stroke-width="3" d="M0 -21Q2 -2 17 0Q2 2 0 21Q-2 2 -17 0Q-2 -2 0 -21Z"/>
+  </defs>
+  <g transform="rotate(-4 325 120)">
+    <use href="#wing"/><use href="#wing" transform="translate(650) scale(-1 1)"/>
+    <g transform="translate(103 28) skewX(-10)">
+      <use href="#skywall" stroke="#112245" stroke-width="21" y="10"/>
+      <use href="#skywall" stroke="#112245" stroke-width="20"/>
+      <use href="#skywall" stroke="#235793" stroke-width="4" fill="#235793" y="8"/>
+      <use href="#skywall" stroke="#13224a" stroke-width="5" fill="#13224a" y="4"/>
+      <use href="#skywall" stroke="#fff" stroke-width="2" fill="url(#silver)"/>
+    </g>
+    <g transform="translate(162 104) skewX(-12) scale(1.04 .88)">
+      <use href="#rush" stroke="#0d1b41" stroke-width="23" y="11"/>
+      <use href="#rush" stroke="#0d1b41" stroke-width="21"/>
+      <use href="#rush" stroke="#cb3015" stroke-width="5" fill="#cb3015" y="10"/>
+      <use href="#rush" stroke="#45172d" stroke-width="5" fill="#45172d" y="4"/>
+      <use href="#rush" stroke="#fff9ae" stroke-width="2.5" fill="url(#sunshine)"/>
+    </g>
+    <path fill="#132144" d="M150 197H476L449 235H175Z"/>
+    <path fill="#eb3228" d="M159 198H468L447 228H179Z"/>
+    <text x="314" y="221" fill="#fff" stroke="#fff" stroke-width="1" text-anchor="middle" font-family="Hiragino Kaku Gothic ProN, Yu Gothic, system-ui, sans-serif" font-weight="900" font-size="20" letter-spacing="3">スカイウォール ラッシュ</text>
+    <use href="#spark" transform="translate(87 31)"/>
+    <use href="#spark" transform="translate(527 146) scale(1.2)"/>
+    <use href="#spark" transform="translate(589 42) scale(.8)"/>
+    <use href="#spark" transform="translate(117 184) scale(.6)"/>
+  </g>
+</svg>

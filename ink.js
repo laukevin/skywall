@@ -14,6 +14,7 @@ function inkRenderer(renderer, scene, camera) {
   });
   const uniforms = {
     flip: { value: 0 },
+    displayCase: { value: 0 },
     colorMap: { value: target.texture },
     depthMap: { value: target.depthTexture },
     resolution: { value: size },
@@ -34,7 +35,7 @@ function inkRenderer(renderer, scene, camera) {
       varying vec2 coord;
       uniform sampler2D colorMap,depthMap;
       uniform vec2 resolution;
-      uniform float scale,clock,rush,impact,flip;
+      uniform float scale,clock,rush,impact,flip,displayCase;
       float luma(vec2 p) {
         return sqrt(dot(texture2D(colorMap,p).rgb,vec3(.25,.64,.11)));
       }
@@ -51,6 +52,15 @@ function inkRenderer(renderer, scene, camera) {
         vec2 dx=vec2(1.03*scale/resolution.x,0.);
         vec2 dy=vec2(0.,1.03*scale/resolution.y);
         float z=invZ(p),v=luma(p);
+        if(displayCase>.5 && z<.0007){
+          // Warm die-cut border on the miniatures, transparent over the panorama.
+          vec2 a=dx*3., b=dy*3.;
+          float m=max(max(invZ(p+a),invZ(p-a)),max(invZ(p+b),invZ(p-b)));
+          a=dx*2.; b=dy*2.;
+          m=max(m,max(max(invZ(p+a+b),invZ(p-a-b)),max(invZ(p+a-b),invZ(p-a+b))));
+          gl_FragColor=m>.001? vec4(1.,1.,.94,1.):texture2D(colorMap,p);
+          return;
+        }
         float depthEdge=max(abs(invZ(p-dx)+invZ(p+dx)-2.*z),
                             abs(invZ(p-dy)+invZ(p+dy)-2.*z))/max(z,.002);
         float darkLine=max(abs(luma(p-dx)-luma(p+dx)),abs(luma(p-dy)-luma(p+dy)));
@@ -101,7 +111,8 @@ function inkRenderer(renderer, scene, camera) {
   const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   plane.frustumCulled = false;
   page.add(plane);
-  return (time, rush, impact, scout) => {
+  return (time, rush, impact, scout, home = false) => {
+    uniforms.displayCase.value = home ? 1 : 0;
     uniforms.flip.value = 0;
     uniforms.colorMap.value = target.texture;
     uniforms.depthMap.value = target.depthTexture;

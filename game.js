@@ -2,7 +2,7 @@
 const T = THREE,
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(49, 1, 0.1, 160),
-  renderer = new T.WebGLRenderer({ antialias: false });
+  renderer = new T.WebGLRenderer({ antialias: false, alpha: true });
 document.body.append(renderer.domElement);
 const printFrame = inkRenderer(renderer, scene, cam);
 let impact = 0,
@@ -538,52 +538,22 @@ function drawTrack(home) {
     }
   }
 }
-// Portrait lighting and a seamless blue cyclorama for the character picker.
+// Studio lighting and enamel bases for the character picker.
 const studio = group(),
   platforms = [];
-const paper = document.createElement("canvas");
-paper.width = 1536;
-paper.height = 1024;
-const brush = paper.getContext("2d");
-const tint = brush.createLinearGradient(0, 0, 0, 1024);
-tint.addColorStop(0, "#657ceb");
-tint.addColorStop(0.58, "#89b6ff");
-tint.addColorStop(1, "#6777db");
-brush.fillStyle = tint;
-brush.fillRect(0, 0, 1536, 1024);
-const glow = brush.createRadialGradient(768, 483, 36, 768, 490, 715);
-glow.addColorStop(0, "#c3fcff");
-glow.addColorStop(1, "#96e9ff00");
-brush.fillStyle = glow;
-brush.fillRect(0, 0, 1536, 1024);
-for (const [sx, sy, r] of [
-  [205, 235, 15],
-  [242, 198, 6],
-  [416, 324, 6],
-  [990, 286, 16],
-  [1019, 244, 6],
-  [1300, 272, 10],
-  [192, 741, 13],
-  [1200, 797, 16],
-  [1290, 757, 6],
-  [501, 730, 8],
-  [462, 269, 14],
-  [1065, 750, 7],
-]) {
-  brush.fillStyle = "#fffef1ce";
-  brush.beginPath();
-  brush.moveTo(sx, sy - r * 1.45);
-  for (let i = 0; i < 4; i++)
-    brush.quadraticCurveTo(
-      sx,
-      sy,
-      sx + r * cos((i * pi) / 2),
-      sy + 1.45 * r * sin((i * pi) / 2),
-    );
-  brush.fill();
+// Keep the scenic layer independent of the game's halftone filter.
+for (let i = 0; i < 19; i++) {
+  const glint = document.createElement("i");
+  glint.style.cssText =
+    "left:" +
+    (((i * 43) % 95) + 2) +
+    "%;top:" +
+    (((i * 17) % 66) + 5) +
+    "%;animation-delay:-" +
+    i * 0.76 +
+    "s";
+  $("glints").append(glint);
 }
-const portrait = new T.CanvasTexture(paper);
-portrait.colorSpace = T.SRGBColorSpace;
 const outdoor = scene.background;
 const shadowTex = document.createElement("canvas");
 shadowTex.width = shadowTex.height = 128;
@@ -631,7 +601,7 @@ for (let j = 0; j < 3; j++) {
       96,
     ),
     new T.MeshStandardMaterial({
-      color: j ? 0xa1b5fa : 0xffeed6,
+      color: j ? 0x6497e3 : 0xffdc75,
       roughness: 0.39,
     }),
   );
@@ -640,7 +610,7 @@ for (let j = 0; j < 3; j++) {
   const band = new T.Mesh(
     new T.TorusGeometry(1.364, 0.038, 12, 96),
     new T.MeshStandardMaterial({
-      color: j ? 0x8b9ee5 : gold,
+      color: j ? 0x184683 : 0xe17700,
       metalness: 0.2,
       roughness: 0.31,
     }),
@@ -651,7 +621,13 @@ for (let j = 0; j < 3; j++) {
   const contact = shade(podium, 3.1);
   contact.position.y = -0.304;
   contact.material = softShadow.clone();
-  contact.material.opacity = 0.32;
+  contact.material.opacity = 0.57;
+  const trim = new T.Mesh(
+    new T.TorusGeometry(1.19, 0.032, 8, 80),
+    new T.MeshBasicMaterial({ color: j ? 0xecffff : 0xfff6dc }),
+  );
+  trim.rotation.x = pi / 2;
+  podium.add(trim);
 }
 function vinyl(root) {
   root.traverse((o) => {
@@ -724,7 +700,7 @@ function lightScene(home) {
   if (lastHome === home) return;
   lastHome = home;
   document.body.classList.toggle("studio", home);
-  scene.background = home ? portrait : outdoor;
+  scene.background = home ? null : outdoor;
   studio.visible = home;
   renderer.shadowMap.enabled = home;
   land.visible = !home;
@@ -750,10 +726,14 @@ renderer.domElement.addEventListener("click", (e) => {
 
 function lineup(runner, narrow) {
   const m = order.indexOf(choice);
-  const scale = runner === attack ? 1.146 : 1.104;
+  const scale =
+    (runner === attack ? 1.055 : 1.126) * Math.min(1, cam.aspect * 2.6);
+  const intro = Math.max(0, 1 - (time - selectedAt) * 3.6);
+  runner.position.y = 0.17 * Math.sin(intro * pi);
+  runner.position.x = intro * intro * selectFrom * 0.51;
   runner.scale.setScalar(scale);
   runner.rotation.y = -0.095 + 0.15 * sin(time * 0.89);
-  platforms[0].scale.setScalar(1.1);
+  platforms[0].scale.setScalar(Math.min(1.1, cam.aspect * 2.65));
   for (let j = 1; j <= 2; j++) {
     const side = j === 1 ? -1 : 1,
       neighbor = cast[order[(m + side + order.length) % order.length]],
@@ -761,7 +741,7 @@ function lineup(runner, narrow) {
     pod.visible = !narrow;
     if (narrow) continue;
     const dx = side * Math.min(3.58, cam.aspect * 2.41);
-    pod.position.set(dx, 0.02, -1.2);
+    pod.position.set(dx, -0.12, -1.2);
     pod.scale.setScalar(0.92);
     neighbor.visible = true;
     neighbor.rotation.set(0, -side * 0.33, 0);
@@ -967,6 +947,7 @@ function start() {
     while (next < 78) row();
   }
   mode = "run";
+  lightScene(false);
   $("menu").hidden = true;
   $("pause").hidden = false;
   tone(520);
@@ -978,7 +959,7 @@ function stop(lost, reason = "CAUGHT!") {
   $("menu").hidden = false;
   $("power").hidden = true;
   $("titleText").innerHTML = lost ? reason : "PAUSED";
-  $("map").textContent = Math.floor(distance) + " m  •  " + saved + " pts";
+  $("summary").textContent = Math.floor(distance) + " m  •  " + saved + " pts";
   $("go").textContent = lost ? "RETRY" : "RESUME";
   if (lost) tone(115, 0.6);
 }
@@ -1027,19 +1008,25 @@ onblur = () => {
 let touch;
 window.ontouchstart = (e) => {
   touch =
-    e.touches.length === 1 && !e.target.closest?.("button")
+    e.touches.length === 1 &&
+    (mode === "lost" || mode === "home" || !e.target.closest?.("button"))
       ? e.touches[0]
       : null;
 };
-window.ontouchmove = (e) => {
-  if (!touch) return;
-  const dx = e.touches[0].clientX - touch.clientX,
-    dy = e.touches[0].clientY - touch.clientY;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-  if (-dy > Math.abs(dx)) jump();
-  else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
-  touch = null;
-};
+window.addEventListener(
+  "touchmove",
+  (e) => {
+    if (!touch) return;
+    const dx = e.touches[0].clientX - touch.clientX,
+      dy = e.touches[0].clientY - touch.clientY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (e.cancelable) e.preventDefault();
+    if (-dy > Math.abs(dx)) jump();
+    else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
+    touch = null;
+  },
+  { passive: false },
+);
 window.ontouchend = window.ontouchcancel = () => {
   touch = null;
 };
@@ -1571,6 +1558,8 @@ const powers = [
 ];
 const models = [...new Set([...cast, ...forms])];
 for (const c of models) vinyl(c);
+let selectedAt = -1,
+  selectFrom = 0;
 let choice = 4,
   activeForm = null;
 select(0);
@@ -1605,7 +1594,7 @@ function instancedRigs(rigs) {
 const drawArmy = instancedRigs(army);
 
 function select(d) {
-  if (mode === "lost") {
+  if (mode === "lost" || mode === "paused") {
     mode = "home";
     resetView();
     clear();
@@ -1613,8 +1602,9 @@ function select(d) {
     landing = impact = pressure = wideShot = 0;
     activeForm = null;
     queuedJump = false;
-    $("titleText").innerHTML = "SKYWALL <span>RUSH</span>";
-    $("map").textContent = "OUTER WALL";
+    $("pause").hidden = true;
+    $("power").hidden = true;
+
     $("go").textContent = "START RUN";
     $("count").textContent = "0";
     $("dist").textContent = "0 m";
@@ -1622,9 +1612,18 @@ function select(d) {
   choice = order[(order.indexOf(choice) + d + order.length) % order.length];
   clear();
 
-  $("map").textContent = names[choice].toUpperCase() + " → " + powers[choice];
+  $("map").textContent = powers[choice];
+  Array.from($("pips").children).forEach((pip, i) =>
+    pip.classList.toggle("on", i === choice),
+  );
+  if (d) {
+    selectedAt = time;
+    selectFrom = Math.sign(d);
+  }
+  lightScene(true);
   $("name").textContent = names[choice];
 }
+$("back").onclick = () => select(0);
 $("next").onclick = () => select(1);
 $("prev").onclick = () => select(-1);
 function burst(o, c, n = 10) {
@@ -1984,7 +1983,7 @@ function frame(now) {
     home ? 2.59 : 6.94 + 4.76 * wideShot + air * 0.31,
     home ? 8.54 : 9.45 + 4.8 * wideShot,
   );
-  cam.rotation.set(home ? -0.116 : -0.428 - 0.161 * wideShot, 0, 0, "YXZ");
+  cam.rotation.set(home ? -0.105 : -0.428 - 0.161 * wideShot, 0, 0, "YXZ");
   cam.fov = home ? 49 : narrow ? 67 : 54;
   if (frontView) {
     const rise = rum ? 1.65 : 0;
@@ -2006,9 +2005,10 @@ function frame(now) {
   $("picker").hidden = !home && mode !== "lost";
   printFrame(
     time,
-    home ? 0.22 : Math.min(1, speed / 32 + air * 0.12),
+    home ? 0 : Math.min(1, speed / 32 + air * 0.12),
     home ? 0 : impact,
     frontView && mode === "run" ? scoutCamera : null,
+    home,
   );
 }
 requestAnimationFrame(frame);
