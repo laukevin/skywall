@@ -448,6 +448,7 @@ function drawTrack(home) {
       if (item.extra && danger) o.visible = false;
       o.children[0].visible = !danger;
       o.children[1].visible = danger;
+      if (danger && o.visible) o.children[1].pose(time * 3 + s, false);
       o.children[0].position.y = 0.08 + 0.072 * sin(3 * time + s);
       if (home) o.rotation.y = 0;
       o.rotation.y += 0.12 * sin(time * 2 + s);
@@ -619,7 +620,7 @@ function lightScene(home) {
   edge.intensity = home ? 2.75 : 1.12;
   hemi.intensity = home ? 1.38 : 1.78;
 }
-const order = [4, 3, 5, 6, 0, 1, 2];
+const order = [3, 4, 2, 5, 6, 0, 1];
 renderer.domElement.addEventListener("click", (e) => {
   if (mode !== "home" || cam.aspect < 1.08) return;
   const dx = e.clientX - innerWidth * 0.5,
@@ -658,7 +659,7 @@ function lineup(runner, narrow) {
 }
 
 let hero = makeFigure(1),
-  monster = actor("giant", 0x483142, 0xb56b54),
+  monster = grinningTitan(),
   pilot = actor("pilot", 0x21212d, 0x884529);
 for (let a of [hero, monster]) shade(a, 1.76);
 let people = [
@@ -691,9 +692,6 @@ for (let h of [0.465, 1.05]) {
 bake(block);
 shade(block, 2.5);
 block.removeFromParent();
-let charm = mask.clone();
-charm.children[0].removeFromParent();
-beastHead(group(charm, 0, 1.36, 0));
 let objects = [],
   effects = [],
   air = 0,
@@ -715,18 +713,18 @@ function add(kind, l, s) {
     foe.visible = true;
     foe.position.set(0, 0, 0);
     foe.rotation.set(0, 0, 0);
+    foe.pose = monster.pose;
+    foe.pose(0, false);
     o.add(kid, foe);
   } else {
     o = (
       kind === "block"
         ? block
-        : choice === 4
-          ? charm
-          : choice === 5
-            ? rageMask
-            : choice === 3
-              ? attackMask
-              : mask
+        : choice === 5
+          ? rageMask
+          : choice === 3
+            ? attackMask
+            : mask
     ).clone();
     scene.add(o);
   }
@@ -1253,26 +1251,26 @@ let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
   ape = beastRunner(),
   attack = actor("attack", 0xc98055, 0xde9066);
 
-const naturalist = makeFigure(0),
+const armin = makeFigure(0),
   captain = makeFigure(2),
   courier = makeFigure(3);
-for (const c of [naturalist, captain, courier]) shade(c, 1.75);
+for (const c of [armin, captain, courier]) shade(c, 1.75);
 const rageMask = mask.clone(),
   attackMask = mask.clone();
 for (let orb of [rageMask, attackMask]) orb.children[0].removeFromParent();
 face(group(rageMask, 0, 1.36, 0), "pilot", 0x593b76);
 titanFace(group(attackMask, 0, 1.36, 0), "attack");
-const cast = [colossus, attack, ape, hero, naturalist, captain, courier],
+const cast = [colossus, attack, ape, hero, armin, captain, courier],
   names = [
     "Colossal Titan",
     "Attack form",
-    "Beast Titan",
+    "Zeke · Beast Titan",
     "Eren",
-    "Rowan",
+    "Armin",
     "Captain Iris",
     "Mira",
   ];
-let choice = 3;
+let choice = 4;
 select(0);
 for (let c of cast.slice(0, 3)) shade(c, 1.7);
 for (const c of cast) vinyl(c);
@@ -1325,7 +1323,7 @@ function select(d) {
     "OUTER WALL",
     "OUTER WALL",
     "EREN → ATTACK FORM",
-    "ROWAN → BEAST TITAN",
+    "ARMIN → COLOSSAL TITAN",
     "IRIS → RAGE MODE",
     "MIRA → COLOSSAL TITAN",
   ][choice];
@@ -1415,8 +1413,8 @@ function tick(dt) {
   const text =
     choice === 5
       ? "RAGE"
-      : choice === 4
-        ? "BEAST TITAN"
+      : choice === 4 || choice === 6
+        ? "COLOSSAL TITAN"
         : choice === 3
           ? "ATTACK FORM"
           : "RUMBLING";
@@ -1503,13 +1501,11 @@ function frame(now) {
   let rum = boost > 0 && choice !== 5,
     human = isHuman(),
     runner =
-      rum && choice === 6
+      rum && (choice === 6 || choice === 4)
         ? colossus
-        : rum && choice === 4
-          ? ape
-          : rum && choice === 3
-            ? attack
-            : cast[choice],
+        : rum && choice === 3
+          ? attack
+          : cast[choice],
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
   for (let a of [...cast, monster, pilot]) a.visible = false;
   runner.visible = true;

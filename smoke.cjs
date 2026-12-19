@@ -48,7 +48,7 @@ const { chromium } = require("playwright"),
               picks.push(Math.floor(distance));
               frame(then);
               if (
-                (c === 4 && !ape.visible) ||
+                (c === 4 && !colossus.visible) ||
                 (c === 5 && !captain.visible) ||
                 (c === 3 && !attack.visible) ||
                 (c === 6 && !colossus.visible)

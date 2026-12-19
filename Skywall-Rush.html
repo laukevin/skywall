@@ -695,7 +695,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <script>// Rounded vinyl figures. Each articulated piece is merged once at creation.
 function makeFigure(id) {
   const [base, lock, coat, trim, iris, skinTone] = [
-    [0x8b361d, 0xb9501d, 0x136277, 0xffad31, 0x68b899, 0xffbd8c],
+    [0xe19f33, 0xffd45c, 0x975329, 0xf2e2ba, 0x50baff, 0xffd4aa],
     [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0x46c3b2, 0xffc595],
     [0x777eac, 0xd3d8ed, 0x2e3458, 0x4bcbec, 0x5aa9f8, 0xd9875e],
     [0x19162a, 0x2b203d, 0x7f285e, 0xff9a42, 0xca678e, 0xffb78a],
@@ -788,28 +788,6 @@ function makeFigure(id) {
       0.047,
       20,
     ).rotation.z = s * (id === 1 ? 0.39 : id === 3 ? -0.11 : 0.18);
-    if (id === 0) {
-      mesh(
-        eye,
-        new T.TorusGeometry(0.231, 0.021, 10, 40),
-        0x51302b,
-        0,
-        0,
-        0.092,
-        1,
-        1,
-        1,
-      );
-      line(
-        head,
-        0x51302b,
-        0.018,
-        [s * 0.581, -0.145, 0.842],
-        [s * 0.717, -0.089, 0.641],
-        [s * 0.903, -0.014, 0.104],
-      );
-      orb(eye, brass, s * 0.229, 0, 0.103, 0.069, 0.07, 0.059);
-    }
     if (id === 3)
       line(
         eye,
@@ -834,24 +812,15 @@ function makeFigure(id) {
         head,
         i % 2 ? base : lock,
         s * 0.701 * sin(a),
-        0.258,
-        -0.704 * cos(a) - 0.104,
+        id === 0 ? 0.08 : 0.258,
+        -0.704 * cos(a) - (id === 0 ? 0.175 : 0.104),
         0.527,
-        1.25 - i * 0.043,
+        id === 0 ? 1.54 : 1.25 - i * 0.043,
         0.491,
         20,
       ).rotation.z = -s * 0.16;
     }
   }
-  if (id === 0)
-    line(
-      head,
-      0x51302b,
-      0.019,
-      [-0.128, -0.133, 0.983],
-      [0, -0.094, 1],
-      [0.128, -0.133, 0.983],
-    );
   const smile = id === 1 ? -0.017 : 0.047;
   line(
     head,
@@ -862,20 +831,23 @@ function makeFigure(id) {
     [0.084, -0.358 + smile, 0.823],
   );
   if (id === 0) {
-    for (let i = -2; i <= 2; i++)
+    for (let j = -3; j <= 3; j++) {
+      let x = j * 0.205;
       strand(
-        i * 0.228,
-        0.579 - 0.032 * i * i,
-        0.56 - 0.051 * i * i,
-        0.456,
-        0.754 + 0.066 * cos(i * 2),
-        0.542,
-        0.239,
-        i % 2 ? lock : 0xbb5223,
+        x,
+        0.462 - 0.12 * x * x,
+        0.651 - 0.46 * x * x,
+        0.365,
+        0.837 + 0.065 * cos(j * 2),
+        0.442,
+        0.018,
+        j % 2 ? lock : 0xffda68,
       );
-    strand(-0.632, 0.44, 0.31, 0.429, 0.829, 0.432, -0.151);
-    orb(head, lock, -0.245, 0.845, -0.01, 0.658, 0.279, 0.392, 18).rotation.z =
-      -0.415;
+    }
+    for (let s of [-1, 1]) {
+      strand(s * 0.786, 0.078, 0.364, 0.381, 1.219, 0.51, s * 0.028);
+      orb(head, lock, s * 0.653, 0.027, -0.12, 0.687, 1.359, 1.09, 26);
+    }
   } else if (id === 1) {
     for (let s of [-1, 1])
       for (let j = 0; j < 3; j++)
@@ -1003,6 +975,177 @@ function makeFigure(id) {
       legs[j].rotation.x = swing * (run ? 0.955 : 0.052);
     });
   };
+  return root;
+}
+</script>
+  <script>// The same painted head and articulated rig are shared by the chase and lane enemies.
+function grinningTitan() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const c = canvas.getContext("2d");
+  c.fillStyle = "#df995e";
+  c.fillRect(0, 0, 2048, 1024);
+  c.translate(1024, 512);
+  c.scale(1.6, 1.6);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  const ink = "#3d1c17";
+  function path(d, fill, stroke, width = 2) {
+    const p = new Path2D(d);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill(p);
+    }
+    if (stroke) {
+      c.lineWidth = width;
+      c.strokeStyle = stroke;
+      c.stroke(p);
+    }
+    return p;
+  }
+  function oval(x, y, w, h, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x, y, w, h, 0, 0, 2 * pi);
+    c.fill();
+  }
+  const shadow = c.createLinearGradient(0, -160, 0, 270);
+  shadow.addColorStop(0, "#ffd88e");
+  shadow.addColorStop(0.54, "#e7a166");
+  shadow.addColorStop(1, "#985334");
+  c.fillStyle = shadow;
+  c.fillRect(-645, -325, 1290, 650);
+  path("M-83 -102 Q-27 -80 5 -90 T79 -93 Q49 -100 7 -96 T-83 -102", "#995735");
+  path("M-50 -78 Q0 -67 35 -76", null, "#b97545", 2);
+  for (const s of [-1, 1]) {
+    c.save();
+    c.scale(s, 1);
+    path(
+      "M-2 -196 C55 -255 173 -268 218 -186 C245 -136 226 -23 261 42 L277 -4 Q327 13 343 88 Q417 160 654 155 L654 -332 L-2 -332Z",
+      "#31201c",
+    );
+    path(
+      "M18 -53 Q8 -25 25 4 Q55 48 115 16 Q135 11 154 23 Q124 -29 94 -38Z",
+      "#9f5835",
+    );
+    path("M25 -15 Q60 -41 122 -3 Q81 34 44 13Z", "#693524");
+    const socket = "M30 -7 Q57 -24 111 0 Q70 30 30 -7Z";
+    c.save();
+    c.clip(path(socket, "#ffefbe"));
+    oval(65, -6, 17, 16, "#643822");
+    oval(65, -6, 11, 12, "#261419");
+    oval(70, -10, 4, 4, "white");
+    c.restore();
+    path(socket, null, ink, 4);
+    path(
+      "M15 -64 Q20 -32 49 -39 Q110 -52 139 -13 Q101 -37 56 -27 Q15 -15 15 -64",
+      ink,
+    );
+    path("M36 14 Q66 37 115 13 M106 7 Q130 5 146 18", null, "#824327", 3);
+    path(
+      "M36 38 Q44 67 97 57 Q143 41 157 86 Q140 61 118 67 Q65 81 36 38",
+      "#ac6339",
+    );
+    path("M128 64 Q171 58 147 119 M103 140 Q70 172 22 168", null, "#874327", 4);
+    c.restore();
+  }
+  path("M-149 74 Q0 132 149 74 Q119 161 0 164 Q-119 161 -149 74Z", "#9b5536");
+  path(
+    "M-146 71 C-79 101 87 101 146 71 Q114 151 0 153 Q-114 151 -146 71Z",
+    "#32161a",
+    ink,
+    5,
+  );
+  for (let j = -7; j < 7; j++) {
+    const tooth = (i, row) => {
+      let u = i / 7;
+      return [
+        u * 139 * (1 - row * 0.21),
+        80 + row * 63 + (15 - row * 23) * (1 - u * u) - row * 41 * u * u,
+      ];
+    };
+    for (let r of [0, 0.5]) {
+      let pts = [
+        tooth(j, r),
+        tooth(j + 1, r),
+        tooth(j + 1, r + 0.5),
+        tooth(j, r + 0.5),
+      ];
+      path(
+        "M" + pts.join(" L") + "Z",
+        r ? "#ffe0a1" : "#fff1c5",
+        "#532c1c",
+        2.7,
+      );
+    }
+  }
+  path("M-48 181 Q0 190 56 176", null, "#935434", 4);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  const root = group(),
+    body = group(root),
+    head = group(body, 0, 1.96, 0.13),
+    bust = group(body);
+  const skull = new T.Mesh(
+    new T.SphereGeometry(1, 64, 44, -pi / 2),
+    new T.MeshStandardMaterial({ map, roughness: 0.56 }),
+  );
+  skull.scale.set(0.91, 0.99, 0.854);
+  head.add(skull);
+  const tan = 0xe7a166,
+    shade = 0xa25936;
+  const details = group(head);
+  ball(details, tan, 0, -0.105, 0.85, 0.207, 0.417, 0.216).rotation.x = -0.43;
+  ball(details, tan, 0, -0.251, 0.946, 0.242, 0.202, 0.229);
+
+  for (const s of [-1, 1]) {
+    ball(details, tan, s * 0.891, -0.101, 0, 0.274, 0.424, 0.247);
+    ball(details, shade, s * 0.947, -0.097, 0.091, 0.129, 0.251, 0.072);
+    ball(details, tan, s * 0.106, -0.239, 0.879, 0.119, 0.12, 0.126);
+    ball(details, 0x74361f, s * 0.081, -0.295, 1, 0.055, 0.029, 0.022);
+    ball(bust, tan, s * 0.225, 0.978, 0.142, 0.631, 0.448, 0.487);
+    ball(bust, tan, s * 0.385, 1.018, -0.081, 0.514, 0.505, 0.501);
+    const arm = group(body, s * 0.55, 1.07, 0.02),
+      leg = group(body, s * 0.217, 0.505, 0);
+    ball(arm, tan, 0, -0.218, 0, 0.35, 0.762, 0.391);
+    ball(arm, tan, 0, -0.626, 0.114, 0.274, 0.622, 0.301).rotation.x = -0.44;
+    ball(arm, tan, 0, -0.882, 0.25, 0.321, 0.301, 0.301);
+    for (let j = -1; j <= 1; j++)
+      ball(arm, tan, j * 0.08, -0.95, 0.32, 0.106, 0.204, 0.134);
+    ball(leg, 0x53353b, 0, -0.108, 0, 0.417, 0.37, 0.424);
+    ball(leg, tan, 0, -0.291, 0, 0.303, 0.399, 0.293);
+    ball(leg, tan, 0, -0.432, 0.085, 0.364, 0.222, 0.523);
+    bake(leg);
+    bake(arm);
+  }
+  ball(bust, tan, 0, 0.88, 0, 1.121, 1.013, 0.743);
+  ball(bust, 0x53353b, 0, 0.505, 0, 0.932, 0.384, 0.669);
+  bake(details);
+  bake(bust);
+  vinyl(root);
+  root.pose = function (t, run) {
+    const body = this.children[0],
+      head = body.children[0];
+    const f = sin(t);
+    body.position.y = 0.045 + (run ? 0.109 : 0.026) * Math.abs(f);
+    body.rotation.z = f * (run ? 0.079 : 0.023);
+    head.rotation.set(
+      run ? 0.1 : -0.176,
+      0.094 * sin(0.49 * t),
+      -0.166 + 0.057 * f,
+    );
+    for (let i = 0; i < 2; i++) {
+      const s = i * 2 - 1,
+        arm = body.children[2 + i * 2],
+        leg = body.children[3 + i * 2];
+      arm.rotation.z = s * (0.263 + 0.074 * f);
+      arm.rotation.x = run ? -0.48 - s * f * 1.04 : -0.69 + s * 0.196 * f;
+      leg.rotation.x = s * f * (run ? 0.996 : 0.1);
+    }
+  };
+  root.pose(0, false);
   return root;
 }
 </script>
@@ -1500,6 +1643,7 @@ function drawTrack(home) {
       if (item.extra && danger) o.visible = false;
       o.children[0].visible = !danger;
       o.children[1].visible = danger;
+      if (danger && o.visible) o.children[1].pose(time * 3 + s, false);
       o.children[0].position.y = 0.08 + 0.072 * sin(3 * time + s);
       if (home) o.rotation.y = 0;
       o.rotation.y += 0.12 * sin(time * 2 + s);
@@ -1671,7 +1815,7 @@ function lightScene(home) {
   edge.intensity = home ? 2.75 : 1.12;
   hemi.intensity = home ? 1.38 : 1.78;
 }
-const order = [4, 3, 5, 6, 0, 1, 2];
+const order = [3, 4, 2, 5, 6, 0, 1];
 renderer.domElement.addEventListener("click", (e) => {
   if (mode !== "home" || cam.aspect < 1.08) return;
   const dx = e.clientX - innerWidth * 0.5,
@@ -1710,7 +1854,7 @@ function lineup(runner, narrow) {
 }
 
 let hero = makeFigure(1),
-  monster = actor("giant", 0x483142, 0xb56b54),
+  monster = grinningTitan(),
   pilot = actor("pilot", 0x21212d, 0x884529);
 for (let a of [hero, monster]) shade(a, 1.76);
 let people = [
@@ -1743,9 +1887,6 @@ for (let h of [0.465, 1.05]) {
 bake(block);
 shade(block, 2.5);
 block.removeFromParent();
-let charm = mask.clone();
-charm.children[0].removeFromParent();
-beastHead(group(charm, 0, 1.36, 0));
 let objects = [],
   effects = [],
   air = 0,
@@ -1767,18 +1908,18 @@ function add(kind, l, s) {
     foe.visible = true;
     foe.position.set(0, 0, 0);
     foe.rotation.set(0, 0, 0);
+    foe.pose = monster.pose;
+    foe.pose(0, false);
     o.add(kid, foe);
   } else {
     o = (
       kind === "block"
         ? block
-        : choice === 4
-          ? charm
-          : choice === 5
-            ? rageMask
-            : choice === 3
-              ? attackMask
-              : mask
+        : choice === 5
+          ? rageMask
+          : choice === 3
+            ? attackMask
+            : mask
     ).clone();
     scene.add(o);
   }
@@ -2305,26 +2446,26 @@ let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
   ape = beastRunner(),
   attack = actor("attack", 0xc98055, 0xde9066);
 
-const naturalist = makeFigure(0),
+const armin = makeFigure(0),
   captain = makeFigure(2),
   courier = makeFigure(3);
-for (const c of [naturalist, captain, courier]) shade(c, 1.75);
+for (const c of [armin, captain, courier]) shade(c, 1.75);
 const rageMask = mask.clone(),
   attackMask = mask.clone();
 for (let orb of [rageMask, attackMask]) orb.children[0].removeFromParent();
 face(group(rageMask, 0, 1.36, 0), "pilot", 0x593b76);
 titanFace(group(attackMask, 0, 1.36, 0), "attack");
-const cast = [colossus, attack, ape, hero, naturalist, captain, courier],
+const cast = [colossus, attack, ape, hero, armin, captain, courier],
   names = [
     "Colossal Titan",
     "Attack form",
-    "Beast Titan",
+    "Zeke · Beast Titan",
     "Eren",
-    "Rowan",
+    "Armin",
     "Captain Iris",
     "Mira",
   ];
-let choice = 3;
+let choice = 4;
 select(0);
 for (let c of cast.slice(0, 3)) shade(c, 1.7);
 for (const c of cast) vinyl(c);
@@ -2377,7 +2518,7 @@ function select(d) {
     "OUTER WALL",
     "OUTER WALL",
     "EREN → ATTACK FORM",
-    "ROWAN → BEAST TITAN",
+    "ARMIN → COLOSSAL TITAN",
     "IRIS → RAGE MODE",
     "MIRA → COLOSSAL TITAN",
   ][choice];
@@ -2467,8 +2608,8 @@ function tick(dt) {
   const text =
     choice === 5
       ? "RAGE"
-      : choice === 4
-        ? "BEAST TITAN"
+      : choice === 4 || choice === 6
+        ? "COLOSSAL TITAN"
         : choice === 3
           ? "ATTACK FORM"
           : "RUMBLING";
@@ -2555,13 +2696,11 @@ function frame(now) {
   let rum = boost > 0 && choice !== 5,
     human = isHuman(),
     runner =
-      rum && choice === 6
+      rum && (choice === 6 || choice === 4)
         ? colossus
-        : rum && choice === 4
-          ? ape
-          : rum && choice === 3
-            ? attack
-            : cast[choice],
+        : rum && choice === 3
+          ? attack
+          : cast[choice],
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
   for (let a of [...cast, monster, pilot]) a.visible = false;
   runner.visible = true;

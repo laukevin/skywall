@@ -1,7 +1,7 @@
 // Rounded vinyl figures. Each articulated piece is merged once at creation.
 function makeFigure(id) {
   const [base, lock, coat, trim, iris, skinTone] = [
-    [0x8b361d, 0xb9501d, 0x136277, 0xffad31, 0x68b899, 0xffbd8c],
+    [0xe19f33, 0xffd45c, 0x975329, 0xf2e2ba, 0x50baff, 0xffd4aa],
     [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0x46c3b2, 0xffc595],
     [0x777eac, 0xd3d8ed, 0x2e3458, 0x4bcbec, 0x5aa9f8, 0xd9875e],
     [0x19162a, 0x2b203d, 0x7f285e, 0xff9a42, 0xca678e, 0xffb78a],
@@ -94,28 +94,6 @@ function makeFigure(id) {
       0.047,
       20,
     ).rotation.z = s * (id === 1 ? 0.39 : id === 3 ? -0.11 : 0.18);
-    if (id === 0) {
-      mesh(
-        eye,
-        new T.TorusGeometry(0.231, 0.021, 10, 40),
-        0x51302b,
-        0,
-        0,
-        0.092,
-        1,
-        1,
-        1,
-      );
-      line(
-        head,
-        0x51302b,
-        0.018,
-        [s * 0.581, -0.145, 0.842],
-        [s * 0.717, -0.089, 0.641],
-        [s * 0.903, -0.014, 0.104],
-      );
-      orb(eye, brass, s * 0.229, 0, 0.103, 0.069, 0.07, 0.059);
-    }
     if (id === 3)
       line(
         eye,
@@ -140,24 +118,15 @@ function makeFigure(id) {
         head,
         i % 2 ? base : lock,
         s * 0.701 * sin(a),
-        0.258,
-        -0.704 * cos(a) - 0.104,
+        id === 0 ? 0.08 : 0.258,
+        -0.704 * cos(a) - (id === 0 ? 0.175 : 0.104),
         0.527,
-        1.25 - i * 0.043,
+        id === 0 ? 1.54 : 1.25 - i * 0.043,
         0.491,
         20,
       ).rotation.z = -s * 0.16;
     }
   }
-  if (id === 0)
-    line(
-      head,
-      0x51302b,
-      0.019,
-      [-0.128, -0.133, 0.983],
-      [0, -0.094, 1],
-      [0.128, -0.133, 0.983],
-    );
   const smile = id === 1 ? -0.017 : 0.047;
   line(
     head,
@@ -168,20 +137,23 @@ function makeFigure(id) {
     [0.084, -0.358 + smile, 0.823],
   );
   if (id === 0) {
-    for (let i = -2; i <= 2; i++)
+    for (let j = -3; j <= 3; j++) {
+      let x = j * 0.205;
       strand(
-        i * 0.228,
-        0.579 - 0.032 * i * i,
-        0.56 - 0.051 * i * i,
-        0.456,
-        0.754 + 0.066 * cos(i * 2),
-        0.542,
-        0.239,
-        i % 2 ? lock : 0xbb5223,
+        x,
+        0.462 - 0.12 * x * x,
+        0.651 - 0.46 * x * x,
+        0.365,
+        0.837 + 0.065 * cos(j * 2),
+        0.442,
+        0.018,
+        j % 2 ? lock : 0xffda68,
       );
-    strand(-0.632, 0.44, 0.31, 0.429, 0.829, 0.432, -0.151);
-    orb(head, lock, -0.245, 0.845, -0.01, 0.658, 0.279, 0.392, 18).rotation.z =
-      -0.415;
+    }
+    for (let s of [-1, 1]) {
+      strand(s * 0.786, 0.078, 0.364, 0.381, 1.219, 0.51, s * 0.028);
+      orb(head, lock, s * 0.653, 0.027, -0.12, 0.687, 1.359, 1.09, 26);
+    }
   } else if (id === 1) {
     for (let s of [-1, 1])
       for (let j = 0; j < 3; j++)
