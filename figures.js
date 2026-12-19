@@ -1,3 +1,120 @@
+// Use the Founder's ivory highlights and dark back-facing contours for
+// curved bones, armor seams and embroidered details. Bake both surfaces
+// with the figure so the strokes follow every joint without extra draws.
+function etchedArc(parent, points, width, color = 0xffe5bb, border = 0.011) {
+  const path = new T.CatmullRomCurve3(points.map((pt) => new T.Vector3(...pt)));
+  const line = new T.TubeGeometry(path, 10, width, 7, false);
+  // Widen the root and taper the free end to a point.
+  const verts = line.attributes.position;
+  for (let ring = 0; ring <= 10; ring++) {
+    const u = ring / 10,
+      center = path.getPointAt(u),
+      r = (1 + 0.18 * sin(pi * u)) * (1 - 0.89 * u ** 4);
+    for (let k = 0; k <= 7; k++) {
+      const i = ring * 8 + k;
+      verts.setXYZ(
+        i,
+        center.x + (verts.getX(i) - center.x) * r,
+        center.y + (verts.getY(i) - center.y) * r,
+        center.z + (verts.getZ(i) - center.z) * r,
+      );
+    }
+  }
+  mesh(parent, line, color, 0, 0, 0, 1, 1, 1);
+  const outline = line.clone(),
+    { position, normal } = outline.attributes;
+  for (let i = 0; i < position.count; i++) {
+    position.setXYZ(
+      i,
+      position.getX(i) + border * normal.getX(i),
+      position.getY(i) + border * normal.getY(i),
+      position.getZ(i) + border * normal.getZ(i),
+    );
+  }
+  const index = outline.index.array;
+  for (let i = 0; i < index.length; i += 3) {
+    const a = index[i];
+    index[i] = index[i + 1];
+    index[i + 1] = a;
+  }
+  mesh(parent, outline, 0x321b26, 0, 0, 0, 1, 1, 1);
+}
+// Vertebrae and curved ridges follow the volume of each different torso.
+function ribMantle(p, style) {
+  const beast = style === "beast",
+    col = style === "colossal",
+    wild = style === "grin";
+  const count = beast ? 6 : col ? 5 : 4;
+  const tint = wild ? 0xffcc8c : beast ? 0xf5d29a : col ? 0xffebc5 : 0xffd7a4;
+  for (let i = 0; i < count; i++) {
+    const u = i / (count - 1);
+    const y = beast ? 1.89 - u * 0.933 : 1.155 - u * 0.521;
+    const w = beast ? 0.976 - 0.334 * u : 0.556 - 0.114 * u;
+    const depth = beast
+      ? 0.671 + 0.044 * sin(pi * u) - 0.091 * u
+      : wild
+        ? 0.372 - 0.029 * u
+        : 0.436 - 0.044 * u * u;
+    const thick = beast ? 0.035 - 0.009 * u : wild ? 0.017 : 0.026;
+    ball(p, 0x5c322e, 0, y, -depth, thick * 4.7, thick * 5.1, thick * 4.8);
+    ball(
+      p,
+      tint,
+      0,
+      y + 0.013,
+      -depth - 0.03,
+      thick * 4.18,
+      thick * 4.49,
+      thick * 3.68,
+    );
+    if (!wild)
+      spike(
+        p,
+        tint,
+        0,
+        y + 0.033,
+        -depth - 0.103,
+        thick * 3.8,
+        thick * 6,
+        thick * 3.8,
+      ).rotation.x = -1.116;
+    const front = beast ? 1.56 - 0.151 * i : 1.134 - 0.129 * i;
+    const z = beast ? 0.672 - 0.037 * u : 0.447 - 0.068 * u;
+    if (!wild) ball(p, tint, 0, front - 0.046, z, 0.082, 0.191, 0.068);
+    for (let s of [-1, 1]) {
+      etchedArc(
+        p,
+        [
+          [0, y, -depth - 0.019],
+          [s * w * 0.45, y + 0.046 - 0.047 * u, -depth - 0.023],
+          [s * w * 0.84, y - 0.082, -depth * 0.79],
+          [s * w, y - 0.189, -0.151],
+          [s * w * 0.891, y - 0.233, 0.059],
+        ],
+        thick,
+        tint,
+        beast ? 0.015 : 0.009,
+      );
+      if (!wild) {
+        const x = beast ? 0.87 - 0.055 * i : 0.571 - 0.035 * i;
+        const h = front;
+        etchedArc(
+          p,
+          [
+            [s * 0.025, h - 0.042, z],
+            [s * x * 0.46, h + 0.052 - 0.029 * u, z + 0.012],
+            [s * x * 0.794, h + 0.028 - 0.038 * u, z * 0.869],
+            [s * x, h - 0.066, 0.154],
+            [s * x * 0.863, h - 0.149, 0.053],
+          ],
+          thick * 0.86,
+          tint,
+          0.009,
+        );
+      }
+    }
+  }
+}
 // Rounded vinyl figures. Each articulated piece is merged once at creation.
 function makeFigure(id) {
   const [base, lock, coat, trim, iris, skinTone] = [
@@ -484,6 +601,47 @@ function makeFigure(id) {
     legs.push(bake(leg));
     arms.push(bake(arm));
   }
+  // Paired ivory piping follows the collar and the backpack straps.
+  for (let side of [-1, 1]) {
+    etchedArc(
+      trunk,
+      [
+        [side * 0.3, 1.054, 0.217],
+        [side * 0.255, 0.966, 0.318],
+        [side * 0.091, 0.761, 0.344],
+        [side * 0.039, 0.686, 0.322],
+      ],
+      0.014,
+      0xffebbf,
+      0.007,
+    );
+    for (let k = 0; k < 3; k++) {
+      let y = 0.87 - k * 0.082;
+      etchedArc(
+        trunk,
+        [
+          [side * 0.024, y, -0.531],
+          [side * 0.133, y + 0.034, -0.508],
+          [side * 0.266, y + 0.108, -0.39],
+          [side * 0.32, y + 0.145, -0.152],
+        ],
+        0.013,
+        0xffe7bb,
+        0.006,
+      );
+    }
+    etchedArc(
+      trunk,
+      [
+        [side * 0.274, 0.518, -0.239],
+        [side * 0.35, 0.581, -0.089],
+        [side * 0.299, 0.565, 0.195],
+      ],
+      0.016,
+      0xffcc82,
+      0.007,
+    );
+  }
   bake(head);
   bake(trunk);
   root.pose = (t, run) => {
@@ -511,6 +669,15 @@ function cartHead(p) {
   ball(p, skin, 0, -0.252, 0.669, 1.039, 0.838, 1.44).rotation.x = 0.406;
   ball(p, 0xcf906b, 0, -0.587, 0.761, 0.998, 0.426, 1.24).rotation.x = 0.258;
   for (let s of [-1, 1]) {
+    etchedArc(
+      p,
+      [
+        [s * 0.257, 0.006, 0.667],
+        [s * 0.43, -0.098, 0.644],
+        [s * 0.603, -0.203, 0.427],
+      ],
+      0.024,
+    );
     ball(p, skin, s * 0.728, -0.045, -0.035, 0.242, 0.41, 0.212);
     ball(p, 0xac6044, s * 0.784, -0.048, 0.047, 0.119, 0.206, 0.079);
     let eye = group(p, s * 0.318, 0.091, 0.597);
@@ -520,7 +687,30 @@ function cartHead(p) {
     ball(eye, hair, -s * 0.033, 0.006, 0.069, 0.135, 0.131, 0.066);
     ball(eye, white, -s * 0.053, 0.025, 0.107, 0.038, 0.041, 0.025);
     ball(eye, hair, 0, 0.116, 0.023, 0.431, 0.064, 0.077).rotation.z = s * 0.29;
-    ball(p, 0x6d3931, s * 0.141, -0.162, 1.141, 0.08, 0.046, 0.072);
+    ball(p, 0x6d3931, s * 0.173, -0.342, 1.256, 0.091, 0.057, 0.068);
+    etchedArc(
+      p,
+      [
+        [s * 0.124, -0.49, 1.324],
+        [s * 0.318, -0.461, 1.164],
+        [s * 0.425, -0.372, 1.023],
+        [s * 0.518, -0.257, 0.671],
+      ],
+      0.022,
+      0xffddb2,
+    );
+    for (let i = 0; i < 5; i++) {
+      const angle = 0.115 + i * 0.177;
+      const tooth = group(
+        p,
+        s * 0.51 * sin(angle),
+        -0.625 + 0.077 * sin(angle),
+        0.784 + 0.602 * cos(angle),
+      );
+      tooth.rotation.y = s * angle;
+      box(tooth, 0x48222a, 0, 0, 0, 0.103, 0.154, 0.045);
+      box(tooth, 0xffebc6, 0, 0, 0.028, 0.077, 0.108, 0.035);
+    }
     for (let j = 0; j < 4; j++) {
       ball(
         p,
@@ -623,9 +813,55 @@ function cartRunner() {
   for (const z of [1.09, 1.21, 2.177, 2.42]) barrel(z, 0.154, 0.076, edge);
   barrel(2.513, 0.179, 0.172, plate);
   barrel(2.605, 0.125, 0.02, 0x14151b);
+  for (let s of [-1, 1]) {
+    for (let j = 0; j < 4; j++) {
+      const z = -0.35 + j * 0.233;
+      etchedArc(
+        carriage,
+        [
+          [s * 0.13, 0.964, z],
+          [s * 0.406, 0.994, z],
+          [s * 0.764, 0.946, z],
+          [s * 0.844, 0.687, z],
+          [s * 0.838, 0.274, z - 0.051],
+        ],
+        0.027,
+        0xffe1ab,
+        0.014,
+      );
+    }
+    for (let j = 0; j < 3; j++) {
+      const y = 0.32 + j * 0.119;
+      etchedArc(
+        carriage,
+        [
+          [s * 0.051, y, -0.523],
+          [s * 0.326, y + 0.037, -0.549],
+          [s * 0.69, y - 0.016, -0.513],
+        ],
+        0.022,
+      );
+    }
+  }
   bake(carriage);
   carriage.scale.setScalar(0.84);
 
+  for (let i = 0; i < 4; i++) {
+    let y = 1.201 - i * 0.148;
+    const depth = 1.11 - 0.12 * ((i - 1.5) / 1.5) ** 2;
+    ball(torso, 0xffecd5, 0, y, -depth, 0.13, 0.127, 0.148);
+    for (let s of [-1, 1])
+      etchedArc(
+        torso,
+        [
+          [0, y, -depth],
+          [s * 0.311, y + 0.004, -depth + 0.031],
+          [s * 0.562, y - 0.077, -0.843],
+          [s * 0.602, y - 0.142, -0.603],
+        ],
+        0.027,
+      );
+  }
   bake(torso);
   root.pose = (t, run) => {
     const f = sin(t);

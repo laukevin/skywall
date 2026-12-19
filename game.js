@@ -235,6 +235,7 @@ function actor(type, hair, coat) {
     main = type === "hero" || pilot;
   let trunk = group(body);
   if (titan) {
+    ribMantle(trunk, type);
     let col = type === "colossal",
       ape = type === "ape";
     ball(trunk, coat, 0, 0.903, 0, 1.14, 1.033, 0.698);
@@ -611,8 +612,23 @@ function vinyl(root) {
 }
 const satin = new T.MeshStandardMaterial({
   vertexColors: true,
-  roughness: 0.43,
+  roughness: 0.64,
 });
+// A fine ink edge on each sculpted surface, including interior locks
+// and muscles that a depth-only silhouette cannot pick up.
+satin.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <opaque_fragment>",
+    `
+    float facing=abs(dot(normal,normalize(vViewPosition)));
+    float pen=1.-smoothstep(.065,.26,facing);
+    float bevel=smoothstep(.23,.38,facing)*(1.-smoothstep(.38,.58,facing));
+    outgoingLight=mix(outgoingLight,vec3(.019,.009,.014),pen*.86);
+    outgoingLight+=vec3(.063,.038,.019)*bevel;
+    #include <opaque_fragment>
+  `,
+  );
+};
 const key = new T.DirectionalLight(0xfff3df, 2.36);
 key.position.set(-4, 7, 5);
 key.castShadow = true;
@@ -689,6 +705,7 @@ function lineup(runner, narrow) {
 let hero = makeFigure(1),
   monster = grinningTitan(),
   pilot = actor("pilot", 0x21212d, 0x884529);
+vinyl(pilot);
 for (let a of [hero, monster]) shade(a, 1.76);
 let people = [
   actor("kid", 0x882f18, 0xfb9021),
@@ -696,6 +713,7 @@ let people = [
   actor("kid", 0x3f2141, 0xe14658),
 ];
 for (let a of people) {
+  vinyl(a);
   a.pose(1, false);
   shade(a, 1.7);
   a.removeFromParent();
@@ -944,6 +962,22 @@ function titanFace(p, type) {
       ).rotation.z = -j * 0.114;
     for (let j = -4; j <= 4; j++)
       ball(p, muscle, j * 0.111, -0.152, -0.633 + j * j * 0.008, 0.12, 1, 0.16);
+    for (const s of [-1, 1])
+      for (let j = 0; j < 3; j++) {
+        const x = 0.156 + j * 0.142;
+        etchedArc(
+          p,
+          [
+            [s * x * 0.6, -0.406, -0.647],
+            [s * x, -0.211, -0.775 + x * x * 0.57],
+            [s * x * 1.23, 0.035, -0.811 + x * x * 0.87],
+            [s * x * 1.39, 0.249 - j * 0.055, -0.786 + x * x * 1.2],
+          ],
+          0.023,
+          0xcd5841,
+          0.006,
+        );
+      }
   } else {
     for (let j = -4; j <= 4; j++) {
       let x = j * 0.164;
@@ -976,10 +1010,11 @@ function titanFace(p, type) {
         -0.036,
         z,
         0.396,
-        1.48 + 0.134 * cos(j),
+        1.19 + 0.108 * cos(j),
         0.529,
       ).rotation.z = 0.08 * sin(j);
-      spike(p, shade, x, -0.67, z, 0.324, 0.59, 0.309).rotation.z = pi + 0.237;
+      spike(p, shade, x, -0.494, z, 0.324, 0.428, 0.309).rotation.z =
+        pi + 0.237;
       ball(
         p,
         0x614554,
@@ -1160,10 +1195,29 @@ function beastRunner() {
   let root = group(),
     body = group(root),
     torso = group(body),
-    head = beastHead(group(body, 0, 2.257, 0.183)),
+    head = beastHead(group(body, 0, 2.468, 0.236)),
     arms = [],
     legs = [];
-  head.scale.setScalar(0.593);
+  head.scale.setScalar(0.596);
+  ribMantle(torso, "beast");
+  for (const s of [-1, 1]) {
+    for (let j = 0; j < 2; j++) {
+      const v = j * 0.112;
+      etchedArc(
+        torso,
+        [
+          [s * (0.108 + v), 1.994, -0.356],
+          [s * (0.38 + v), 2.024 - v * 0.15, -0.408],
+          [s * (0.64 + v), 1.932 - v * 0.3, -0.344],
+          [s * (0.79 + v * 0.77), 1.801 - v * 0.38, -0.234],
+        ],
+        0.023,
+        0xf4cc88,
+      );
+    }
+  }
+  torso.scale.set(1.259, 1.245, 1.31);
+  torso.position.y = -0.337;
   const tan = 0xdb9461,
     fur = 0x412832,
     brown = 0x59383b;
@@ -1200,16 +1254,18 @@ function beastRunner() {
         spike(
           torso,
           [fur, brown, 0x694643][j % 3],
-          s * (0.08 + u * 0.874),
-          1.66 + u * 0.146,
-          z * (0.607 - 0.29 * u * u),
+          s * (0.08 + u * 0.823),
+          1.688 - u * u * 0.12,
+          z * (0.53 - 0.29 * u * u),
           0.172,
           0.548 - u * 0.15,
           0.13,
         ).rotation.z = pi - s * 0.53;
     }
-    let arm = group(body, s * 0.943, 1.773, 0),
-      leg = group(body, s * 0.424, 0.69, 0);
+    let arm = group(body, s * 1.288, 1.752, 0.057),
+      leg = group(body, s * 0.519, 0.417, 0);
+    arm.scale.setScalar(0.546);
+    leg.scale.setScalar(0.609);
     const upper = group(arm),
       elbow = group(arm, 0, -0.72, 0),
       forearm = group(elbow),
@@ -1279,6 +1335,16 @@ function beastRunner() {
       0.252,
       0.155,
     ).rotation.z = -s * 0.68;
+    etchedArc(
+      upper,
+      [
+        [0, 0.003, -0.296],
+        [s * 0.188, -0.231, -0.231],
+        [s * 0.258, -0.414, -0.061],
+        [s * 0.157, -0.526, 0.099],
+      ],
+      0.036,
+    );
     bake(upper);
     bake(forearm);
     bake(wrist);
@@ -1299,7 +1365,7 @@ function beastRunner() {
     const cycle = 0.5 * t,
       rock = sin(cycle),
       step = sin(t);
-    body.position.y = 0.068 + 0.158 * Math.abs(step);
+    body.position.y = 0.061 + 0.095 * Math.abs(step);
     body.rotation.y = 0.29 * rock;
     body.rotation.z = 0.102 * cos(cycle);
     torso.rotation.x = -0.088;
@@ -1313,7 +1379,7 @@ function beastRunner() {
         flick = sin(phase - 1.63);
       arm.rotation.set(
         -1.417 * swing - 0.053,
-        -side * (0.787 - 0.079 * swing),
+        -side * (0.618 - 0.236 * swing),
         side * (0.405 - 0.216 * swing + 0.132 * cos(2 * phase)),
         "YXZ",
       );
@@ -1342,7 +1408,8 @@ const armin = makeFigure(0),
   zeke = makeFigure(3),
   cart = cartRunner(),
   founder = makeFounder();
-for (const c of [armin, pieck, zeke, colossus, attack, ape]) shade(c, 1.75);
+for (const c of [armin, pieck, zeke, colossus, attack, ape])
+  shade(c, c === ape ? 2.36 : 1.75);
 const cartMask = mask.clone(),
   beastMask = mask.clone(),
   attackMask = mask.clone(),

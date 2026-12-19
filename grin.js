@@ -175,6 +175,7 @@ function grinningTitan() {
   ball(bust, tan, 0, 0.88, 0, 1.121, 1.013, 0.743);
   ball(bust, 0x53353b, 0, 0.505, 0, 0.932, 0.384, 0.669);
   bake(details);
+  ribMantle(bust, "grin");
   bake(bust);
   vinyl(root);
   root.pose = function (t, run) {
