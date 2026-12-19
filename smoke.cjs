@@ -33,14 +33,15 @@ const { chromium } = require("playwright"),
           start();
           let picks = [],
             last = 0;
-          while (mode === "run" && distance < 1800) {
+          while (mode === "run" && distance < 1850) {
             const a = distance % 140;
             if (
               (a > 23 - speed * 0.53 && a < 23) ||
               (a > 62 - speed * 0.53 && a < 62)
             )
               jump();
-            if (turnDue() < 15 && !committed) move(direction(turnIndex));
+            if (turnDue() < 15 && !committed)
+              move((frontView ? -1 : 1) * direction(turnIndex));
             const near = objects.filter(
               (i) => !i.extra && i.s > distance - 1 && i.s < distance + 7,
             );
@@ -102,15 +103,72 @@ const { chromium } = require("playwright"),
           tick(0.015);
           if (mode !== "lost") throw Error("Wrong turn accepted");
         }
-        for (const d of [10, 23, 62, 102]) {
+        const press = (key) =>
+          window.dispatchEvent(new KeyboardEvent("keydown", { key }));
+        for (const i of [0, 2]) {
+          mode = "home";
+          choice = 1;
+          start();
+          const base = i * period;
+          turnIndex = i;
+          distance = base + 52;
+          press(" ");
+          while (distance < base + 61 && mode === "run") tick(0.01);
+          if (!frontView || !air || mode !== "run") throw Error("jump cut");
+          press("ArrowRight");
+          if (lane !== -1) throw Error("reverse lane");
+          press("ArrowLeft");
+          distance = base + 86;
+          jumpTime = 0;
+          press(" ");
+          if (!jumpTime) throw Error("front jump");
+          const right = direction(i) === 1;
+          press(right ? "ArrowRight" : "ArrowLeft");
+          if (committed) throw Error("unreversed turn");
+          press(right ? "ArrowLeft" : "ArrowRight");
+          if (!committed) throw Error("reverse turn");
+          while (distance < base + 104 && mode === "run") tick(0.01);
+          if (!frontView || mode !== "run") throw Error("front bend");
+          while (distance < base + 130 && mode === "run") tick(0.01);
+          if (!frontView) throw Error("cut during bend");
+          while (distance < base + 142 && mode === "run") tick(0.01);
+          press("ArrowRight");
+          if (frontView || lane !== 1)
+            throw Error("normal steering not restored");
+        }
+        for (const d of [10, 23]) {
           mode = "home";
           choice = 1;
           start();
           distance = d - 0.2;
+          if (d === 10) x = (lane = objects[0].l) * 2.68;
+          tick(0.02);
+          if (mode !== "run" || !pressure) throw Error("no recovery");
+          for (let i = 0; i < 16; i++) tick(0.015);
+          frame(then);
+          if (!erenChaser.visible || erenChaser.position.z > 2)
+            throw Error("chaser did not close");
           if (d === 10) {
-            lane = objects[0].l;
-            x = lane * 2.68;
+            distance = 22.9;
+            tick(0.02);
+            if (mode !== "lost") throw Error("second hit ignored");
+          } else {
+            clear();
+            next = 999;
+            for (let i = 0; i < 410; i++) {
+              distance = 30;
+              tick(0.01);
+            }
+            frame(then);
+            if (pressure || erenChaser.position.z < 3)
+              throw Error("no recovery");
           }
+        }
+        for (const d of [62, 102]) {
+          mode = "home";
+          choice = 1;
+          start();
+          distance = d - 0.2;
           tick(0.02);
           if (mode !== "lost") throw Error("no collision " + d);
           results.push($("titleText").textContent);

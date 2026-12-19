@@ -128,7 +128,7 @@ function makeFigure(id) {
     boots = 0x462533;
   const root = group(),
     body = group(root),
-    head = group(body, 0, 1.864, 0),
+    head = group(body, 0, 1.745, 0),
     trunk = group(body);
   const orb = (p, c, x, y, z, w, h, d, detail = 14) =>
     mesh(
@@ -182,11 +182,15 @@ function makeFigure(id) {
     let eye = group(head, s * 0.337, -0.151, 0.826);
     eye.rotation.y = s * 0.353;
     eye.rotation.x = 0.092;
-    orb(eye, ink, 0, 0, 0, 0.296, 0.339, 0.104, 28);
-    orb(eye, iris, 0, -0.043, 0.022, 0.237, 0.211, 0.082, 22);
-    orb(eye, 0x281827, 0, 0.008, 0.042, 0.209, 0.217, 0.066, 20);
-    orb(eye, 0xffffff, -0.047, 0.057, 0.073, 0.095, 0.097, 0.038);
-    orb(eye, 0xfffaf6, 0.053, 0.026, 0.075, 0.052, 0.052, 0.02);
+    eye.rotation.z = s * [0.025, 0.16, -0.085, 0.08][id];
+    eye.scale.y = [1, 0.91, 0.85, 0.88][id];
+    orb(eye, ink, 0, 0, 0, 0.367, 0.326, 0.097, 28);
+    orb(eye, 0xfff9ed, 0, -0.014, 0.021, 0.339, 0.284, 0.095, 26);
+    orb(eye, ink, -s * 0.014, 0, 0.053, 0.253, 0.3, 0.076, 22);
+    orb(eye, iris, -s * 0.014, -0.021, 0.069, 0.216, 0.233, 0.072, 22);
+    orb(eye, 0x281827, -s * 0.014, 0.025, 0.088, 0.172, 0.197, 0.055, 20);
+    orb(eye, 0xffffff, -0.051, 0.066, 0.112, 0.086, 0.089, 0.024);
+    orb(eye, 0xfffaf6, 0.048, -0.064, 0.106, 0.036, 0.036, 0.019);
     orb(
       eye,
       0xff786e,
@@ -323,7 +327,9 @@ function makeFigure(id) {
         10,
       ).rotation.z = 0.42;
   }
-  const smile = id === 1 || id >= 2 ? -0.017 : 0.047;
+  orb(head, 0xe39478, 0, -0.256, 0.87, 0.067, 0.05, 0.06);
+  orb(head, skinTone, 0, -0.242, 0.877, 0.079, 0.055, 0.067);
+  const smile = [0.041, -0.026, 0.016, -0.008][id];
   line(
     head,
     0x602734,
@@ -592,6 +598,18 @@ function makeFigure(id) {
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
     orb(arm, trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
     orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
+    for (let i = -1; i <= 1; i++)
+      orb(
+        arm,
+        skinTone,
+        s * 0.05,
+        -0.51,
+        0.039 + i * 0.077,
+        0.161,
+        0.144,
+        0.09,
+      );
+    orb(arm, skinTone, -s * 0.083, -0.453, 0.135, 0.108, 0.153, 0.102);
     orb(leg, ink, 0, -0.436, 0.064, 0.336, 0.086, 0.454, 14);
     box(leg, brass, s * 0.139, -0.24, 0.087, 0.056, 0.068, 0.089);
     orb(arm, boots, 0, -0.368, 0.022, 0.284, 0.074, 0.294);
@@ -642,6 +660,7 @@ function makeFigure(id) {
       0.007,
     );
   }
+  head.scale.setScalar(0.826);
   bake(head);
   bake(trunk);
   root.pose = (t, run) => {
@@ -650,7 +669,9 @@ function makeFigure(id) {
     body.rotation.z = (run ? 0.073 : 0.026) * f;
     body.rotation.y = run ? 0.13 * f : 0;
     head.rotation.y = 0.082 * f;
-    head.rotation.x = run ? 0.042 * cos(t * 2) : 0.044 * sin(t * 0.51);
+    head.rotation.x = run
+      ? (frontView ? -0.19 : 0) + 0.042 * cos(t * 2)
+      : 0.044 * sin(t * 0.51);
     arms.forEach((arm, j) => {
       const swing = (j ? 1 : -1) * f;
       arm.rotation.x = -0.313 - swing * (run ? 1.19 : 0.15);
@@ -666,8 +687,21 @@ function cartHead(p) {
     hair = 0x2c2026;
   ball(p, skin, 0, 0, 0, 1.49, 1.32, 1.365);
   ball(p, hair, 0, 0.274, -0.207, 1.55, 1.179, 1.27);
-  ball(p, skin, 0, -0.252, 0.669, 1.039, 0.838, 1.44).rotation.x = 0.406;
-  ball(p, 0xcf906b, 0, -0.587, 0.761, 0.998, 0.426, 1.24).rotation.x = 0.258;
+  // Broad cheekbones narrow into a long, gently sloping muzzle.
+  const snout = new T.SphereGeometry(1, 36, 22),
+    v = snout.attributes.position;
+  for (let i = 0; i < v.count; i++) {
+    const t = (v.getZ(i) + 1) * 0.5;
+    v.setXYZ(
+      i,
+      v.getX(i) * (0.655 - 0.29 * t),
+      v.getY(i) * (0.47 - 0.23 * t) - 0.006 - 0.426 * t,
+      0.04 + 1.41 * t,
+    );
+  }
+  snout.computeVertexNormals();
+  mesh(p, snout, skin, 0, 0, 0, 1, 1, 1);
+  ball(p, 0xfff4db, 0, -0.556, 1.086, 0.704, 0.143, 0.682).rotation.x = 0.097;
   for (let s of [-1, 1]) {
     etchedArc(
       p,
@@ -687,44 +721,85 @@ function cartHead(p) {
     ball(eye, hair, -s * 0.033, 0.006, 0.069, 0.135, 0.131, 0.066);
     ball(eye, white, -s * 0.053, 0.025, 0.107, 0.038, 0.041, 0.025);
     ball(eye, hair, 0, 0.116, 0.023, 0.431, 0.064, 0.077).rotation.z = s * 0.29;
-    ball(p, 0x6d3931, s * 0.173, -0.342, 1.256, 0.091, 0.057, 0.068);
+    ball(p, 0x8b5040, s * 0.142, -0.363, 1.398, 0.073, 0.037, 0.036);
+    for (let j = 0; j < 3; j++) {
+      const h = 0.078 * j;
+      etchedArc(
+        p,
+        [
+          [s * 0.012, 0.656 + h * 0.4, 0.381 - h],
+          [s * 0.257, 0.566 + h * 0.46, 0.54 - h * 0.48],
+          [s * 0.54, 0.374 + h * 0.7, 0.432 - h * 0.28],
+          [s * 0.716, 0.01 + h, 0.168],
+        ],
+        0.089,
+        hair,
+        0.006,
+      );
+    }
     etchedArc(
       p,
       [
-        [s * 0.124, -0.49, 1.324],
-        [s * 0.318, -0.461, 1.164],
-        [s * 0.425, -0.372, 1.023],
-        [s * 0.518, -0.257, 0.671],
+        [s * 0.041, 0.697, 0.441],
+        [s * 0.289, 0.61, 0.598],
+        [s * 0.509, 0.466, 0.536],
       ],
-      0.022,
-      0xffddb2,
+      0.018,
+      0x644752,
+      0.004,
     );
-    for (let i = 0; i < 5; i++) {
-      const angle = 0.115 + i * 0.177;
-      const tooth = group(
-        p,
-        s * 0.51 * sin(angle),
-        -0.625 + 0.077 * sin(angle),
-        0.784 + 0.602 * cos(angle),
-      );
-      tooth.rotation.y = s * angle;
-      box(tooth, 0x48222a, 0, 0, 0, 0.103, 0.154, 0.045);
-      box(tooth, 0xffebc6, 0, 0, 0.028, 0.077, 0.108, 0.035);
-    }
-    for (let j = 0; j < 4; j++) {
-      ball(
-        p,
-        hair,
-        s * (0.087 + j * 0.166),
-        0.533 - 0.022 * j * j,
-        0.456 - 0.019 * j * j,
-        0.33,
-        0.619,
-        0.397,
-      ).rotation.z = s * 0.24;
-    }
   }
-  return bake(p);
+  bake(p);
+  const jaw = group(p, 0, -0.393, 0.464);
+  ball(jaw, 0xc07b57, 0, -0.348, 0.23, 0.819, 1.061, 0.547).rotation.x = -0.46;
+  ball(jaw, 0x501e2a, 0, -0.347, 0.306, 0.709, 0.96, 0.534).rotation.x = -0.46;
+  ball(jaw, 0xf07872, 0, -0.461, 0.537, 0.396, 0.548, 0.309).rotation.x = -0.48;
+  for (let s of [-1, 1]) {
+    const points = [
+      [s * 0.388, 0.033, 0.179],
+      [s * 0.292, -0.49, 0.547],
+      [s * 0.192, -0.723, 0.667],
+      [0, -0.801, 0.692],
+    ];
+    mesh(
+      jaw,
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(points.map((pt) => new T.Vector3(...pt))),
+        18,
+        0.053,
+        9,
+      ),
+      skin,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+    );
+    mesh(
+      jaw,
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(
+          points.map(
+            ([x, y, z]) => new T.Vector3(x * 0.873, y * 0.927, z + 0.023),
+          ),
+        ),
+        18,
+        0.032,
+        9,
+      ),
+      0xffefce,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+    );
+  }
+  p.jaw = bake(jaw);
+  return p;
 }
 function cartRunner() {
   const root = group(),
@@ -732,6 +807,7 @@ function cartRunner() {
     torso = group(body),
     head = cartHead(group(body, 0, 1.455, 1.065)),
     legs = [];
+  head.scale.setScalar(0.917);
   ball(torso, 0xd99668, 0, 0.895, 0, 1.131, 0.937, 2.08);
   ball(torso, 0xba794e, 0, 0.93, -0.557, 1.241, 0.905, 1.137);
   for (let s of [-1, 1]) {
@@ -866,7 +942,8 @@ function cartRunner() {
   root.pose = (t, run) => {
     const f = sin(t);
     body.position.y = 0.03 + Math.abs(f) * (run ? 0.153 : 0.034);
-    head.rotation.x = 0.12 * cos(t);
+    head.rotation.x = -0.204 + 0.079 * cos(t);
+    head.jaw.rotation.x = -0.042 + 0.099 * sin(t * 2);
     carriage.rotation.x = 0.061 * cos(2 * t);
     carriage.rotation.z = 0.053 * f;
     head.rotation.y = 0.087 * f;

@@ -9,7 +9,11 @@ function inkRenderer(renderer, scene, camera) {
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
   });
+  const mirror = new T.WebGLRenderTarget(540, 270, {
+    depthTexture: new T.DepthTexture(540, 270),
+  });
   const uniforms = {
+    flip: { value: 0 },
     colorMap: { value: target.texture },
     depthMap: { value: target.depthTexture },
     resolution: { value: size },
@@ -23,14 +27,14 @@ function inkRenderer(renderer, scene, camera) {
     depthTest: false,
     depthWrite: false,
     vertexShader: `
-      varying vec2 coord;
-      void main(){ coord=uv; gl_Position=vec4(position.xy,0.,1.); }
+      varying vec2 coord; uniform float flip;
+      void main(){ coord=vec2(mix(uv.x,1.-uv.x,flip),uv.y); gl_Position=vec4(position.xy,0.,1.); }
     `,
     fragmentShader: `
       varying vec2 coord;
       uniform sampler2D colorMap,depthMap;
       uniform vec2 resolution;
-      uniform float scale,clock,rush,impact;
+      uniform float scale,clock,rush,impact,flip;
       float luma(vec2 p) {
         return sqrt(dot(texture2D(colorMap,p).rgb,vec3(.25,.64,.11)));
       }
@@ -72,6 +76,11 @@ function inkRenderer(renderer, scene, camera) {
         float line=1.-smoothstep(.012,.072,abs(fract(angle)-(.15+.7*hash(seed))));
         finalInk=mix(finalInk,vec3(hash(seed+4.)>.52?1.:0.),k*line*min(1.,rush+impact)*.58);
         float paper=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+        if(flip>.5){
+          vec2 edge=min(coord,1.-coord)*resolution;
+          float border=min(edge.x,edge.y);
+          if(border<6.)finalInk=border<4.?vec3(.06):vec3(1.);
+        }
         gl_FragColor=vec4(finalInk+.02*(paper-.5),1.);
       }
     `,
@@ -79,7 +88,10 @@ function inkRenderer(renderer, scene, camera) {
   const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   plane.frustumCulled = false;
   page.add(plane);
-  return (time, rush, impact) => {
+  return (time, rush, impact, scout) => {
+    uniforms.flip.value = 0;
+    uniforms.colorMap.value = target.texture;
+    uniforms.depthMap.value = target.depthTexture;
     renderer.getDrawingBufferSize(size);
     if (target.width !== size.x || target.height !== size.y)
       target.setSize(size.x, size.y);
@@ -91,5 +103,31 @@ function inkRenderer(renderer, scene, camera) {
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.render(page, lens);
+    if (scout) {
+      renderer.setRenderTarget(mirror);
+      renderer.render(scene, scout);
+      uniforms.flip.value = 1;
+      uniforms.scale.value = 1;
+      uniforms.rush.value = uniforms.impact.value = 0;
+      size.set(540, 270);
+      uniforms.colorMap.value = mirror.texture;
+      uniforms.depthMap.value = mirror.depthTexture;
+      const w = Math.floor(
+        Math.min(innerHeight * 0.425, innerWidth * 0.48, innerWidth - 210),
+      );
+      const width = Math.max(w, Math.min(140, innerWidth * 0.46)),
+        h = Math.round(width * 0.5);
+      renderer.setRenderTarget(null);
+      renderer.setViewport(
+        Math.round((innerWidth - width) / 2),
+        innerHeight - h - 9,
+        width,
+        h,
+      );
+      renderer.autoClear = false;
+      renderer.render(page, lens);
+      renderer.autoClear = true;
+      renderer.setViewport(0, 0, innerWidth, innerHeight);
+    }
   };
 }

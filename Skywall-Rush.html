@@ -359,6 +359,18 @@
         top: 9%;
       }
     }
+    .reversed #power {
+      top: auto;
+      bottom: 2%;
+      font-size: 15px;
+      height: 34px;
+    }
+    @media (max-width: 870px) {
+      .reversed header,
+      .reversed nav {
+        flex-direction: column;
+      }
+    }
   </style>
   <header>
     <div class="stat">
@@ -793,7 +805,7 @@ function makeFigure(id) {
     boots = 0x462533;
   const root = group(),
     body = group(root),
-    head = group(body, 0, 1.864, 0),
+    head = group(body, 0, 1.745, 0),
     trunk = group(body);
   const orb = (p, c, x, y, z, w, h, d, detail = 14) =>
     mesh(
@@ -847,11 +859,15 @@ function makeFigure(id) {
     let eye = group(head, s * 0.337, -0.151, 0.826);
     eye.rotation.y = s * 0.353;
     eye.rotation.x = 0.092;
-    orb(eye, ink, 0, 0, 0, 0.296, 0.339, 0.104, 28);
-    orb(eye, iris, 0, -0.043, 0.022, 0.237, 0.211, 0.082, 22);
-    orb(eye, 0x281827, 0, 0.008, 0.042, 0.209, 0.217, 0.066, 20);
-    orb(eye, 0xffffff, -0.047, 0.057, 0.073, 0.095, 0.097, 0.038);
-    orb(eye, 0xfffaf6, 0.053, 0.026, 0.075, 0.052, 0.052, 0.02);
+    eye.rotation.z = s * [0.025, 0.16, -0.085, 0.08][id];
+    eye.scale.y = [1, 0.91, 0.85, 0.88][id];
+    orb(eye, ink, 0, 0, 0, 0.367, 0.326, 0.097, 28);
+    orb(eye, 0xfff9ed, 0, -0.014, 0.021, 0.339, 0.284, 0.095, 26);
+    orb(eye, ink, -s * 0.014, 0, 0.053, 0.253, 0.3, 0.076, 22);
+    orb(eye, iris, -s * 0.014, -0.021, 0.069, 0.216, 0.233, 0.072, 22);
+    orb(eye, 0x281827, -s * 0.014, 0.025, 0.088, 0.172, 0.197, 0.055, 20);
+    orb(eye, 0xffffff, -0.051, 0.066, 0.112, 0.086, 0.089, 0.024);
+    orb(eye, 0xfffaf6, 0.048, -0.064, 0.106, 0.036, 0.036, 0.019);
     orb(
       eye,
       0xff786e,
@@ -988,7 +1004,9 @@ function makeFigure(id) {
         10,
       ).rotation.z = 0.42;
   }
-  const smile = id === 1 || id >= 2 ? -0.017 : 0.047;
+  orb(head, 0xe39478, 0, -0.256, 0.87, 0.067, 0.05, 0.06);
+  orb(head, skinTone, 0, -0.242, 0.877, 0.079, 0.055, 0.067);
+  const smile = [0.041, -0.026, 0.016, -0.008][id];
   line(
     head,
     0x602734,
@@ -1257,6 +1275,18 @@ function makeFigure(id) {
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
     orb(arm, trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
     orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
+    for (let i = -1; i <= 1; i++)
+      orb(
+        arm,
+        skinTone,
+        s * 0.05,
+        -0.51,
+        0.039 + i * 0.077,
+        0.161,
+        0.144,
+        0.09,
+      );
+    orb(arm, skinTone, -s * 0.083, -0.453, 0.135, 0.108, 0.153, 0.102);
     orb(leg, ink, 0, -0.436, 0.064, 0.336, 0.086, 0.454, 14);
     box(leg, brass, s * 0.139, -0.24, 0.087, 0.056, 0.068, 0.089);
     orb(arm, boots, 0, -0.368, 0.022, 0.284, 0.074, 0.294);
@@ -1307,6 +1337,7 @@ function makeFigure(id) {
       0.007,
     );
   }
+  head.scale.setScalar(0.826);
   bake(head);
   bake(trunk);
   root.pose = (t, run) => {
@@ -1315,7 +1346,9 @@ function makeFigure(id) {
     body.rotation.z = (run ? 0.073 : 0.026) * f;
     body.rotation.y = run ? 0.13 * f : 0;
     head.rotation.y = 0.082 * f;
-    head.rotation.x = run ? 0.042 * cos(t * 2) : 0.044 * sin(t * 0.51);
+    head.rotation.x = run
+      ? (frontView ? -0.19 : 0) + 0.042 * cos(t * 2)
+      : 0.044 * sin(t * 0.51);
     arms.forEach((arm, j) => {
       const swing = (j ? 1 : -1) * f;
       arm.rotation.x = -0.313 - swing * (run ? 1.19 : 0.15);
@@ -1331,8 +1364,21 @@ function cartHead(p) {
     hair = 0x2c2026;
   ball(p, skin, 0, 0, 0, 1.49, 1.32, 1.365);
   ball(p, hair, 0, 0.274, -0.207, 1.55, 1.179, 1.27);
-  ball(p, skin, 0, -0.252, 0.669, 1.039, 0.838, 1.44).rotation.x = 0.406;
-  ball(p, 0xcf906b, 0, -0.587, 0.761, 0.998, 0.426, 1.24).rotation.x = 0.258;
+  // Broad cheekbones narrow into a long, gently sloping muzzle.
+  const snout = new T.SphereGeometry(1, 36, 22),
+    v = snout.attributes.position;
+  for (let i = 0; i < v.count; i++) {
+    const t = (v.getZ(i) + 1) * 0.5;
+    v.setXYZ(
+      i,
+      v.getX(i) * (0.655 - 0.29 * t),
+      v.getY(i) * (0.47 - 0.23 * t) - 0.006 - 0.426 * t,
+      0.04 + 1.41 * t,
+    );
+  }
+  snout.computeVertexNormals();
+  mesh(p, snout, skin, 0, 0, 0, 1, 1, 1);
+  ball(p, 0xfff4db, 0, -0.556, 1.086, 0.704, 0.143, 0.682).rotation.x = 0.097;
   for (let s of [-1, 1]) {
     etchedArc(
       p,
@@ -1352,44 +1398,85 @@ function cartHead(p) {
     ball(eye, hair, -s * 0.033, 0.006, 0.069, 0.135, 0.131, 0.066);
     ball(eye, white, -s * 0.053, 0.025, 0.107, 0.038, 0.041, 0.025);
     ball(eye, hair, 0, 0.116, 0.023, 0.431, 0.064, 0.077).rotation.z = s * 0.29;
-    ball(p, 0x6d3931, s * 0.173, -0.342, 1.256, 0.091, 0.057, 0.068);
+    ball(p, 0x8b5040, s * 0.142, -0.363, 1.398, 0.073, 0.037, 0.036);
+    for (let j = 0; j < 3; j++) {
+      const h = 0.078 * j;
+      etchedArc(
+        p,
+        [
+          [s * 0.012, 0.656 + h * 0.4, 0.381 - h],
+          [s * 0.257, 0.566 + h * 0.46, 0.54 - h * 0.48],
+          [s * 0.54, 0.374 + h * 0.7, 0.432 - h * 0.28],
+          [s * 0.716, 0.01 + h, 0.168],
+        ],
+        0.089,
+        hair,
+        0.006,
+      );
+    }
     etchedArc(
       p,
       [
-        [s * 0.124, -0.49, 1.324],
-        [s * 0.318, -0.461, 1.164],
-        [s * 0.425, -0.372, 1.023],
-        [s * 0.518, -0.257, 0.671],
+        [s * 0.041, 0.697, 0.441],
+        [s * 0.289, 0.61, 0.598],
+        [s * 0.509, 0.466, 0.536],
       ],
-      0.022,
-      0xffddb2,
+      0.018,
+      0x644752,
+      0.004,
     );
-    for (let i = 0; i < 5; i++) {
-      const angle = 0.115 + i * 0.177;
-      const tooth = group(
-        p,
-        s * 0.51 * sin(angle),
-        -0.625 + 0.077 * sin(angle),
-        0.784 + 0.602 * cos(angle),
-      );
-      tooth.rotation.y = s * angle;
-      box(tooth, 0x48222a, 0, 0, 0, 0.103, 0.154, 0.045);
-      box(tooth, 0xffebc6, 0, 0, 0.028, 0.077, 0.108, 0.035);
-    }
-    for (let j = 0; j < 4; j++) {
-      ball(
-        p,
-        hair,
-        s * (0.087 + j * 0.166),
-        0.533 - 0.022 * j * j,
-        0.456 - 0.019 * j * j,
-        0.33,
-        0.619,
-        0.397,
-      ).rotation.z = s * 0.24;
-    }
   }
-  return bake(p);
+  bake(p);
+  const jaw = group(p, 0, -0.393, 0.464);
+  ball(jaw, 0xc07b57, 0, -0.348, 0.23, 0.819, 1.061, 0.547).rotation.x = -0.46;
+  ball(jaw, 0x501e2a, 0, -0.347, 0.306, 0.709, 0.96, 0.534).rotation.x = -0.46;
+  ball(jaw, 0xf07872, 0, -0.461, 0.537, 0.396, 0.548, 0.309).rotation.x = -0.48;
+  for (let s of [-1, 1]) {
+    const points = [
+      [s * 0.388, 0.033, 0.179],
+      [s * 0.292, -0.49, 0.547],
+      [s * 0.192, -0.723, 0.667],
+      [0, -0.801, 0.692],
+    ];
+    mesh(
+      jaw,
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(points.map((pt) => new T.Vector3(...pt))),
+        18,
+        0.053,
+        9,
+      ),
+      skin,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+    );
+    mesh(
+      jaw,
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(
+          points.map(
+            ([x, y, z]) => new T.Vector3(x * 0.873, y * 0.927, z + 0.023),
+          ),
+        ),
+        18,
+        0.032,
+        9,
+      ),
+      0xffefce,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+    );
+  }
+  p.jaw = bake(jaw);
+  return p;
 }
 function cartRunner() {
   const root = group(),
@@ -1397,6 +1484,7 @@ function cartRunner() {
     torso = group(body),
     head = cartHead(group(body, 0, 1.455, 1.065)),
     legs = [];
+  head.scale.setScalar(0.917);
   ball(torso, 0xd99668, 0, 0.895, 0, 1.131, 0.937, 2.08);
   ball(torso, 0xba794e, 0, 0.93, -0.557, 1.241, 0.905, 1.137);
   for (let s of [-1, 1]) {
@@ -1531,7 +1619,8 @@ function cartRunner() {
   root.pose = (t, run) => {
     const f = sin(t);
     body.position.y = 0.03 + Math.abs(f) * (run ? 0.153 : 0.034);
-    head.rotation.x = 0.12 * cos(t);
+    head.rotation.x = -0.204 + 0.079 * cos(t);
+    head.jaw.rotation.x = -0.042 + 0.099 * sin(t * 2);
     carriage.rotation.x = 0.061 * cos(2 * t);
     carriage.rotation.z = 0.053 * f;
     head.rotation.y = 0.087 * f;
@@ -1799,13 +1888,14 @@ function grinningTitan() {
   map.anisotropy = 4;
   const root = group(),
     body = group(root),
-    head = group(body, 0, 1.96, 0.13),
+    head = group(body, 0, 1.82, 0.13),
     bust = group(body);
   const skull = new T.Mesh(
     new T.SphereGeometry(1, 64, 44, -pi / 2),
     new T.MeshStandardMaterial({ map, roughness: 0.56 }),
   );
   skull.scale.set(0.91, 0.99, 0.854);
+  head.scale.setScalar(0.85);
   head.add(skull);
   const tan = 0xe7a166,
     shade = 0xa25936;
@@ -1939,7 +2029,11 @@ function inkRenderer(renderer, scene, camera) {
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
   });
+  const mirror = new T.WebGLRenderTarget(540, 270, {
+    depthTexture: new T.DepthTexture(540, 270),
+  });
   const uniforms = {
+    flip: { value: 0 },
     colorMap: { value: target.texture },
     depthMap: { value: target.depthTexture },
     resolution: { value: size },
@@ -1953,14 +2047,14 @@ function inkRenderer(renderer, scene, camera) {
     depthTest: false,
     depthWrite: false,
     vertexShader: `
-      varying vec2 coord;
-      void main(){ coord=uv; gl_Position=vec4(position.xy,0.,1.); }
+      varying vec2 coord; uniform float flip;
+      void main(){ coord=vec2(mix(uv.x,1.-uv.x,flip),uv.y); gl_Position=vec4(position.xy,0.,1.); }
     `,
     fragmentShader: `
       varying vec2 coord;
       uniform sampler2D colorMap,depthMap;
       uniform vec2 resolution;
-      uniform float scale,clock,rush,impact;
+      uniform float scale,clock,rush,impact,flip;
       float luma(vec2 p) {
         return sqrt(dot(texture2D(colorMap,p).rgb,vec3(.25,.64,.11)));
       }
@@ -2002,6 +2096,11 @@ function inkRenderer(renderer, scene, camera) {
         float line=1.-smoothstep(.012,.072,abs(fract(angle)-(.15+.7*hash(seed))));
         finalInk=mix(finalInk,vec3(hash(seed+4.)>.52?1.:0.),k*line*min(1.,rush+impact)*.58);
         float paper=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+        if(flip>.5){
+          vec2 edge=min(coord,1.-coord)*resolution;
+          float border=min(edge.x,edge.y);
+          if(border<6.)finalInk=border<4.?vec3(.06):vec3(1.);
+        }
         gl_FragColor=vec4(finalInk+.02*(paper-.5),1.);
       }
     `,
@@ -2009,7 +2108,10 @@ function inkRenderer(renderer, scene, camera) {
   const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   plane.frustumCulled = false;
   page.add(plane);
-  return (time, rush, impact) => {
+  return (time, rush, impact, scout) => {
+    uniforms.flip.value = 0;
+    uniforms.colorMap.value = target.texture;
+    uniforms.depthMap.value = target.depthTexture;
     renderer.getDrawingBufferSize(size);
     if (target.width !== size.x || target.height !== size.y)
       target.setSize(size.x, size.y);
@@ -2021,6 +2123,32 @@ function inkRenderer(renderer, scene, camera) {
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.render(page, lens);
+    if (scout) {
+      renderer.setRenderTarget(mirror);
+      renderer.render(scene, scout);
+      uniforms.flip.value = 1;
+      uniforms.scale.value = 1;
+      uniforms.rush.value = uniforms.impact.value = 0;
+      size.set(540, 270);
+      uniforms.colorMap.value = mirror.texture;
+      uniforms.depthMap.value = mirror.depthTexture;
+      const w = Math.floor(
+        Math.min(innerHeight * 0.425, innerWidth * 0.48, innerWidth - 210),
+      );
+      const width = Math.max(w, Math.min(140, innerWidth * 0.46)),
+        h = Math.round(width * 0.5);
+      renderer.setRenderTarget(null);
+      renderer.setViewport(
+        Math.round((innerWidth - width) / 2),
+        innerHeight - h - 9,
+        width,
+        h,
+      );
+      renderer.autoClear = false;
+      renderer.render(page, lens);
+      renderer.autoClear = true;
+      renderer.setViewport(0, 0, innerWidth, innerHeight);
+    }
   };
 }
 </script>
@@ -2254,11 +2382,12 @@ function actor(type, hair, coat) {
   let titan = ["ape", "colossal", "attack"].includes(type),
     root = group(),
     body = group(root),
-    head = (titan ? titanFace : face)(group(body, 0, 1.9, 0), type, hair),
+    head = (titan ? titanFace : face)(group(body, 0, 1.798, 0), type, hair),
     limbs = [],
     big = titan || ["giant", "beast"].includes(type),
     pilot = type === "pilot",
     main = type === "hero" || pilot;
+  head.scale.setScalar(titan ? 0.829 : 0.886);
   let trunk = group(body);
   if (titan) {
     ribMantle(trunk, type);
@@ -2377,6 +2506,18 @@ function actor(type, hair, coat) {
       ).rotation.z = pi;
       box(arm, 0xbcf8ff, 0, -0.51, 0.667, 0.115, 0.06, 1.3);
     }
+    for (let finger = -1; finger <= 1; finger++) {
+      ball(
+        arm,
+        big ? hair : 0x573037,
+        finger * (big ? 0.11 : 0.068),
+        big ? -0.651 : -0.589,
+        0.146,
+        big ? 0.132 : 0.077,
+        big ? 0.199 : 0.104,
+        big ? 0.258 : 0.139,
+      );
+    }
     bake(leg);
     bake(arm);
     limbs.push({ leg, arm, s });
@@ -2407,6 +2548,7 @@ function actor(type, hair, coat) {
     let f = sin(t);
     body.position.y = 0.05 + Math.abs(f) * (run ? 0.136 : 0.041);
     body.rotation.z = (run ? 0.073 : 0.037) * f;
+    head.rotation.x = run && frontView ? -0.16 : 0;
     head.rotation.y = 0.064 * f;
     scarf.rotation.x = 0.28 * sin(t * 2);
     scarf.rotation.z = 0.13 * sin(t);
@@ -2451,7 +2593,8 @@ function drawTrack(home) {
     ];
   }
   tiles[6].visible = false;
-  const start = Math.floor((distance - 5) / 20) * 20 - 8;
+  // In the reverse shot the street behind the runner is now visible.
+  const start = Math.floor((distance - 5) / 20) * 20 - 8 - (frontView ? 40 : 0);
   for (let j = 0; j < 6; j++) {
     const base = start + j * 20,
       slot = ((base + 8) / 20 + 6) % 6,
@@ -2729,10 +2872,12 @@ function lineup(runner, narrow) {
 }
 
 let hero = makeFigure(1),
+  erenChaser = actor("attack", 0xc98055, 0xde9066),
   monster = grinningTitan(),
   pilot = actor("pilot", 0x21212d, 0x884529);
 vinyl(pilot);
-for (let a of [hero, monster]) shade(a, 1.76);
+vinyl(erenChaser);
+for (let a of [hero, monster, erenChaser]) shade(a, 1.76);
 let people = [
   actor("kid", 0x882f18, 0xfb9021),
   actor("kid", 0xfdaf28, 0x219a89),
@@ -2795,6 +2940,15 @@ function add(kind, l, s, pickup = orbs[choice]) {
   o.position.set(l * 2.68, 0, -s);
   objects.push({ o, kind, l, s });
 }
+// Trigger at the lip of alternate gap jumps, never on a free jump.
+// The same flag owns both cameras and the direction mapping.
+let frontView = false,
+  frontEnd = 0;
+const scoutCamera = new T.PerspectiveCamera(49, 2, 0.1, 160);
+function resetView() {
+  frontView = false;
+  frontEnd = 0;
+}
 function jump() {
   if (mode !== "run" || jumpTime > 0) return;
   jumpTime = 1;
@@ -2816,7 +2970,8 @@ let mode = "home",
   boost = 0,
   next = 0,
   step = 0,
-  speed = 0,
+  pressure = 0,
+  speed = 23,
   muted = false,
   audio;
 function tone(freq, dur = 0.13) {
@@ -2882,8 +3037,11 @@ function start() {
       orbLoop =
         0;
     committed = false;
+    speed = 23;
+    pressure = 0;
     wideShot = landing = impact = 0;
     activeForm = null;
+    resetView();
     next = 11;
     while (next < 78) row();
   }
@@ -2915,6 +3073,7 @@ $("sound").onclick = () => {
 function move(d) {
   if (mode === "home" || mode === "lost") select(d);
   if (mode !== "run") return;
+  if (frontView) d = -d;
   // Steering stays live before, during and after a turn. A matching press
   // also takes the corner, even from the outer lane.
   lane = Math.max(-1, Math.min(1, lane + d));
@@ -3073,8 +3232,20 @@ function titanFace(p, type) {
     ball(side, white, -s * 0.086, 0.041, 0.137, 0.046, 0.053, 0.012);
     let brow = group(side, 0, 0.232, 0.081);
     brow.rotation.z = s * 0.27;
-    box(brow, ink, 0, 0, 0, 0.598, 0.092, 0.079);
-    if (col) box(brow, flesh, 0, 0.099, 0, 0.59, 0.227, 0.097);
+    ball(brow, ink, 0, 0, 0, 0.608, 0.096, 0.085);
+    ball(side, 0xfffefa, -s * 0.004, -0.034, 0.136, 0.033, 0.034, 0.016);
+    etchedArc(
+      side,
+      [
+        [-s * 0.24, -0.048, 0.053],
+        [0, -0.196, 0.077],
+        [s * 0.199, -0.094, 0.061],
+      ],
+      0.014,
+      col ? 0xae4337 : 0x994934,
+      0.004,
+    );
+    if (col) ball(brow, flesh, 0, 0.127, 0, 0.622, 0.264, 0.138);
     ball(p, col ? flesh : 0xce7c54, s * 0.738, -0.112, 0, 0.227, 0.416, 0.259);
     if (!col) {
       spike(p, 0xe09a69, s * 0.816, 0.034, 0, 0.252, 0.543, 0.242).rotation.z =
@@ -3120,7 +3291,7 @@ function titanFace(p, type) {
     box(tooth, col ? flesh : ink, 0, 0, 0, 0.126, 0.269, 0.095);
     box(tooth, ink, 0, 0, 0.046, 0.108, 0.172, 0.06);
     for (let h of [-1, 1])
-      box(tooth, bone, 0, h * 0.039, 0.084, 0.078, 0.068, 0.02);
+      ball(tooth, bone, 0, h * 0.04, 0.083, 0.086, 0.082, 0.04);
   }
   if (ape)
     for (let j = -4; j <= 4; j++)
@@ -3501,6 +3672,7 @@ const drawArmy = instancedRigs(army);
 function select(d) {
   if (mode === "lost") {
     mode = "home";
+    resetView();
     clear();
     distance = x = boost = air = jumpTime = lane = 0;
     $("titleText").innerHTML = "SKYWALL <span>RUSH</span>";
@@ -3525,11 +3697,35 @@ function burst(o, c, n = 10) {
     effects.push(b);
   }
 }
+// One stumble per obstacle row, even when straddling adjacent barricades.
+const recovery = 4;
+function stumble(item) {
+  item.hit = true;
+  if (pressure > recovery - 0.18) return;
+  if (pressure > 0) return stop(true, "CAUGHT!");
+  pressure = recovery;
+  impact = 1;
+  tone(145, 0.28);
+  burst(item.o, red, 18);
+}
 function tick(dt) {
   impact = Math.max(0, impact - dt * 3.6);
   landing = Math.max(0, landing - dt * 4.5);
-  speed = Math.min(31, 20 + distance * 0.014);
+  pressure = Math.max(0, pressure - dt);
+  speed = Math.min(35, 23 + distance * 0.02);
+  const before = distance;
   distance += dt * speed;
+  const loop = Math.floor(distance / period);
+  const gapLip = loop * period + 60;
+  if (before < gapLip && distance >= gapLip && jumpTime > 0 && loop % 2 === 0) {
+    frontView = true;
+    frontEnd = (loop + 1) * period + 1;
+    impact = 0.62;
+  }
+  if (frontView && distance >= frontEnd) {
+    resetView();
+    impact = 0.45;
+  }
   if (boost > 0 && boost <= dt) {
     for (let item of objects)
       if (item.s - distance < speed * 0.75) item.hit = true;
@@ -3558,18 +3754,20 @@ function tick(dt) {
     if (item.extra && isHuman() && ahead < 0.7) item.hit = true;
     if (!item.hit && ahead < 0.66 && ahead > -0.66 && near) {
       if (kind === "block") {
-        if (!boost && air < 1.24) return stop(true, "CAUGHT!");
+        if (!boost && air < 1.24) stumble(item);
         if (boost) {
           impact = 0.68;
           burst(o, red);
           item.hit = true;
         }
       } else if (kind === "target") {
-        if (isHuman()) return stop(true, "CAUGHT!");
-        saved++;
-        tone(760 + (saved % 5) * 97);
-        burst(o, gold);
-        item.hit = true;
+        if (isHuman()) stumble(item);
+        else {
+          saved++;
+          tone(760 + (saved % 5) * 97);
+          burst(o, gold);
+          item.hit = true;
+        }
       } else {
         // Only the Attack Titan can take the second step into the Rumbling.
         const current = boost ? activeForm : cast[choice];
@@ -3585,6 +3783,7 @@ function tick(dt) {
         item.hit = true;
       }
     }
+    if (mode !== "run") return;
     if (!item.hit && kind === "target" && ahead < -0.66 && !item.passed) {
       item.passed = true;
       if (isHuman()) {
@@ -3702,7 +3901,7 @@ function frame(now) {
     t = home
       ? drawing * 3.2
       : drawing * 11 + (distance - (time - drawing) * speed) * 0.24;
-  for (let a of [...models, monster, pilot]) a.visible = false;
+  for (let a of [...models, monster, pilot, erenChaser]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
   const shadow = runner.children.at(-1);
@@ -3746,15 +3945,17 @@ function frame(now) {
     body.children[5].rotation.x = 0.83 * tuck;
   }
   if (!rum && !home) {
-    let enemy = human ? monster : pilot;
+    const enemy = human ? erenChaser : pilot,
+      close = Math.min(1, (recovery - pressure) * 5, pressure / 0.9),
+      separation = (human ? 3.25 : 3.05) - close * 1.68;
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
     enemy.scale.setScalar(human ? 1.17 : 0.67);
     enemy.position.set(
-      x * 0.52 + (x > 1 ? -1 : 1) * 1.94,
-      human ? followerJump(3.25) : 0.42 + 0.18 * sin(time * 5),
-      human ? 3.25 : 3.05,
+      x * (0.52 + 0.38 * close) + (x > 1 ? -1 : 1) * (1.94 - 0.18 * close),
+      human ? followerJump(separation) : 0.42 + 0.18 * sin(time * 5),
+      separation,
     );
     enemy.rotation.x = human ? 0.04 : -0.51;
   }
@@ -3830,14 +4031,31 @@ function frame(now) {
     home ? 2.59 : 6.94 + 4.76 * wideShot + air * 0.31,
     home ? 8.54 : 9.45 + 4.8 * wideShot,
   );
-  cam.rotation.x = home ? -0.116 : -0.428 - 0.161 * wideShot;
+  cam.rotation.set(home ? -0.116 : -0.428 - 0.161 * wideShot, 0, 0, "YXZ");
   cam.fov = home ? 49 : narrow ? 67 : 54;
+  if (frontView) {
+    const rise = rum ? 1.65 : 0;
+    cam.position.set(
+      x * (narrow ? 0.79 : 0.38),
+      3.79 + rise + air * 0.67,
+      -7.62 - rise,
+    );
+    cam.rotation.set(-0.213 - rise * 0.042 + air * 0.026, pi, 0, "YXZ");
+    cam.fov = narrow ? 68 : 51;
+    // A mirrored forward inset keeps the next bend and hazards readable.
+    scoutCamera.position.set(x * 0.15, 9.25, 6.4);
+    scoutCamera.rotation.x = -0.437;
+    scoutCamera.updateProjectionMatrix();
+  }
+  land.rotation.y = frontView ? pi : 0;
+  document.body.classList.toggle("reversed", frontView);
   cam.updateProjectionMatrix();
   $("picker").hidden = !home && mode !== "lost";
   printFrame(
     time,
     home ? 0.22 : Math.min(1, speed / 32 + air * 0.12),
     home ? 0 : impact,
+    frontView && mode === "run" ? scoutCamera : null,
   );
 }
 requestAnimationFrame(frame);

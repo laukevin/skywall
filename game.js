@@ -228,11 +228,12 @@ function actor(type, hair, coat) {
   let titan = ["ape", "colossal", "attack"].includes(type),
     root = group(),
     body = group(root),
-    head = (titan ? titanFace : face)(group(body, 0, 1.9, 0), type, hair),
+    head = (titan ? titanFace : face)(group(body, 0, 1.798, 0), type, hair),
     limbs = [],
     big = titan || ["giant", "beast"].includes(type),
     pilot = type === "pilot",
     main = type === "hero" || pilot;
+  head.scale.setScalar(titan ? 0.829 : 0.886);
   let trunk = group(body);
   if (titan) {
     ribMantle(trunk, type);
@@ -351,6 +352,18 @@ function actor(type, hair, coat) {
       ).rotation.z = pi;
       box(arm, 0xbcf8ff, 0, -0.51, 0.667, 0.115, 0.06, 1.3);
     }
+    for (let finger = -1; finger <= 1; finger++) {
+      ball(
+        arm,
+        big ? hair : 0x573037,
+        finger * (big ? 0.11 : 0.068),
+        big ? -0.651 : -0.589,
+        0.146,
+        big ? 0.132 : 0.077,
+        big ? 0.199 : 0.104,
+        big ? 0.258 : 0.139,
+      );
+    }
     bake(leg);
     bake(arm);
     limbs.push({ leg, arm, s });
@@ -381,6 +394,7 @@ function actor(type, hair, coat) {
     let f = sin(t);
     body.position.y = 0.05 + Math.abs(f) * (run ? 0.136 : 0.041);
     body.rotation.z = (run ? 0.073 : 0.037) * f;
+    head.rotation.x = run && frontView ? -0.16 : 0;
     head.rotation.y = 0.064 * f;
     scarf.rotation.x = 0.28 * sin(t * 2);
     scarf.rotation.z = 0.13 * sin(t);
@@ -425,7 +439,8 @@ function drawTrack(home) {
     ];
   }
   tiles[6].visible = false;
-  const start = Math.floor((distance - 5) / 20) * 20 - 8;
+  // In the reverse shot the street behind the runner is now visible.
+  const start = Math.floor((distance - 5) / 20) * 20 - 8 - (frontView ? 40 : 0);
   for (let j = 0; j < 6; j++) {
     const base = start + j * 20,
       slot = ((base + 8) / 20 + 6) % 6,
@@ -703,10 +718,12 @@ function lineup(runner, narrow) {
 }
 
 let hero = makeFigure(1),
+  erenChaser = actor("attack", 0xc98055, 0xde9066),
   monster = grinningTitan(),
   pilot = actor("pilot", 0x21212d, 0x884529);
 vinyl(pilot);
-for (let a of [hero, monster]) shade(a, 1.76);
+vinyl(erenChaser);
+for (let a of [hero, monster, erenChaser]) shade(a, 1.76);
 let people = [
   actor("kid", 0x882f18, 0xfb9021),
   actor("kid", 0xfdaf28, 0x219a89),
@@ -769,6 +786,15 @@ function add(kind, l, s, pickup = orbs[choice]) {
   o.position.set(l * 2.68, 0, -s);
   objects.push({ o, kind, l, s });
 }
+// Trigger at the lip of alternate gap jumps, never on a free jump.
+// The same flag owns both cameras and the direction mapping.
+let frontView = false,
+  frontEnd = 0;
+const scoutCamera = new T.PerspectiveCamera(49, 2, 0.1, 160);
+function resetView() {
+  frontView = false;
+  frontEnd = 0;
+}
 function jump() {
   if (mode !== "run" || jumpTime > 0) return;
   jumpTime = 1;
@@ -790,7 +816,8 @@ let mode = "home",
   boost = 0,
   next = 0,
   step = 0,
-  speed = 0,
+  pressure = 0,
+  speed = 23,
   muted = false,
   audio;
 function tone(freq, dur = 0.13) {
@@ -856,8 +883,11 @@ function start() {
       orbLoop =
         0;
     committed = false;
+    speed = 23;
+    pressure = 0;
     wideShot = landing = impact = 0;
     activeForm = null;
+    resetView();
     next = 11;
     while (next < 78) row();
   }
@@ -889,6 +919,7 @@ $("sound").onclick = () => {
 function move(d) {
   if (mode === "home" || mode === "lost") select(d);
   if (mode !== "run") return;
+  if (frontView) d = -d;
   // Steering stays live before, during and after a turn. A matching press
   // also takes the corner, even from the outer lane.
   lane = Math.max(-1, Math.min(1, lane + d));
@@ -1047,8 +1078,20 @@ function titanFace(p, type) {
     ball(side, white, -s * 0.086, 0.041, 0.137, 0.046, 0.053, 0.012);
     let brow = group(side, 0, 0.232, 0.081);
     brow.rotation.z = s * 0.27;
-    box(brow, ink, 0, 0, 0, 0.598, 0.092, 0.079);
-    if (col) box(brow, flesh, 0, 0.099, 0, 0.59, 0.227, 0.097);
+    ball(brow, ink, 0, 0, 0, 0.608, 0.096, 0.085);
+    ball(side, 0xfffefa, -s * 0.004, -0.034, 0.136, 0.033, 0.034, 0.016);
+    etchedArc(
+      side,
+      [
+        [-s * 0.24, -0.048, 0.053],
+        [0, -0.196, 0.077],
+        [s * 0.199, -0.094, 0.061],
+      ],
+      0.014,
+      col ? 0xae4337 : 0x994934,
+      0.004,
+    );
+    if (col) ball(brow, flesh, 0, 0.127, 0, 0.622, 0.264, 0.138);
     ball(p, col ? flesh : 0xce7c54, s * 0.738, -0.112, 0, 0.227, 0.416, 0.259);
     if (!col) {
       spike(p, 0xe09a69, s * 0.816, 0.034, 0, 0.252, 0.543, 0.242).rotation.z =
@@ -1094,7 +1137,7 @@ function titanFace(p, type) {
     box(tooth, col ? flesh : ink, 0, 0, 0, 0.126, 0.269, 0.095);
     box(tooth, ink, 0, 0, 0.046, 0.108, 0.172, 0.06);
     for (let h of [-1, 1])
-      box(tooth, bone, 0, h * 0.039, 0.084, 0.078, 0.068, 0.02);
+      ball(tooth, bone, 0, h * 0.04, 0.083, 0.086, 0.082, 0.04);
   }
   if (ape)
     for (let j = -4; j <= 4; j++)
@@ -1475,6 +1518,7 @@ const drawArmy = instancedRigs(army);
 function select(d) {
   if (mode === "lost") {
     mode = "home";
+    resetView();
     clear();
     distance = x = boost = air = jumpTime = lane = 0;
     $("titleText").innerHTML = "SKYWALL <span>RUSH</span>";
@@ -1499,11 +1543,35 @@ function burst(o, c, n = 10) {
     effects.push(b);
   }
 }
+// One stumble per obstacle row, even when straddling adjacent barricades.
+const recovery = 4;
+function stumble(item) {
+  item.hit = true;
+  if (pressure > recovery - 0.18) return;
+  if (pressure > 0) return stop(true, "CAUGHT!");
+  pressure = recovery;
+  impact = 1;
+  tone(145, 0.28);
+  burst(item.o, red, 18);
+}
 function tick(dt) {
   impact = Math.max(0, impact - dt * 3.6);
   landing = Math.max(0, landing - dt * 4.5);
-  speed = Math.min(31, 20 + distance * 0.014);
+  pressure = Math.max(0, pressure - dt);
+  speed = Math.min(35, 23 + distance * 0.02);
+  const before = distance;
   distance += dt * speed;
+  const loop = Math.floor(distance / period);
+  const gapLip = loop * period + 60;
+  if (before < gapLip && distance >= gapLip && jumpTime > 0 && loop % 2 === 0) {
+    frontView = true;
+    frontEnd = (loop + 1) * period + 1;
+    impact = 0.62;
+  }
+  if (frontView && distance >= frontEnd) {
+    resetView();
+    impact = 0.45;
+  }
   if (boost > 0 && boost <= dt) {
     for (let item of objects)
       if (item.s - distance < speed * 0.75) item.hit = true;
@@ -1532,18 +1600,20 @@ function tick(dt) {
     if (item.extra && isHuman() && ahead < 0.7) item.hit = true;
     if (!item.hit && ahead < 0.66 && ahead > -0.66 && near) {
       if (kind === "block") {
-        if (!boost && air < 1.24) return stop(true, "CAUGHT!");
+        if (!boost && air < 1.24) stumble(item);
         if (boost) {
           impact = 0.68;
           burst(o, red);
           item.hit = true;
         }
       } else if (kind === "target") {
-        if (isHuman()) return stop(true, "CAUGHT!");
-        saved++;
-        tone(760 + (saved % 5) * 97);
-        burst(o, gold);
-        item.hit = true;
+        if (isHuman()) stumble(item);
+        else {
+          saved++;
+          tone(760 + (saved % 5) * 97);
+          burst(o, gold);
+          item.hit = true;
+        }
       } else {
         // Only the Attack Titan can take the second step into the Rumbling.
         const current = boost ? activeForm : cast[choice];
@@ -1559,6 +1629,7 @@ function tick(dt) {
         item.hit = true;
       }
     }
+    if (mode !== "run") return;
     if (!item.hit && kind === "target" && ahead < -0.66 && !item.passed) {
       item.passed = true;
       if (isHuman()) {
@@ -1676,7 +1747,7 @@ function frame(now) {
     t = home
       ? drawing * 3.2
       : drawing * 11 + (distance - (time - drawing) * speed) * 0.24;
-  for (let a of [...models, monster, pilot]) a.visible = false;
+  for (let a of [...models, monster, pilot, erenChaser]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
   const shadow = runner.children.at(-1);
@@ -1720,15 +1791,17 @@ function frame(now) {
     body.children[5].rotation.x = 0.83 * tuck;
   }
   if (!rum && !home) {
-    let enemy = human ? monster : pilot;
+    const enemy = human ? erenChaser : pilot,
+      close = Math.min(1, (recovery - pressure) * 5, pressure / 0.9),
+      separation = (human ? 3.25 : 3.05) - close * 1.68;
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
     enemy.scale.setScalar(human ? 1.17 : 0.67);
     enemy.position.set(
-      x * 0.52 + (x > 1 ? -1 : 1) * 1.94,
-      human ? followerJump(3.25) : 0.42 + 0.18 * sin(time * 5),
-      human ? 3.25 : 3.05,
+      x * (0.52 + 0.38 * close) + (x > 1 ? -1 : 1) * (1.94 - 0.18 * close),
+      human ? followerJump(separation) : 0.42 + 0.18 * sin(time * 5),
+      separation,
     );
     enemy.rotation.x = human ? 0.04 : -0.51;
   }
@@ -1804,14 +1877,31 @@ function frame(now) {
     home ? 2.59 : 6.94 + 4.76 * wideShot + air * 0.31,
     home ? 8.54 : 9.45 + 4.8 * wideShot,
   );
-  cam.rotation.x = home ? -0.116 : -0.428 - 0.161 * wideShot;
+  cam.rotation.set(home ? -0.116 : -0.428 - 0.161 * wideShot, 0, 0, "YXZ");
   cam.fov = home ? 49 : narrow ? 67 : 54;
+  if (frontView) {
+    const rise = rum ? 1.65 : 0;
+    cam.position.set(
+      x * (narrow ? 0.79 : 0.38),
+      3.79 + rise + air * 0.67,
+      -7.62 - rise,
+    );
+    cam.rotation.set(-0.213 - rise * 0.042 + air * 0.026, pi, 0, "YXZ");
+    cam.fov = narrow ? 68 : 51;
+    // A mirrored forward inset keeps the next bend and hazards readable.
+    scoutCamera.position.set(x * 0.15, 9.25, 6.4);
+    scoutCamera.rotation.x = -0.437;
+    scoutCamera.updateProjectionMatrix();
+  }
+  land.rotation.y = frontView ? pi : 0;
+  document.body.classList.toggle("reversed", frontView);
   cam.updateProjectionMatrix();
   $("picker").hidden = !home && mode !== "lost";
   printFrame(
     time,
     home ? 0.22 : Math.min(1, speed / 32 + air * 0.12),
     home ? 0 : impact,
+    frontView && mode === "run" ? scoutCamera : null,
   );
 }
 requestAnimationFrame(frame);

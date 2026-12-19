@@ -6,6 +6,10 @@ The color manga renderer uses depth outlines, screentone shading and animated sp
 
 Use left/right arrows to select a figure, move between lanes and follow turns. Jump with Up or Space. Enter starts a run and Escape pauses. Follow the wall before each bend or the run ends. Lane changes still work throughout the turn. Touch controls use horizontal swipes and an upward swipe.
 
+The camera flips on the first gap jump and every other gap jump after that. It stays in front through the bend. Left and right reverse for lanes, turns and swipes. The small mirrored view shows the road ahead. Space and Up still jump.
+
+Speed rises from 23 to 35 m/s over 600 metres. A collision with a giant or an unpowered hit on a barricade brings the pursuer closer. Humans are chased by Eren in Attack Titan form. Take another hit within four seconds and you're caught. Falling or missing a turn still ends the run immediately.
+
 Humans dodge giants. Titan forms collect people. The first power-up appears at 38 metres. Later pickups are 700 or 840 metres apart. Gaps and turns still matter during a power-up.
 
 Armin becomes the Colossal Titan, Zeke becomes the Beast Titan, and Pieck becomes the Cart Titan. Eren first becomes the Attack Titan and gets one extra chance to pick up a red-ringed orb 107 metres later. That orb transforms the Attack Titan into the Founding Titan for ten seconds and summons eight Colossal Titans. Starting as the Attack Titan gives direct access to that transformation.

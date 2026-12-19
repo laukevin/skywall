@@ -117,13 +117,14 @@ function grinningTitan() {
   map.anisotropy = 4;
   const root = group(),
     body = group(root),
-    head = group(body, 0, 1.96, 0.13),
+    head = group(body, 0, 1.82, 0.13),
     bust = group(body);
   const skull = new T.Mesh(
     new T.SphereGeometry(1, 64, 44, -pi / 2),
     new T.MeshStandardMaterial({ map, roughness: 0.56 }),
   );
   skull.scale.set(0.91, 0.99, 0.854);
+  head.scale.setScalar(0.85);
   head.add(skull);
   const tan = 0xe7a166,
     shade = 0xa25936;
