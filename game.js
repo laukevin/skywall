@@ -1,0 +1,1493 @@
+"use strict";
+const T = THREE,
+  scene = new T.Scene(),
+  cam = new T.PerspectiveCamera(49, 1, 0.1, 160),
+  renderer = new T.WebGLRenderer({ antialias: true });
+document.body.append(renderer.domElement);
+const $ = (id) => document.getElementById(id),
+  pi = Math.PI,
+  sin = Math.sin,
+  cos = Math.cos;
+let seed = 126;
+function rnd() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+function group(p = scene, x = 0, y = 0, z = 0) {
+  let o = new T.Group();
+  p.add(o);
+  o.position.set(x, y, z);
+  return o;
+}
+const cube = new T.BoxGeometry(),
+  sphere = new T.SphereGeometry(0.5, 16, 12),
+  cone = new T.ConeGeometry(0.5, 1, 9),
+  mats = {};
+function mesh(p, g, c, x, y, z, w, h, d) {
+  let m = (mats[c] ??= new T.MeshStandardMaterial({ color: c, roughness: 1 }));
+  let o = new T.Mesh(g, m);
+  o.position.set(x, y, z);
+  o.scale.set(w, h, d);
+  p.add(o);
+  return o;
+}
+const ball = (p, ...a) => mesh(p, sphere, ...a),
+  box = (p, ...a) => mesh(p, cube, ...a),
+  spike = (p, ...a) => mesh(p, cone, ...a);
+// Bake rigid pieces into a single draw call.
+const painted = new T.MeshStandardMaterial({ vertexColors: true });
+function bake(p) {
+  p.updateWorldMatrix(true, true);
+  let inv = p.matrixWorld.clone().invert(),
+    pos = [],
+    norm = [],
+    colors = [],
+    idx = [];
+  p.traverse((o) => {
+    if (!o.isMesh) return;
+    let g = o.geometry
+        .clone()
+        .applyMatrix4(new T.Matrix4().multiplyMatrices(inv, o.matrixWorld)),
+      n = pos.length / 3;
+    for (let i of g.index.array) idx.push(n + i);
+    pos.push(...g.attributes.position.array);
+    norm.push(...g.attributes.normal.array);
+    for (let i = 0; i < g.attributes.position.count; i++)
+      colors.push(...o.material.color.toArray());
+    g.dispose();
+  });
+  let g = new T.BufferGeometry();
+  for (let [a, b] of [
+    ["position", pos],
+    ["normal", norm],
+    ["color", colors],
+  ])
+    g.setAttribute(a, new T.Float32BufferAttribute(b, 3));
+  g.setIndex(idx);
+  p.clear();
+  p.add(new T.Mesh(g, painted));
+  return p;
+}
+scene.add(new T.HemisphereLight(0xfffaff, 0xffdfca, 1.88));
+let sun = new T.DirectionalLight(0xffefd2, 2.05);
+sun.position.set(-6, 10, 5);
+scene.add(sun);
+scene.fog = new T.FogExp2(0xfff1d9, 0.023);
+let sky = document.createElement("canvas");
+sky.width = 4;
+sky.height = 512;
+let ctx = sky.getContext("2d"),
+  grad = ctx.createLinearGradient(0, 0, 0, 512);
+grad.addColorStop(0, "#328dea");
+grad.addColorStop(0.48, "#98e4ff");
+grad.addColorStop(0.72, "#fff2cd");
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, 4, 512);
+scene.background = new T.CanvasTexture(sky);
+scene.background.colorSpace = T.SRGBColorSpace;
+const dark = 0x202039,
+  skin = 0xffbc87,
+  gold = 0xffad19,
+  red = 0xe82724,
+  teal = 0x127382,
+  white = 0xfff5cd;
+function face(p, type, hair) {
+  const giant = type === "giant",
+    beast = type === "beast",
+    hero = type === "hero",
+    angry = giant || beast,
+    flesh = giant ? 0xaf6960 : beast ? 0xffad58 : skin;
+  ball(p, hair, 0, 0.09, -0.11, 1.56, 1.46, 1.4);
+  ball(p, flesh, 0, -0.075, 0.12, 1.39, 1.18, 1.22);
+  for (let s of [-1, 1]) {
+    ball(p, flesh, s * 0.664, -0.13, 0.14, 0.23, 0.31, 0.23);
+    ball(
+      p,
+      angry ? 0xffe580 : dark,
+      s * 0.268,
+      -0.136,
+      0.681,
+      angry ? 0.31 : 0.202,
+      angry ? 0.17 : 0.325,
+      0.089,
+    ).rotation.z = s * 0.16;
+    ball(
+      p,
+      angry ? 0xcf2616 : hero ? 0x328177 : 0x81402b,
+      s * 0.265,
+      -0.204,
+      0.724,
+      0.118,
+      0.118,
+      0.024,
+    );
+    ball(p, 0xffffff, s * 0.24, -0.068, 0.731, 0.072, 0.08, 0.024);
+    ball(
+      p,
+      angry ? dark : 0xff7569,
+      s * 0.437,
+      -0.28,
+      0.566,
+      0.162,
+      0.066,
+      0.05,
+    ).rotation.y = s * 0.55;
+    ball(
+      p,
+      hair,
+      s * 0.29,
+      0.066,
+      0.656,
+      0.39,
+      angry ? 0.128 : 0.054,
+      0.088,
+    ).rotation.z = s * (angry ? 0.48 : 0.23);
+    ball(p, hair, s * 0.603, 0.123, 0.389, 0.26, 0.74, 0.38).rotation.z =
+      s * 0.23;
+    if (angry) {
+      spike(p, white, s * 0.662, 0.608, 0, 0.4, 0.79, 0.42).rotation.z =
+        -s * 0.52;
+      for (let j = 0; j < 3; j++)
+        spike(
+          p,
+          hair,
+          s * 0.64,
+          0.23 - j * 0.29,
+          0.04,
+          0.52,
+          0.82,
+          0.65,
+        ).rotation.z = s * 2.4;
+    }
+  }
+  for (let j = -3; j <= 3; j++) {
+    let a = j * 0.23;
+    ball(
+      p,
+      hair,
+      a * 0.84,
+      0.45 - a * a * 0.31,
+      0.41 - a * a * 0.37,
+      0.435,
+      0.68,
+      0.49,
+    ).rotation.z = -0.44 + a * 0.53;
+    spike(
+      p,
+      hair,
+      a * 0.84 + 0.107,
+      0.259 - a * a * 0.33,
+      0.57 - a * a * 0.41,
+      0.36,
+      0.43,
+      0.26,
+    ).rotation.z = pi - 0.46 + a * 0.52;
+  }
+  if (type === "pilot") {
+    for (let j = -2; j <= 2; j++)
+      spike(
+        p,
+        hair,
+        j * 0.235,
+        0.762 - Math.abs(j) * 0.045,
+        -0.06,
+        0.41,
+        0.48,
+        0.5,
+      ).rotation.z = -0.53 + j * 0.18;
+    box(p, 0x512933, 0, 0.431, 0.39, 1.52, 0.159, 0.312);
+    for (let s of [-1, 1]) {
+      let lens = group(p, s * 0.324, 0.51, 0.617);
+      lens.rotation.y = s * 0.28;
+      lens.rotation.x = -0.32;
+      ball(lens, dark, 0, 0, 0, 0.633, 0.54, 0.23);
+      ball(lens, gold, 0, 0, 0.054, 0.584, 0.493, 0.215);
+      ball(lens, 0x16425c, 0, 0, 0.103, 0.46, 0.374, 0.192);
+      ball(lens, 0x40d6ee, 0, -0.043, 0.144, 0.39, 0.244, 0.135);
+      ball(lens, 0xffffff, -0.093, 0.06, 0.201, 0.13, 0.066, 0.025).rotation.z =
+        0.6;
+    }
+  }
+  if (angry) {
+    ball(p, 0x431827, 0, -0.41, 0.594, 0.64, 0.293, 0.14);
+    for (let j = -2; j <= 2; j++)
+      box(p, white, j * 0.107, -0.36, 0.671 - j * j * 0.009, 0.1, 0.092, 0.035);
+  } else {
+    if (hero) ball(p, dark, 0, -0.38, 0.657, 0.148, 0.027, 0.029);
+    else ball(p, 0x672631, 0, -0.373, 0.653, 0.232, 0.148, 0.048);
+    if (!hero) ball(p, 0xff6460, 0, -0.402, 0.673, 0.148, 0.071, 0.034);
+  }
+  return bake(p);
+}
+function actor(type, hair, coat) {
+  let titan = ["ape", "colossal", "attack"].includes(type),
+    root = group(),
+    body = group(root),
+    head = (titan ? titanFace : face)(group(body, 0, 1.9, 0), type, hair),
+    limbs = [],
+    big = titan || ["giant", "beast"].includes(type),
+    pilot = type === "pilot",
+    main = type === "hero" || pilot;
+  let trunk = group(body);
+  if (titan) {
+    let col = type === "colossal",
+      ape = type === "ape";
+    ball(trunk, coat, 0, 0.903, 0, 1.14, 1.033, 0.698);
+    for (let s of [-1, 1]) {
+      ball(trunk, coat, s * 0.246, 1.066, 0.235, 0.622, 0.465, 0.416);
+      for (let j = 0; j < 3; j++) {
+        ball(
+          trunk,
+          coat,
+          s * 0.126,
+          0.516 + j * 0.151,
+          0.275,
+          0.238,
+          0.177,
+          0.169,
+        );
+        if (col)
+          box(
+            trunk,
+            white,
+            s * 0.176,
+            0.59 + j * 0.157,
+            0.355,
+            0.334,
+            0.042,
+            0.041,
+          ).rotation.z = s * 0.376;
+      }
+      for (let j = 0; j < 4; j++)
+        ball(
+          trunk,
+          ape ? hair : coat,
+          s * 0.241,
+          0.64 + j * 0.152,
+          -0.246,
+          0.595,
+          0.24,
+          0.316,
+        ).rotation.z = s * 0.34;
+    }
+    if (col)
+      for (let z of [-0.406, 0.44])
+        box(trunk, white, 0, 0.94, z, 0.067, 0.731, 0.051);
+  } else {
+    ball(trunk, coat, 0, 0.888, 0, big ? 1.24 : 0.83, 0.959, 0.62);
+    ball(trunk, dark, 0, 0.606, 0, 0.82, 0.25, 0.65);
+    box(trunk, gold, 0, 0.622, 0.338, 0.229, 0.176, 0.064);
+    box(trunk, white, 0, 0.931, 0.271, 0.24, 0.433, 0.062);
+    box(trunk, 0x603638, 0, 0.889, 0.318, 0.118, 0.738, 0.048).rotation.z =
+      -0.86;
+  }
+  for (let s of [-1, 1]) {
+    let leg = group(body, s * 0.219, 0.554, 0),
+      arm = group(body, s * (big ? 0.57 : 0.395), 1.107, 0);
+    ball(leg, titan ? coat : dark, 0, -0.19, 0, 0.341, 0.525, 0.347);
+    ball(leg, titan ? hair : 0x462835, 0, -0.415, 0.049, 0.374, 0.355, 0.502);
+    if (!titan) box(leg, 0xb67233, 0, -0.331, 0.003, 0.354, 0.09, 0.364);
+    arm.rotation.z = s * (big ? 0.61 : 0.32);
+    ball(
+      arm,
+      type === "ape" ? hair : coat,
+      0,
+      -0.19,
+      0,
+      big ? 0.55 : 0.36,
+      0.563,
+      big ? 0.57 : 0.36,
+    );
+    ball(
+      arm,
+      big ? hair : 0x573037,
+      0,
+      -0.493,
+      0.06,
+      big ? 0.549 : 0.32,
+      big ? 0.58 : 0.337,
+      big ? 0.589 : 0.32,
+    );
+    if (pilot) {
+      box(trunk, 0x51708a, s * 0.3, 0.87, -0.347, 0.34, 0.83, 0.36);
+      spike(
+        trunk,
+        0x20eaff,
+        s * 0.3,
+        0.152,
+        -0.347,
+        0.295,
+        0.726,
+        0.301,
+      ).rotation.z = pi;
+      box(arm, 0xbcf8ff, 0, -0.51, 0.667, 0.115, 0.06, 1.3);
+    }
+    bake(leg);
+    bake(arm);
+    limbs.push({ leg, arm, s });
+  }
+  let scarf = group(body, 0, 1.229, -0.171);
+  if (pilot) {
+    ball(trunk, pilot ? 0x319fff : red, 0, 1.248, 0, 1.12, 0.355, 0.907);
+    for (let j = 0; j < 2; j++) {
+      let tail = group(scarf);
+      tail.rotation.y = 2.49 + j * 0.29;
+      tail.rotation.z = 0.33 - j * 0.49;
+      box(tail, j ? 0xbd1321 : red, 0.481, 0, 0, 1.04, 0.215, 0.088);
+      box(
+        tail,
+        j ? 0xbd1321 : red,
+        1.183,
+        0.092,
+        0,
+        0.523,
+        0.215,
+        0.088,
+      ).rotation.z = 0.37;
+    }
+    bake(scarf);
+  }
+  bake(trunk);
+  root.pose = (t, run) => {
+    let f = sin(t);
+    body.position.y = 0.05 + Math.abs(f) * (run ? 0.136 : 0.041);
+    body.rotation.z = 0.037 * f;
+    head.rotation.y = 0.064 * f;
+    scarf.rotation.x = 0.28 * sin(t * 2);
+    scarf.rotation.z = 0.13 * sin(t);
+    for (let { leg, arm, s } of limbs) {
+      leg.rotation.x = s * f * (run ? 0.94 : 0.14);
+      arm.rotation.x =
+        -s * f * (run ? 0.92 : 0.27) - (titan ? 0.41 : big ? 1.12 : 0.34);
+    }
+  };
+  return root;
+}
+const land = group();
+for (let j = 0; j < 17; j++) {
+  let x = rnd() * 150 - 75,
+    y = rnd() * 9 + 3,
+    z = -40 - rnd() * 25;
+  for (let k = 0; k < 7; k++)
+    ball(
+      land,
+      0xffffff,
+      x + k * 2,
+      y + rnd() * 2,
+      z,
+      5 + rnd() * 6,
+      2 + rnd() * 4,
+      5,
+    );
+}
+for (let j = 0; j < 74; j++) {
+  let x = rnd() * 150 - 75,
+    z = -53 - rnd() * 22;
+  if (Math.abs(x) < 11) x += Math.sign(x) * 16;
+  spike(land, 0x5295af, x, -10, z, 27, 23 + rnd() * 23, 17);
+}
+bake(land);
+function tower(p, x, y, z, size) {
+  let t = group(p, x, y, z);
+  t.scale.setScalar(size);
+  box(t, 0xe9bc86, 0, -5, 0, 3.6, 13, 3.6);
+  box(t, 0x98574b, 0, 1.48, 0, 4, 0.38, 4);
+  for (let s of [-1, 0, 1]) {
+    box(t, 0x46364a, s, 0.55, 1.8, 0.33, 1.04, 0.045);
+    box(t, 0x46364a, -Math.sign(x) * 1.8, 0.55, s, 0.05, 1.04, 0.33);
+  }
+  let roof = mesh(
+    t,
+    new T.ConeGeometry(3.33, 4.4, 4),
+    0xb5392d,
+    0,
+    3.8,
+    0,
+    1,
+    1,
+    1,
+  );
+  roof.rotation.y = pi / 4;
+  spike(t, gold, 0, 6.12, 0, 0.21, 1, 0.21);
+}
+function banner(p, s, z) {
+  let t = group(p, s * 4.93, 0, z);
+  box(t, 0x45313a, 0, 3, 0, 0.119, 6, 0.119);
+  spike(t, gold, 0, 6, 0, 0.247, 0.566, 0.247);
+  box(t, 0x583136, s * 0.65, 5.52, 0, 1.79, 0.1, 0.112);
+  box(t, 0xc61e23, s * 0.74, 4.14, 0, 1.27, 2.72, 0.085);
+  for (let a of [0.23, 1.25])
+    box(t, gold, s * a, 4.18, 0.05, 0.045, 2.58, 0.02);
+  box(t, gold, s * 0.74, 4.26, 0.07, 0.618, 0.618, 0.025).rotation.z = 0.785;
+  box(t, 0xbd222a, s * 0.74, 4.26, 0.09, 0.343, 0.343, 0.025).rotation.z =
+    0.785;
+  for (let a of [-1, 1])
+    box(
+      t,
+      0xc61e23,
+      s * 0.74 + a * 0.318,
+      2.8,
+      0,
+      0.452,
+      0.452,
+      0.084,
+    ).rotation.z = 0.785;
+}
+const tiles = [];
+for (let k = 0; k < 7; k++) {
+  let tile = group();
+  tiles.push(tile);
+
+  const broken = k === 6;
+  if (broken) {
+    for (let z of [-4, -16]) box(tile, 0x805148, 0, -6.12, z, 10, 12, 8);
+    for (let z of [-7.78, -12.22]) {
+      box(tile, 0x4a3136, 0, 0, z, 9, 0.078, 0.48);
+      for (let i = -6; i <= 6; i++)
+        box(tile, gold, i * 0.69, 0.05, z, 0.36, 0.05, 0.46).rotation.y = 0.29;
+    }
+    for (let l of [-1, 0, 1])
+      for (let h of [0, 1])
+        for (let side of [-1, 1])
+          box(
+            tile,
+            0xffcb22,
+            l * 2.68 + side * 0.29,
+            0.018,
+            -6.74 + h * 0.85,
+            0.78,
+            0.036,
+            0.225,
+          ).rotation.y = -side * 0.61;
+  }
+
+  for (let j = 0; j < 16; j++) {
+    if (broken && j >= 6 && j <= 9) continue;
+    if (!broken) box(tile, 0x976953, 0, -5.12, -j * 1.25 - 0.625, 10, 10, 1.25);
+    let x = -5,
+      z = -j * 1.25 - 0.625;
+    while (x < 4.99) {
+      let w = Math.min(5 - x, 1.4 + rnd() * 1.36);
+      if (5 - x - w < 1) w = 5 - x;
+      box(
+        tile,
+        [0xe2bd91, 0xd7ac81, 0xe4bd95, 0xeac89f, 0xdab48e][
+          Math.floor(rnd() * 5)
+        ],
+        x + w / 2,
+        -0.104,
+        z,
+        w - 0.026,
+        0.206,
+        1.225,
+      );
+      x += w;
+    }
+  }
+  for (let s of [-1, 1]) {
+    for (let j = 0; j < 10; j++) {
+      if (broken && (j === 4 || j === 5)) continue;
+      let z = -1 - j * 2;
+      box(tile, 0xb58b6c, s * 4.77, 0.234, z, 0.94, 0.535, 1.975);
+      box(tile, 0xffdda7, s * 4.77, 0.529, z, 1.06, 0.15, 1.98);
+      box(tile, 0xcaa178, s * 4.77, 0.888, z, 0.899, 0.6, 1.081);
+      box(tile, 0xffdda7, s * 4.77, 1.22, z, 1, 0.152, 1.18);
+      for (let i = 0; i < 3; i++) {
+        let x = s * (8 + i * 6 + rnd() * 2),
+          y = -3 - rnd() * 5;
+        box(tile, 0xeacf9e, x, y - 4, z, 2.7, 8, 2.3);
+        spike(tile, 0xbe4a34, x, y + 0.67, z, 3.72, 2.66, 3.72);
+      }
+    }
+    tower(tile, s * (10 + rnd() * 4), -1 - rnd() * 3, -12 - s * 3, 1.17);
+    tower(tile, s * (18 + rnd() * 4), -1, -5, 0.83);
+    banner(tile, s, -3);
+  }
+  bake(tile);
+}
+// Distances are measured along the wall. A bend joins two straight runs
+// with a quarter circle, expressed in the runner's local coordinate frame.
+const period = 140,
+  radius = 56 / pi;
+function direction(i) {
+  return [1, -1, -1, 1, -1, 1, 1][i % 7];
+}
+function path(s) {
+  const a = Math.min(pi / 2, Math.max(0, s / radius));
+  return [
+    radius * (1 - cos(a)) + Math.max(0, s - 28),
+    radius * sin(a) + Math.min(0, s),
+    a,
+  ];
+}
+function drawTrack(home) {
+  const index = Math.max(0, Math.floor((distance - 46) / period)),
+    dir = direction(index);
+  const origin = distance - 102 - index * period;
+  const [ox, oz, yaw] = path(origin);
+  const ca = cos(yaw),
+    sa = sin(yaw);
+  function at(ahead) {
+    const [px, pz, h] = path(origin + ahead),
+      angle = (h - yaw) * dir;
+    return [
+      dir * ((px - ox) * ca - (pz - oz) * sa),
+      -((pz - oz) * ca + (px - ox) * sa),
+      cos(angle),
+      sin(angle),
+      angle,
+    ];
+  }
+  tiles[6].visible = false;
+  const start = Math.floor((distance - 5) / 20) * 20 - 8;
+  for (let j = 0; j < 6; j++) {
+    const base = start + j * 20,
+      slot = ((base + 8) / 20 + 6) % 6,
+      gap = base >= 52 && (base - 52) % period === 0;
+    const tile = gap ? tiles[6] : tiles[slot];
+    tiles[slot].visible = !gap;
+    if (gap) tiles[6].visible = true;
+    const shape = tile.children[0],
+      pos = shape.geometry.attributes.position;
+    shape.frustumCulled = false;
+    if (!tile.raw) tile.raw = pos.array.slice();
+    const raw = tile.raw,
+      offset = base - distance;
+    if (home || origin + offset + 20 < 0 || origin + offset >= 28) {
+      const [x0, z0, , , ang] = home ? [0, -offset, 1, 0, 0] : at(offset);
+      tile.position.set(x0, 0, z0);
+      tile.rotation.y = -ang;
+      if (tile.bent) {
+        pos.array.set(raw);
+        pos.needsUpdate = true;
+        tile.bent = false;
+      }
+    } else {
+      tile.bent = true;
+      tile.position.set(0, 0, 0);
+      tile.rotation.y = 0;
+      const cache = new Map();
+      for (let i = 0; i < raw.length; i += 3) {
+        let z = raw[i + 2],
+          u = raw[i],
+          v = cache.get(z);
+        if (!v) {
+          v = at(offset - z);
+          cache.set(z, v);
+        }
+        pos.array[i] = v[0] + u * v[2];
+        pos.array[i + 2] = v[1] + u * v[3];
+      }
+      pos.needsUpdate = true;
+    }
+  }
+  for (let item of objects) {
+    const { o, kind, l, s } = item;
+    let a = s - distance;
+    if (!home) {
+      const [px, pz, c, b, ang] = at(a);
+      o.position.set(px + l * 2.68 * c, 0, pz + l * 2.68 * b);
+      o.rotation.y = -ang;
+      o.visible = a < 81 && a > -5;
+    }
+    if (kind === "target") {
+      const danger = isHuman();
+      if (item.extra && danger) o.visible = false;
+      o.children[0].visible = !danger;
+      o.children[1].visible = danger;
+      o.children[0].position.y = 0.08 + 0.072 * sin(3 * time + s);
+      if (home) o.rotation.y = 0;
+      o.rotation.y += 0.12 * sin(time * 2 + s);
+    }
+    if (kind === "orb") {
+      o.position.y = 0.14 + 0.12 * sin(time * 3);
+      o.rotation.y = 0.12 * sin(time * 2);
+    }
+  }
+}
+function shade(p, w) {
+  let o = ball(p, 0, 0, 0.009, 0, w, 0.014, w * 0.59);
+  o.material = new T.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.23,
+    color: 0x42273b,
+    depthWrite: false,
+  });
+  return o;
+}
+let hero = actor("hero", 0x201e2a, 0x955530),
+  monster = actor("giant", 0x483142, 0xb56b54),
+  pilot = actor("pilot", 0x21212d, 0x884529);
+for (let a of [hero, monster]) shade(a, 1.76);
+let people = [
+  actor("kid", 0x882f18, 0xfb9021),
+  actor("kid", 0xfdaf28, 0x219a89),
+  actor("kid", 0x3f2141, 0xe14658),
+];
+for (let a of people) {
+  a.pose(1, false);
+  shade(a, 1.7);
+  a.removeFromParent();
+}
+let mask = group();
+titanFace(group(mask, 0, 1.36, 0), "colossal");
+let ring = new T.Mesh(
+  new T.TorusGeometry(1.14, 0.069, 8, 48),
+  new T.MeshBasicMaterial({ color: 0xffdc30 }),
+);
+ring.position.set(0, 1.4, -0.2);
+mask.add(ring);
+shade(mask, 2);
+mask.removeFromParent();
+let block = group();
+for (let s of [-1, 1]) box(block, 0x63342b, s * 0.82, 0.68, 0, 0.24, 1.36, 0.4);
+for (let h of [0.465, 1.05]) {
+  box(block, 0xb72816, 0, h, 0.23, 2.37, 0.49, 0.17);
+  for (let j = -2; j <= 2; j++)
+    box(block, white, j * 0.445, h, 0.33, 0.21, 0.5, 0.04).rotation.z = -0.4;
+}
+bake(block);
+shade(block, 2.5);
+block.removeFromParent();
+let charm = mask.clone();
+charm.children[0].removeFromParent();
+beastHead(group(charm, 0, 1.36, 0));
+let objects = [],
+  effects = [],
+  air = 0,
+  jumpTime = 0,
+  turnIndex = 0,
+  committed = false,
+  orbLoop = 0;
+function isHuman() {
+  return choice >= 3 && (!boost || choice === 5);
+}
+function add(kind, l, s) {
+  let o;
+  if (kind === "target") {
+    o = group();
+    let kid = people[Math.floor(rnd() * 3)].clone(),
+      foe = monster.clone();
+    kid.scale.setScalar(0.54);
+    foe.scale.setScalar(0.92);
+    foe.visible = true;
+    foe.position.set(0, 0, 0);
+    foe.rotation.set(0, 0, 0);
+    o.add(kid, foe);
+  } else {
+    o = (
+      kind === "block"
+        ? block
+        : choice === 4
+          ? charm
+          : choice === 5
+            ? rageMask
+            : choice === 3
+              ? attackMask
+              : mask
+    ).clone();
+    scene.add(o);
+  }
+  o.position.set(l * 2.68, 0, -s);
+  objects.push({ o, kind, l, s });
+}
+function jump() {
+  if (mode !== "run" || jumpTime > 0) return;
+  jumpTime = 1;
+  tone(460, 0.24);
+}
+function turnDue() {
+  return 102 + period * turnIndex - distance;
+}
+function cue() {
+  const d = turnDue(),
+    local = distance % period,
+    gap = 62 - local,
+    bar = 23 - local;
+  let label = "",
+    action = false;
+  if (d < 21 && d >= -3) {
+    const right = direction(turnIndex) > 0;
+    label = committed
+      ? "✓ TURN READY"
+      : right
+        ? "TURN RIGHT  →"
+        : "←  TURN LEFT";
+    action = !committed;
+  } else if (gap > 0 && gap < speed * 1.55) {
+    label = gap < speed * 0.73 ? "↑  JUMP NOW" : "GAP AHEAD";
+    action = true;
+  } else if (bar > 0 && bar < speed * 1.25 && !boost) {
+    label = bar < speed * 0.72 ? "↑  JUMP NOW" : "BARRICADE";
+    action = true;
+  } else if (distance < 9 || local < 9) {
+    label = isHuman() ? "DODGE TITANS" : "COLLECT PEOPLE";
+  }
+  $("cue").hidden = !label || mode !== "run";
+  $("cue").textContent = label;
+  $("cue").classList.toggle("action", action);
+}
+let mode = "home",
+  lane = 0,
+  x = 0,
+  distance = 0,
+  saved = 0,
+  time = 0,
+  boost = 0,
+  next = 0,
+  step = 0,
+  speed = 0,
+  muted = false,
+  audio;
+function tone(freq, dur = 0.13) {
+  if (muted || !audio) return;
+  let osc = audio.createOscillator(),
+    vol = audio.createGain();
+  osc.connect(vol);
+  vol.connect(audio.destination);
+  osc.frequency.value = freq;
+  vol.gain.value = 0.074;
+  vol.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+  osc.start();
+  osc.stop(audio.currentTime + dur);
+}
+function clear() {
+  for (let { o } of objects) o.removeFromParent();
+  objects = [];
+  for (let o of effects) o.removeFromParent();
+  effects = [];
+}
+function showcase() {
+  add("target", -1, 1.7);
+  if (!isHuman()) add("target", -1, 4.9);
+  add("orb", 1, 2.7);
+  objects.at(-1).o.position.x = 3.53;
+  if (objects.length === 3) objects[1].o.position.x = -3.41;
+}
+function row() {
+  const loop = step++,
+    base = loop * period;
+  let lanePick = () => Math.floor(rnd() * 3) - 1;
+  function targets(offset) {
+    let a = lanePick();
+    add("target", a, base + offset);
+    for (let i = 1; i <= 2; i++) {
+      add("target", a, base + offset + 2.65 * i);
+      objects.at(-1).extra = true;
+    }
+    if (offset === 76 && loop > 0)
+      add("block", ((a + 2) % 3) - 1, base + offset);
+  }
+  targets(10);
+  for (let l = -1; l <= 1; l++) add("block", l, base + 23);
+  if (loop === orbLoop) {
+    add("orb", loop === 0 ? 0 : lanePick(), base + 38);
+    orbLoop += 3 + Math.floor(rnd() * 2);
+  } else {
+    targets(38);
+    add("block", ((objects.at(-1).l + 2) % 3) - 1, base + 38);
+  }
+  targets(76);
+  targets(135);
+  if (loop % 2 === 1) targets(124);
+  next = base + period;
+}
+function start() {
+  audio ??= new AudioContext();
+  audio.resume();
+  if (mode !== "paused") {
+    clear();
+    distance =
+      saved =
+      lane =
+      x =
+      step =
+      boost =
+      jumpTime =
+      air =
+      turnIndex =
+      orbLoop =
+        0;
+    committed = false;
+    next = 11;
+    while (next < 78) row();
+  }
+  mode = "run";
+  $("menu").hidden = true;
+  $("pause").hidden = false;
+  tone(520);
+}
+function stop(lost, reason = "CAUGHT!") {
+  $("cue").hidden = true;
+  mode = lost ? "lost" : "paused";
+  $("pause").hidden = true;
+  $("menu").hidden = false;
+  $("power").hidden = true;
+  $("titleText").innerHTML = lost ? reason : "PAUSED";
+  $("map").textContent = Math.floor(distance) + " m  •  " + saved + " pts";
+  $("go").textContent = lost ? "RETRY" : "RESUME";
+  if (lost) tone(115, 0.6);
+}
+$("go").onclick = start;
+$("pause").onclick = () => stop(false);
+$("sound").onclick = () => {
+  muted = !muted;
+  $("waves").setAttribute(
+    "d",
+    muted ? "M16 9l6 6m0-6-6 6" : "M16 8q4 4 0 8m3-11q7 7 0 14",
+  );
+  tone(635);
+};
+function move(d) {
+  if (mode === "home" || mode === "lost") select(d);
+  if (mode === "run" && turnDue() < 21 && turnDue() >= -3) {
+    if (d === direction(turnIndex)) {
+      committed = true;
+      tone(690);
+    }
+    return;
+  }
+  if (mode === "run") lane = Math.max(-1, Math.min(1, lane + d));
+}
+onkeydown = (e) => {
+  if (e.repeat) return;
+  if (
+    ["ArrowLeft", "ArrowRight", "ArrowUp", " ", "Enter", "Escape"].includes(
+      e.key,
+    )
+  )
+    e.preventDefault();
+  if (e.key === "ArrowLeft" || e.key === "a") move(-1);
+  if (e.key === "ArrowRight" || e.key === "d") move(1);
+  if (e.key === "ArrowUp" || e.key === "w" || (mode === "run" && e.key === " "))
+    return jump();
+  if (e.key === "Escape" || e.key === " " || e.key === "Enter")
+    mode === "run" ? stop(false) : start();
+};
+onblur = () => {
+  if (mode === "run") stop(false);
+};
+let touch;
+window.ontouchstart = (e) => {
+  touch = e.touches[0];
+};
+window.ontouchmove = (e) => {
+  if (!touch) return;
+  const dx = e.touches[0].clientX - touch.clientX,
+    dy = e.touches[0].clientY - touch.clientY;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  if (-dy > Math.abs(dx)) jump();
+  else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
+  touch = null;
+};
+function titanFace(p, type) {
+  const flesh = 0xffc8a0,
+    muscle = 0xc42e28,
+    bone = 0xffebba,
+    ink = 0x391c26,
+    col = type === "colossal",
+    ape = type === "ape",
+    hair = ape ? 0x613320 : 0x281f2b;
+  ball(p, col ? flesh : hair, 0, 0.075, -0.08, 1.61, 1.58, 1.44);
+  ball(
+    p,
+    col ? muscle : ape ? 0xd88e61 : flesh,
+    0,
+    -0.082,
+    0.09,
+    1.46,
+    1.28,
+    1.26,
+  );
+  if (col) {
+    ball(p, flesh, 0, 0.356, 0.128, 1.46, 1.036, 1.24);
+    for (let j = -3; j <= 3; j++)
+      ball(
+        p,
+        0xe78a6d,
+        j * 0.093,
+        0.486,
+        0.707 - Math.abs(j) * 0.021,
+        0.024,
+        0.42,
+        0.018,
+      ).rotation.z = -j * 0.114;
+    for (let j = -4; j <= 4; j++)
+      ball(p, muscle, j * 0.111, -0.152, -0.633 + j * j * 0.008, 0.12, 1, 0.16);
+  } else {
+    for (let j = -4; j <= 4; j++) {
+      let x = j * 0.164;
+      ball(
+        p,
+        hair,
+        x,
+        0.5 - x * x * 0.61,
+        0.408 - x * x * 0.45,
+        0.416,
+        0.694,
+        0.49,
+      ).rotation.z = -0.48 + x;
+      spike(
+        p,
+        hair,
+        x + 0.089,
+        0.29 - x * x * 0.61,
+        0.54 - x * x * 0.4,
+        0.318,
+        0.53,
+        0.23,
+      ).rotation.z = pi - 0.45 + x;
+      ball(p, hair, x, -0.1, -0.482 + x * x * 0.41, 0.46, 1.38, 0.63);
+    }
+  }
+  for (let s of [-1, 1]) {
+    let side = group(p, s * 0.316, -0.068, 0.646);
+    side.rotation.y = s * 0.47;
+    ball(side, ink, 0, 0, 0, 0.604, 0.536, 0.126);
+    ball(side, 0xfffdf3, 0, 0.006, 0.025, 0.523, 0.453, 0.123);
+    ball(side, dark, -s * 0.054, 0, 0.085, 0.303, 0.338, 0.047);
+    ball(
+      side,
+      col ? 0x718894 : ape ? 0xeaa12a : 0x28d9a2,
+      -s * 0.054,
+      0,
+      0.099,
+      0.249,
+      0.285,
+      0.041,
+    );
+    ball(side, dark, -s * 0.054, 0, 0.123, 0.123, 0.164, 0.021);
+    ball(side, white, -s * 0.086, 0.041, 0.137, 0.046, 0.053, 0.012);
+    let brow = group(side, 0, 0.232, 0.081);
+    brow.rotation.z = s * 0.27;
+    box(brow, ink, 0, 0, 0, 0.598, 0.092, 0.079);
+    if (col) box(brow, flesh, 0, 0.099, 0, 0.59, 0.227, 0.097);
+    ball(p, col ? flesh : 0xce7c54, s * 0.738, -0.112, 0, 0.227, 0.416, 0.259);
+    if (!col) {
+      spike(p, 0xe09a69, s * 0.816, 0.034, 0, 0.252, 0.543, 0.242).rotation.z =
+        -s * 0.75;
+      for (let j = 0; j < 4; j++)
+        ball(
+          p,
+          hair,
+          s * (0.619 + j * 0.043),
+          0.123 - j * 0.179,
+          0.281 - j * 0.051,
+          0.294,
+          1.12,
+          0.399,
+        ).rotation.z = s * 0.21;
+    } else {
+      ball(p, muscle, s * 0.698, 0.285, 0.043, 0.18, 0.611, 0.37);
+      for (let j = 0; j < 4; j++)
+        ball(
+          side,
+          0x7c2023,
+          s * (0.06 + j * 0.069),
+          -0.259 + j * 0.027,
+          0.045,
+          0.022,
+          0.124,
+          0.022,
+        ).rotation.z = s * 0.43;
+    }
+  }
+  spike(p, col ? flesh : 0xd88659, 0, -0.178, 0.745, 0.15, 0.333, 0.142);
+  for (let j = -8; j <= 8; j++) {
+    let a = j * 0.135,
+      u = Math.abs(j),
+      tooth = group(
+        p,
+        sin(a) * 0.702,
+        -0.46 + 0.00265 * j * j,
+        cos(a) * 0.593 + 0.046,
+      );
+    tooth.rotation.y = a;
+    tooth.rotation.z = j * 0.061;
+    box(tooth, col ? flesh : ink, 0, 0, 0, 0.126, 0.269, 0.095);
+    box(tooth, ink, 0, 0, 0.046, 0.108, 0.172, 0.06);
+    for (let h of [-1, 1])
+      box(tooth, bone, 0, h * 0.039, 0.084, 0.078, 0.068, 0.02);
+  }
+  if (ape)
+    for (let j = -4; j <= 4; j++)
+      ball(
+        p,
+        hair,
+        j * 0.114,
+        -0.623 + j * j * 0.006,
+        0.408,
+        0.247,
+        0.388,
+        0.316,
+      );
+  return bake(p);
+}
+function beastHead(p) {
+  const fur = 0x412932,
+    tan = 0xe2a26e;
+  ball(p, fur, 0, 0.09, -0.06, 1.57, 1.63, 1.42);
+  ball(p, tan, 0, -0.044, 0.134, 1.335, 1.334, 1.206);
+  for (let s of [-1, 1]) {
+    let ear = group(p, s * 0.77, -0.04, 0);
+    ear.rotation.z = -s * 0.58;
+    spike(ear, tan, 0, 0.1, 0, 0.397, 0.82, 0.24);
+    spike(ear, 0xb05a49, 0, 0.098, 0.054, 0.266, 0.612, 0.21);
+    for (let j = 0; j < 4; j++) {
+      ball(
+        p,
+        fur,
+        s * (0.24 + j * 0.124),
+        0.692 - 0.094 * j,
+        0.405 - j * 0.034,
+        0.419,
+        0.447,
+        0.46,
+      ).rotation.z = s * 0.62;
+      spike(
+        p,
+        fur,
+        s * (0.641 - 0.035 * j),
+        -0.16 - j * 0.087,
+        0.27 + j * 0.075,
+        0.324,
+        0.782,
+        0.369,
+      ).rotation.z = pi + s * 0.281;
+    }
+    let eye = group(p, s * 0.278, -0.042, 0.664);
+    eye.rotation.y = s * 0.46;
+    ball(eye, 0x542e29, 0, 0, 0, 0.567, 0.408, 0.129);
+    ball(eye, white, 0, -0.021, 0.036, 0.396, 0.251, 0.135);
+    ball(eye, dark, -s * 0.033, -0.016, 0.098, 0.229, 0.239, 0.068);
+    ball(eye, 0xff9223, -s * 0.04, -0.066, 0.134, 0.137, 0.094, 0.02);
+    ball(eye, white, -s * 0.074, 0.014, 0.144, 0.052, 0.051, 0.014);
+    ball(eye, fur, 0, 0.146, 0.076, 0.594, 0.151, 0.122).rotation.z = s * 0.29;
+  }
+  for (let j = -4; j <= 4; j++) {
+    let u = Math.abs(j);
+    spike(
+      p,
+      j % 2 ? fur : 0x583336,
+      j * 0.112,
+      -0.688 + u * 0.046,
+      0.427,
+      0.252,
+      0.62 - u * 0.051,
+      0.42,
+    ).rotation.z = pi + j * 0.065;
+  }
+  ball(p, 0xf1b67e, 0, -0.36, 0.605, 0.862, 0.495, 0.334);
+  ball(p, 0x814338, 0, -0.247, 0.789, 0.261, 0.118, 0.074);
+  for (let j = -3; j <= 3; j++) {
+    let u = Math.abs(j);
+    box(
+      p,
+      dark,
+      j * 0.083,
+      -0.431 - u * u * 0.008,
+      0.772 - u * u * 0.006,
+      0.099,
+      0.107,
+      0.064,
+    );
+    box(
+      p,
+      white,
+      j * 0.083,
+      -0.434 - u * u * 0.008,
+      0.811 - u * u * 0.006,
+      0.074,
+      0.059,
+      0.017,
+    );
+  }
+  return bake(p);
+}
+function beastRunner() {
+  let root = group(),
+    body = group(root),
+    torso = group(body),
+    head = beastHead(group(body, 0, 2.257, 0.183)),
+    arms = [],
+    legs = [];
+  head.scale.setScalar(0.593);
+  const tan = 0xdb9461,
+    fur = 0x412832,
+    brown = 0x59383b;
+  ball(torso, fur, 0, 1.35, -0.097, 1.733, 1.57, 1.092);
+  ball(torso, tan, 0, 1.107, 0.11, 1.479, 1.208, 1.064);
+  ball(torso, fur, 0, 1.645, -0.04, 2.108, 0.86, 1.197);
+  for (let s of [-1, 1]) {
+    ball(torso, tan, s * 0.389, 1.41, 0.321, 0.917, 0.526, 0.551).rotation.z =
+      s * 0.29;
+    ball(
+      torso,
+      brown,
+      s * 0.448,
+      1.701,
+      0.298,
+      1.047,
+      0.528,
+      0.691,
+    ).rotation.z = s * 0.22;
+    for (let j = 0; j < 3; j++)
+      ball(
+        torso,
+        tan,
+        s * 0.151,
+        1.309 - j * 0.155,
+        0.59 - j * 0.008,
+        0.289,
+        0.18,
+        0.121,
+      );
+    for (let j = 0; j < 9; j++) {
+      let u = j / 9;
+      for (let z of [-1, 1])
+        spike(
+          torso,
+          [fur, brown, 0x694643][j % 3],
+          s * (0.08 + u * 0.874),
+          1.66 + u * 0.146,
+          z * (0.607 - 0.29 * u * u),
+          0.172,
+          0.548 - u * 0.15,
+          0.13,
+        ).rotation.z = pi - s * 0.53;
+    }
+    let arm = group(body, s * 0.943, 1.773, 0),
+      leg = group(body, s * 0.424, 0.69, 0);
+    arms.push(arm);
+    legs.push(leg);
+    ball(arm, fur, s * 0.202, -0.309, 0, 0.524, 1.121, 0.596).rotation.z =
+      s * 0.524;
+    ball(arm, brown, s * 0.335, -0.907, 0.129, 0.385, 0.929, 0.432).rotation.z =
+      -s * 0.147;
+    for (let j = 0; j < 6; j++) {
+      let u = j / 6;
+      spike(
+        arm,
+        j % 2 ? brown : fur,
+        s * (0.073 + u * 0.364),
+        -0.152 - u * 0.292,
+        0.198,
+        0.244,
+        0.712,
+        0.244,
+      ).rotation.z = pi + s * 0.453;
+    }
+    ball(arm, tan, s * 0.23, -1.323, 0.193, 0.346, 0.395, 0.334);
+    for (let j = 0; j < 4; j++)
+      ball(
+        arm,
+        tan,
+        s * (0.098 + j * 0.082),
+        -1.461,
+        0.267,
+        0.101,
+        0.278,
+        0.161,
+      );
+    ball(leg, fur, s * 0.155, -0.154, 0, 0.488, 0.704, 0.542).rotation.z =
+      s * 0.976;
+    ball(leg, brown, s * 0.244, -0.4, 0.048, 0.337, 0.538, 0.368).rotation.z =
+      -s * 0.48;
+    ball(leg, tan, s * 0.212, -0.607, 0.128, 0.434, 0.235, 0.628);
+    for (let j = 0; j < 4; j++)
+      ball(leg, tan, s * (0.07 + j * 0.089), -0.624, 0.38, 0.111, 0.155, 0.184);
+    bake(arm);
+    bake(leg);
+  }
+  bake(torso);
+  root.pose = (t, run) => {
+    let f = sin(t);
+    body.position.y = 0.045 + Math.abs(f) * (run ? 0.145 : 0.032);
+    body.rotation.y = f * (run ? 0.19 : 0.048);
+    head.rotation.y = -body.rotation.y;
+    head.rotation.x = 0.051 * cos(t);
+    arms.forEach((arm, j) => {
+      let v = f * (j ? 1 : -1);
+      arm.rotation.x = v * (run ? 0.918 : 0.116) - 0.164;
+      arm.rotation.z = (j ? 1 : -1) * (0.072 + 0.078 * cos(t));
+      legs[j].rotation.x = -v * (run ? 1.1 : 0.088);
+    });
+  };
+  return root;
+}
+let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
+  ape = beastRunner(),
+  attack = actor("attack", 0xc98055, 0xde9066);
+
+const naturalist = actor("hero", 0xd78135, 0x205764),
+  captain = actor("pilot", 0x593b76, 0x37495e);
+for (const c of [naturalist, captain]) shade(c, 1.75);
+const rageMask = mask.clone(),
+  attackMask = mask.clone();
+for (let orb of [rageMask, attackMask]) orb.children[0].removeFromParent();
+face(group(rageMask, 0, 1.36, 0), "pilot", 0x593b76);
+titanFace(group(attackMask, 0, 1.36, 0), "attack");
+const cast = [colossus, attack, ape, hero, naturalist, captain],
+  names = [
+    "Colossal Titan",
+    "Attack form",
+    "Beast Titan",
+    "Eren",
+    "Rowan",
+    "Captain Iris",
+  ];
+let choice = 4;
+select(0);
+for (let c of cast.slice(0, 3)) shade(c, 1.7);
+let army = Array.from({ length: 8 }, () => colossus.clone());
+scene.add(...army);
+function select(d) {
+  if (mode === "lost") {
+    mode = "home";
+    clear();
+    distance = x = boost = air = jumpTime = lane = 0;
+    $("titleText").innerHTML = "SKYWALL <span>RUSH</span>";
+    $("map").textContent = "OUTER WALL";
+    $("go").textContent = "START RUN";
+    $("count").textContent = "0";
+    $("dist").textContent = "0 m";
+  }
+  choice = (choice + d + cast.length) % cast.length;
+  clear();
+  showcase();
+  $("map").textContent = [
+    "OUTER WALL",
+    "OUTER WALL",
+    "OUTER WALL",
+    "EREN → ATTACK FORM",
+    "ROWAN → BEAST TITAN",
+    "IRIS → RAGE MODE",
+  ][choice];
+  $("name").textContent = names[choice];
+}
+$("next").onclick = () => select(1);
+$("prev").onclick = () => select(-1);
+function burst(o, c, n = 10) {
+  for (let j = 0; j < n; j++) {
+    let b = box(scene, c, o.position.x, 1, o.position.z, 0.116, 0.175, 0.116);
+    b.v = new T.Vector3(rnd() * 6 - 3, 2 + rnd() * 4, rnd() * 4 - 2);
+    b.life = 0.57;
+    effects.push(b);
+  }
+}
+function tick(dt) {
+  speed = Math.min(19, 10 + distance * 0.011);
+  distance += dt * speed;
+  if (boost > 0 && boost <= dt) {
+    for (let item of objects)
+      if (item.s - distance < speed * 0.75) item.hit = true;
+  }
+  boost = Math.max(0, boost - dt);
+  jumpTime = Math.max(0, jumpTime - dt / 1.02);
+  air = 10.8 * jumpTime * (1 - jumpTime);
+  x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 16));
+  if (turnDue() < -3) {
+    if (!committed) return stop(true, "MISSED TURN");
+    turnIndex++;
+    committed = false;
+  }
+  if (Math.abs((distance % period) - 62) < 1.94 && air < 0.15)
+    return stop(true, "FELL!");
+  for (let item of [...objects]) {
+    let { o, kind, l, s } = item,
+      ahead = s - distance;
+    const near =
+      Math.abs(x - l * 2.68) <
+      (kind === "block" ? 1.39 : boost && !isHuman() ? 3.2 : 1.25);
+    if (item.extra && isHuman() && ahead < 0.7) item.hit = true;
+    if (!item.hit && ahead < 0.66 && ahead > -0.66 && near) {
+      if (kind === "block") {
+        if (!boost && air < 1.24) return stop(true, "CAUGHT!");
+        if (boost) {
+          burst(o, red);
+          item.hit = true;
+        }
+      } else if (kind === "target") {
+        if (isHuman() && !boost) return stop(true, "CAUGHT!");
+        saved++;
+        tone(760 + (saved % 5) * 97);
+        burst(o, boost && isHuman() ? red : gold);
+        item.hit = true;
+      } else {
+        boost = 10;
+        tone(225, 0.61);
+        burst(o, 0xff5522, 32);
+        item.hit = true;
+      }
+    }
+    if (!item.hit && kind === "target" && ahead < -0.66 && !item.passed) {
+      item.passed = true;
+      if (isHuman()) {
+        saved++;
+        tone(580);
+      }
+    }
+    if (item.hit || ahead < -6) {
+      o.removeFromParent();
+      objects.splice(objects.indexOf(item), 1);
+    }
+  }
+  while (next - distance < 85) row();
+  for (let o of [...effects]) {
+    o.position.addScaledVector(o.v, dt);
+    o.v.y -= 12 * dt;
+    o.rotation.z += dt * 7;
+    if ((o.life -= dt) < 0) {
+      o.removeFromParent();
+      effects.splice(effects.indexOf(o), 1);
+    }
+  }
+  $("count").textContent = saved;
+  $("dist").textContent = Math.floor(distance) + " m";
+  $("power").hidden = !boost;
+  const text =
+    choice === 5
+      ? "RAGE"
+      : choice === 4
+        ? "BEAST TITAN"
+        : choice === 3
+          ? "ATTACK FORM"
+          : "RUMBLING";
+  $("power").textContent = text + "  •  " + Math.ceil(boost) + "s";
+  cue();
+}
+function resize() {
+  cam.aspect = innerWidth / innerHeight;
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  cam.updateProjectionMatrix();
+}
+onresize = resize;
+resize();
+const puffs = Array.from({ length: 32 }, () => {
+  let puff = ball(scene, white, 0, 0, 0, 1, 1, 1);
+  puff.material = new T.MeshBasicMaterial({
+    color: 0xfff6e2,
+    transparent: true,
+    depthWrite: false,
+  });
+  return puff;
+});
+function followerJump(z) {
+  const delta = Math.abs(((distance - z) % period) - 62);
+  return Math.max(0, 2.3 * (1 - (delta * delta) / 29));
+}
+let then = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - then) / 1000);
+  then = now;
+  let home = mode === "home";
+  if (mode === "run" || home) time += dt;
+  if (mode === "run") tick(dt);
+  let rum = boost > 0 && choice !== 5,
+    human = isHuman(),
+    runner =
+      rum && choice === 4 ? ape : rum && choice === 3 ? attack : cast[choice],
+    t = time * (home ? 3.2 : 12);
+  for (let a of [...cast, monster, pilot]) a.visible = false;
+  runner.visible = true;
+  runner.position.set(x, air, 0);
+  const shadow = runner.children.at(-1);
+  shadow.visible = air === 0;
+  runner.rotation.x = -air * 0.084;
+  runner.rotation.y = home ? -0.1 : pi + (lane * 2.68 - x) * 0.17;
+  runner.scale.setScalar(
+    home
+      ? runner === ape
+        ? 1.09
+        : 1.16
+      : rum
+        ? 1.18
+        : runner === ape
+          ? 0.75
+          : 0.89,
+  );
+  runner.pose(t, !home);
+  if (!rum && !home) {
+    let enemy = human ? monster : pilot;
+    enemy.visible = true;
+    enemy.rotation.y = pi;
+    enemy.pose(t + 1, true);
+    enemy.scale.setScalar(human ? 1.22 : 0.67);
+    enemy.position.set(
+      x * 0.52 + (x > 1 ? -1 : 1) * 1.94,
+      human ? followerJump(3.25) : 0.42 + 0.18 * sin(time * 5),
+      human ? 3.25 : 3.05,
+    );
+    enemy.rotation.x = human ? 0 : -0.51;
+  }
+  army.forEach((a, j) => {
+    a.visible = rum;
+    if (!rum) return;
+    let row = Math.floor(j / 2);
+    a.position.set(
+      (j % 2 ? 1 : -1) * (row % 2 ? 1.1 : 2.8),
+      0.11 * Math.abs(sin(t + j)) + followerJump(1.87 + row * 1.48),
+      1.87 + row * 1.48,
+    );
+    a.rotation.y = pi;
+    a.scale.setScalar(0.85);
+    a.children[0].children
+      .slice(2, 6)
+      .forEach((l, i) => (l.rotation.x = sin(t + j) * [1, -1, -1, 1][i]));
+  });
+  puffs.forEach((o, j) => {
+    let steam = home && runner === colossus;
+    const rage = choice === 5 && boost > 0;
+    o.material.color.setHex(rage ? 0xff4518 : 0xfff6e2);
+    o.visible = rage || steam || rum || (!home && !human && j < 14);
+    if (!o.visible) return;
+    let f = (time * (steam ? 0.56 : rum ? 1.8 : 3.65) + j * 0.213) % 1,
+      s = j % 2 ? 1 : -1;
+    if (rage)
+      o.position.set(
+        x + s * (0.44 + 0.41 * f),
+        air + f * 2.51,
+        0.28 + 0.57 * cos(j),
+      );
+    else if (steam)
+      o.position.set(
+        s * (0.72 + f * 1.24 + 0.21 * sin(j)),
+        0.88 + f * 2.49 + 0.19 * sin(j * 17),
+        -0.4 + cos(j) * 0.4,
+      );
+    else if (rum) {
+      let a = army[j % 8];
+      o.position.set(
+        a.position.x + 0.47 * sin(j * 23),
+        f * 0.68,
+        a.position.z + f * 1.61,
+      );
+    } else
+      o.position.set(
+        pilot.position.x + s * (0.21 + f * 0.07),
+        pilot.position.y - 0.04 - f * 0.61,
+        pilot.position.z + 0.52 + f * 1.52,
+      );
+    o.scale.setScalar(
+      (0.14 + f * 0.69) * (steam ? 1.28 : rum || rage ? 0.85 : 0.43),
+    );
+    o.material.opacity = (1 - f) * 0.83;
+  });
+  drawTrack(home);
+  let narrow = cam.aspect < 0.85;
+  if (home) objects.forEach(({ o }) => (o.visible = !narrow));
+
+  cam.position.set(
+    home ? 0 : x * (narrow ? 0.64 : 0.29),
+    home ? 3.09 : (rum ? 9.2 : 4.68) + air * 0.31,
+    home ? 8.45 : rum ? 13 : 8,
+  );
+  cam.rotation.x = home ? -0.163 : rum ? -0.507 : -0.304;
+  cam.fov = home ? 49 : narrow ? 67 : 54;
+  cam.updateProjectionMatrix();
+  $("picker").hidden = !home && mode !== "lost";
+  renderer.render(scene, cam);
+}
+requestAnimationFrame(frame);

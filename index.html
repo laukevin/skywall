@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1,user-scalable=no"
+  /><title>Skywall Rush</title>
+  <style>
+    @font-face {
+      font-family: Luck;
+      src: url(luck.ttf);
+    }
+    @font-face {
+      font-family: Nun;
+      src: url(nunito.ttf);
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      background: #86d8ff;
+      color: white;
+      font:
+        900 18px Nun,
+        sans-serif;
+      overflow: hidden;
+      touch-action: none;
+      --ink: #192438;
+      --gold: #ffca39;
+    }
+    canvas {
+      display: block;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+    button:active {
+      transform: translateY(3px);
+    }
+    button:hover {
+      filter: brightness(1.15);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    header,
+    nav {
+      position: absolute;
+      top: 3vh;
+      display: flex;
+      gap: 10px;
+    }
+    header {
+      left: 2.3vw;
+    }
+    nav {
+      right: 2.3vw;
+    }
+    .stat,
+    nav button,
+    #map,
+    #power {
+      background: #172538ee;
+      border: 2px solid #101b2d;
+      box-shadow:
+        inset 0 2px #ffffff42,
+        0 3px #101b2d,
+        0 5px 0 #ffffff50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 15px;
+      height: 48px;
+      gap: 10px;
+    }
+    nav button {
+      width: 48px;
+    }
+    svg {
+      width: 25px;
+      height: 25px;
+      fill: currentColor;
+    }
+    .stat {
+      padding: 0 17px 0 10px;
+      font-size: 22px;
+    }
+    .stat svg {
+      color: var(--gold);
+    }
+    .stat:first-child svg {
+      width: 36px;
+      height: 36px;
+    }
+    section {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      text-align: center;
+    }
+    section button {
+      pointer-events: auto;
+    }
+    h1 {
+      position: absolute;
+      top: 5%;
+      margin: 0;
+      width: 100%;
+      font: normal min(11.8vh, 10vw) Luck;
+      transform: rotate(-3deg) skew(-6deg);
+      letter-spacing: 0.015em;
+      color: #fff7da;
+      -webkit-text-stroke: 0.105em var(--ink);
+      paint-order: stroke fill;
+      text-shadow:
+        0 0.065em #b7ced2,
+        0 0.13em var(--ink),
+        0 0.16em var(--ink),
+        0 0.21em #15203155;
+    }
+    h1 span {
+      color: #ffce38;
+      text-shadow:
+        0 0.065em #ed7326,
+        0 0.13em var(--ink),
+        0 0.16em var(--ink),
+        0 0.21em #15203155;
+    }
+    #map {
+      position: absolute;
+      top: 19%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(11px, 1.65vh, 18px);
+      padding: 0 1.2em;
+      letter-spacing: 2px;
+      height: 2.35em;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    #map:before,
+    #map:after {
+      content: "◆";
+      color: var(--gold);
+      font-size: 0.8em;
+    }
+    footer {
+      position: absolute;
+      bottom: 3.2%;
+      width: 100%;
+    }
+    #go {
+      background: linear-gradient(#ffdc51, #ffb524);
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 4px #fff196,
+        inset 0 -6px #ef7922,
+        0 5px var(--ink),
+        0 9px #21192142;
+      font: normal clamp(24px, 4.6vh, 52px) Luck;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      padding: 0.35em 1.15em 0.19em;
+      line-height: 1.1;
+    }
+    #go:after {
+      content: "▶";
+      font: bold 0.72em sans-serif;
+      margin-left: 0.6em;
+      vertical-align: 0.08em;
+    }
+    #hint {
+      margin-top: 2.2vh;
+      text-shadow:
+        0 2px 3px #132032,
+        0 0 6px #132032;
+      font-size: clamp(14px, 2vh, 22px);
+    }
+    kbd {
+      background: #fffae7;
+      border: 2px solid var(--ink);
+      box-shadow: 0 2px var(--ink);
+      border-radius: 7px;
+      color: var(--ink);
+      text-shadow: none;
+      padding: 0 6px;
+      font: bold 1.15em sans-serif;
+    }
+    #power {
+      position: absolute;
+      top: 11%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0 18px;
+      color: #ffcd40;
+      white-space: nowrap;
+    }
+    @media (max-width: 900px) {
+      header {
+        flex-direction: column;
+      }
+      .stat,
+      nav button {
+        height: 38px;
+        font-size: 17px;
+        padding: 3px 8px;
+        gap: 4px;
+      }
+      nav button {
+        width: 38px;
+      }
+      nav {
+        gap: 6px;
+      }
+      h1 {
+        top: 13%;
+        font-size: min(9vh, 13vw);
+      }
+      #map {
+        top: 23%;
+      }
+    }
+    @media (pointer: coarse) {
+      #hint {
+        font-size: 0;
+      }
+      #hint:after {
+        content: "Swipe to steer · Swipe up to jump";
+        font-size: 17px;
+      }
+    }
+
+    #picker {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.3vh;
+    }
+    #picker button,
+    #name {
+      background: #172538f5;
+      border: 2px solid #11192d;
+      box-shadow:
+        inset 0 2px #ffffff45,
+        0 2px #101826;
+      border-radius: 12px;
+      font-size: clamp(14px, 2.35vh, 25px);
+      height: 2.17em;
+      min-width: 2.17em;
+    }
+    #name {
+      display: grid;
+      place-items: center;
+      min-width: 10.7em;
+    }
+    #picker button {
+      color: #ffd147;
+    }
+    footer {
+      bottom: 2.5%;
+    }
+
+    #cue {
+      position: absolute;
+      top: 21%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #142238ed;
+      border-radius: 12px;
+      color: white;
+      padding: 0.4em 0.9em;
+      font-size: clamp(15px, 2.6vh, 28px);
+      white-space: nowrap;
+      box-shadow: 0 3px #101b2d;
+      letter-spacing: 0.05em;
+    }
+    #cue.action {
+      background: #ffca39;
+      color: #192438;
+      border: 3px solid #192438;
+    }
+    @media (max-width: 600px) {
+      #power {
+        top: 15%;
+        height: 34px;
+        font-size: 14px;
+      }
+      #map {
+        letter-spacing: 1px;
+      }
+    }
+  </style>
+  <header>
+    <div class="stat">
+      <svg viewBox="0 0 40 40">
+        <path fill="#904527" d="M4 29Q-3 3 17 5L28 1 26 6Q42 9 36 30Z" />
+        <rect fill="#ffd6a1" x="5" y="11" width="30" height="25" rx="12" />
+        <path
+          fill="#994522"
+          d="M3 22L7 10 21 6 34 10 37 22 24 13 13 19 16 13Z"
+        />
+        <path
+          stroke="#321f24"
+          stroke-width="4"
+          stroke-linecap="round"
+          d="M13 22v3m14-3v3"
+        />
+        <path
+          fill="none"
+          stroke="#843e34"
+          stroke-width="2"
+          d="M17 29q3 4 6 0"
+        /></svg
+      ><b id="count">0</b>
+    </div>
+    <div class="stat">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 2h2v1q4-2 8 0t8 0v12q-4 2-8 0t-8 0v7H4Z" /></svg
+      ><b id="dist">0 m</b>
+    </div>
+  </header>
+  <nav>
+    <button id="sound" aria-label="Toggle sound">
+      <svg viewBox="0 0 24 24">
+        <path d="M2 9h5l6-5v16l-6-5H2Z" />
+        <path
+          id="waves"
+          fill="none"
+          stroke="white"
+          stroke-width="2"
+          stroke-linecap="round"
+          d="M16 8q4 4 0 8m3-11q7 7 0 14"
+        />
+      </svg></button
+    ><button id="pause" aria-label="Pause" hidden>
+      <svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z" /></svg>
+    </button>
+  </nav>
+  <section id="menu">
+    <h1 id="titleText">SKYWALL <span>RUSH</span></h1>
+    <div id="map">OUTER WALL</div>
+    <footer>
+      <div id="picker">
+        <button id="prev" aria-label="Previous runner">❮</button>
+        <div id="name">Colossal Titan</div>
+        <button id="next" aria-label="Next runner">❯</button>
+      </div>
+      <button id="go">START RUN</button>
+      <div id="hint">
+        <kbd>←</kbd> <kbd>→</kbd> Move / turn &nbsp; <kbd>↑</kbd> Jump
+      </div>
+    </footer>
+  </section>
+  <div id="cue" hidden></div>
+  <div id="power" hidden></div>
+  <script src="three.min.js"></script>
+  <script src="game.js"></script>
+</html>
