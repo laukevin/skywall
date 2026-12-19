@@ -1034,8 +1034,10 @@ function makeFigure(id) {
         Z = -cos(a);
       const lockGroup = group(head, X * 0.755, 0.1, Z * 0.72 - 0.13);
       lockGroup.rotation.y = -a;
-      const len = [1.39, 1.25, 1.92, 1.17][id] + cos(i * 2.2) * 0.075;
-      const y = id === 2 ? -0.31 : 0.022;
+      const len =
+        [1.39, 1.25, 1.32 + 0.135 * Math.abs(i), 1.17][id] +
+        cos(i * 2.2) * 0.075;
+      const y = id === 2 ? -0.14 - 0.033 * Math.abs(i) : 0.022;
       const tuft = orb(
         lockGroup,
         i % 2 ? base : lock,
@@ -1201,10 +1203,10 @@ function makeFigure(id) {
         head,
         j % 2 ? base : lock,
         j * 0.221,
-        -0.32,
+        -0.108 - 0.06 * Math.abs(j),
         -0.664,
         0.478,
-        1.972,
+        1.319 + 0.196 * Math.abs(j),
         0.573,
         22,
       );
@@ -1445,16 +1447,16 @@ function makeFigure(id) {
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
     orb(arm, id === 0 ? coat : trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
     orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
-    for (let i = -1; i <= 1; i++)
+    for (let i = -1.5; i <= 1.5; i++)
       orb(
         arm,
         skinTone,
         s * 0.05,
         -0.51,
-        0.039 + i * 0.077,
+        0.039 + i * 0.061,
         0.161,
         0.144,
-        0.09,
+        0.072,
       );
     orb(arm, skinTone, -s * 0.083, -0.453, 0.135, 0.108, 0.153, 0.102);
     orb(leg, ink, 0, -0.436, 0.064, 0.336, 0.086, 0.454, 14);
@@ -1462,6 +1464,44 @@ function makeFigure(id) {
     orb(arm, boots, 0, -0.368, 0.022, 0.284, 0.074, 0.294);
     orb(arm, 0x3b3943, s * 0.132, -0.139, 0.046, 0.057, 0.192, 0.181);
     orb(arm, brass, s * 0.163, -0.139, 0.046, 0.032, 0.08, 0.08);
+    // Stitched cuffs, jointed glove seam, boot laces and heel tab.
+    for (const y of [-0.287, -0.333])
+      line(
+        arm,
+        boots,
+        0.01,
+        [-0.123, y, 0.079],
+        [0, y - 0.011, 0.17],
+        [0.123, y, 0.079],
+      );
+    for (let k = 0; k < 3; k++) {
+      const y = -0.248 - k * 0.048;
+      line(
+        leg,
+        0xd09a67,
+        0.011,
+        [-0.073, y, 0.228],
+        [0, y - 0.018, 0.272],
+        [0.073, y, 0.229],
+      );
+    }
+    box(leg, 0x8b5036, 0, -0.319, -0.156, 0.075, 0.163, 0.042);
+    orb(leg, brass, 0, -0.302, -0.18, 0.039, 0.039, 0.02, 10);
+    if (id < 2) {
+      box(arm, 0x263449, 0, -0.146, 0.18, 0.127, 0.146, 0.025);
+      for (let k = 0; k < 3; k++)
+        for (let side of [-1, 1])
+          box(
+            arm,
+            side > 0 ? 0xfff4de : 0x74b8e2,
+            side * 0.026,
+            -0.112 - 0.034 * k,
+            0.194,
+            0.053,
+            0.02,
+            0.011,
+          ).rotation.z = side * 0.56;
+    }
     arm.rotation.z = s * 0.325;
     legs.push(bake(leg));
     arms.push(bake(arm));
@@ -1507,6 +1547,89 @@ function makeFigure(id) {
       0.007,
     );
   }
+  for (const side of [-1, 1]) {
+    if (id === 1) {
+      // Parted fringe with tapered wisps and a raised leather lapel.
+      strand(
+        side * 0.412,
+        0.358,
+        0.678,
+        0.225,
+        0.815,
+        0.211,
+        side * 0.119,
+        0x352a31,
+      );
+      strand(side * 0.646, 0.157, 0.483, 0.213, 0.907, 0.224, side * 0.095);
+      line(
+        trunk,
+        0x583326,
+        0.044,
+        [side * 0.19, 1.085, 0.252],
+        [side * 0.249, 0.98, 0.34],
+        [side * 0.083, 0.741, 0.368],
+      );
+      orb(trunk, brass, side * 0.211, 0.944, 0.388, 0.052, 0.052, 0.027);
+    } else if (id === 2) {
+      line(
+        head,
+        0x453337,
+        0.083,
+        [side * 0.632, 0.342, 0.508],
+        [side * 0.787, 0.028, 0.483],
+        [side * 0.724, -0.461, 0.526],
+        [side * 0.826, -0.797, 0.32],
+      );
+      etchedArc(
+        head,
+        [
+          [side * 0.68, 0.281, 0.561],
+          [side * 0.767, -0.018, 0.574],
+          [side * 0.694, -0.458, 0.596],
+          [side * 0.817, -0.79, 0.394],
+        ],
+        0.014,
+        0x805954,
+        0.004,
+      );
+      line(
+        trunk,
+        0xcc9981,
+        0.038,
+        [side * 0.205, 1.085, 0.297],
+        [side * 0.228, 0.954, 0.335],
+        [side * 0.045, 0.774, 0.36],
+      );
+      orb(trunk, 0xa94435, 0, 0.805, 0.391, 0.11, 0.14, 0.057);
+    } else if (id === 3) {
+      for (let i = 0; i < 5; i++) {
+        const u = (i + 0.5) * 0.124;
+        etchedArc(
+          head,
+          [
+            [side * u, -0.534 + u * 0.23, 0.753 - u * u * 0.75],
+            [side * (u + 0.039), -0.65 + u * 0.259, 0.767 - u * u * 0.8],
+            [side * (u + 0.008), -0.864 + u * 0.514, 0.651 - u * u * 0.61],
+          ],
+          0.024,
+          0xe1b267,
+          0.005,
+        );
+      }
+      orb(head, brass, side * 0.575, -0.121, 0.933, 0.063, 0.054, 0.057);
+      line(
+        trunk,
+        0xf5e7cc,
+        0.044,
+        [side * 0.186, 1.021, 0.329],
+        [side * 0.207, 0.918, 0.364],
+        [side * 0.085, 0.653, 0.364],
+      );
+      box(trunk, 0x292333, 0, 0.909, 0.386, 0.113, 0.113, 0.067).rotation.z =
+        0.785;
+      box(trunk, 0x242638, 0, 0.744, 0.386, 0.083, 0.254, 0.06);
+    }
+  }
   head.scale.setScalar(0.826);
   bake(head);
   bake(trunk);
@@ -1535,14 +1658,21 @@ function cartHead(p) {
   ball(p, skin, 0, 0, 0, 1.49, 1.32, 1.365);
   ball(p, hair, 0, 0.274, -0.207, 1.55, 1.179, 1.27);
   // Broad cheekbones narrow into a long, gently sloping muzzle.
-  const snout = new T.SphereGeometry(1, 36, 22),
+  const snout = new T.SphereGeometry(1, 80, 44),
     v = snout.attributes.position;
   for (let i = 0; i < v.count; i++) {
+    // Lift just the dorsal surface. A narrow bridge starts between the
+    // brows and broadens into the nose, leaving the lower jaw untouched.
     const t = (v.getZ(i) + 1) * 0.5;
+    const x = v.getX(i) * (0.655 - 0.29 * t);
+    const width = 0.072 + 0.059 * t;
+    const crest = Math.exp(-((x / width) ** 2));
+    const groove = Math.exp(-(((Math.abs(x) - width) / 0.035) ** 2));
+    const bridge = (0.23 * crest - 0.041 * groove) * Math.max(0, v.getY(i));
     v.setXYZ(
       i,
-      v.getX(i) * (0.655 - 0.29 * t),
-      v.getY(i) * (0.47 - 0.23 * t) - 0.006 - 0.426 * t,
+      x,
+      v.getY(i) * (0.47 - 0.23 * t) - 0.006 - 0.426 * t + bridge,
       0.04 + 1.41 * t,
     );
   }
@@ -1678,6 +1808,41 @@ function cartRunner() {
       ball(leg, 0xe0a17b, 0, -0.219, 0, 0.387, 0.711, 0.455);
       ball(leg, 0xda946d, 0, -0.586, 0.019, 0.256, 0.577, 0.283);
       ball(leg, 0xe0a17b, 0, -0.786, 0.114, 0.331, 0.208, 0.496);
+      for (let i = 0; i < 4; i++) {
+        const u = i - 1.5;
+        ball(
+          leg,
+          0xe0a17b,
+          0.083 * u,
+          -0.825,
+          0.322 - 0.018 * u * u,
+          0.097,
+          0.135,
+          0.213 - 0.03 * Math.abs(u),
+        );
+        ball(
+          leg,
+          0xffdab6,
+          0.083 * u,
+          -0.787,
+          0.384 - 0.023 * u * u,
+          0.064,
+          0.033,
+          0.079,
+        );
+      }
+      etchedArc(
+        leg,
+        [
+          [s * 0.157, -0.152, -0.117],
+          [s * 0.163, -0.29, -0.091],
+          [s * 0.095, -0.475, -0.08],
+          [s * 0.114, -0.637, -0.026],
+        ],
+        0.017,
+        0xfcc791,
+        0.006,
+      );
       legs.push([bake(leg), z * s]);
     }
   }
@@ -1766,6 +1931,17 @@ function cartRunner() {
       );
     }
   }
+  // Recessed rear hatch, leather tabs and rivets on the gun cradle.
+  for (const side of [-1, 1]) {
+    box(carriage, edge, 0.47 * side, 0.49, -0.573, 0.128, 0.77, 0.057);
+    for (const y of [0.205, 0.762])
+      ball(carriage, 0xe4bc77, 0.47 * side, y, -0.612, 0.079, 0.079, 0.042);
+    box(torso, 0x613732, side * 0.57, 1.075, -0.718, 0.129, 0.587, 0.07);
+    box(torso, 0xeeb662, side * 0.57, 1.094, -0.761, 0.163, 0.147, 0.041);
+    box(torso, 0x55313a, side * 0.57, 1.094, -0.785, 0.098, 0.074, 0.018);
+  }
+  for (let i = 0; i < 4; i++)
+    box(carriage, edge, 0, 0.344 + i * 0.103, -0.577, 0.53, 0.047, 0.055);
   bake(carriage);
   carriage.scale.setScalar(0.84);
 
@@ -1822,6 +1998,19 @@ function makeFounder() {
       z = 2.95 * u - 1.58,
       y = 2.17 + 0.87 * sin(pi * (u + 0.055)) - 0.31 * u;
     ball(spine, shadowBone, 0, y - 0.055, z, 0.296, 0.35, 0.387);
+    for (const side of [-1, 1]) {
+      ball(spine, shadowBone, side * 0.138, y + 0.087, z, 0.138, 0.162, 0.173);
+      ball(
+        spine,
+        bone,
+        side * 0.155,
+        y + 0.121,
+        z + 0.032,
+        0.121,
+        0.155,
+        0.134,
+      );
+    }
     ball(spine, bone, 0, y + 0.031, z, 0.407, 0.27, 0.329);
     spike(spine, bone, 0, y + 0.207, z, 0.172, 0.466, 0.207).rotation.x = -0.32;
     for (const s of [-1, 1]) {
@@ -2665,6 +2854,19 @@ function actor(type, hair, coat) {
       big ? 0.589 : 0.32,
     );
     if (pilot) {
+      for (let j = 0; j < 3; j++)
+        box(
+          trunk,
+          0xb9d8df,
+          s * 0.3,
+          0.647 + j * 0.177,
+          -0.548,
+          0.256,
+          0.046,
+          0.044,
+        );
+      ball(trunk, 0x26313c, s * 0.3, 0.459, -0.347, 0.327, 0.2, 0.328);
+      ball(trunk, 0x92faff, s * 0.3, 0.392, -0.347, 0.241, 0.119, 0.26);
       box(trunk, 0x51708a, s * 0.3, 0.87, -0.347, 0.34, 0.83, 0.36);
       spike(
         trunk,
@@ -2679,6 +2881,62 @@ function actor(type, hair, coat) {
       box(arm, 0xbcf8ff, 0, -0.51, 0.667, 0.115, 0.06, 1.3);
     }
     if (titan) {
+      // Layer tendons over the shoulders and continue the rib colours
+      // down the forearms. All relief is baked into its moving limb.
+      const pale = type === "colossal" ? 0xffd4a9 : 0xf4b980;
+      const sinew = type === "colossal" ? 0x982430 : 0xa75939;
+      for (let k = -1; k <= 1; k++) {
+        const u = k * 0.103;
+        etchedArc(
+          arm,
+          [
+            [u, -0.016, -0.197],
+            [u + s * 0.069, -0.169, -0.279],
+            [u + s * 0.061, -0.307, -0.236],
+            [u, -0.443, -0.221],
+          ],
+          0.018,
+          k ? pale : sinew,
+          0.005,
+        );
+        etchedArc(
+          arm,
+          [
+            [u, -0.012, 0.207],
+            [u + s * 0.074, -0.175, 0.276],
+            [u + s * 0.045, -0.301, 0.266],
+            [u, -0.411, 0.301],
+          ],
+          0.016,
+          k ? sinew : pale,
+          0.004,
+        );
+      }
+      ball(arm, coat, s * 0.153, -0.161, -0.006, 0.337, 0.398, 0.407);
+      ball(leg, hair, 0, -0.245, 0.143, 0.229, 0.242, 0.136);
+      for (let j = -1.5; j <= 1.5; j++) {
+        const u = j * 0.108;
+        ball(
+          arm,
+          hair,
+          u,
+          -0.694 + 0.016 * j * j,
+          0.028,
+          0.132,
+          0.279 - 0.017 * j * j,
+          0.376,
+        ).rotation.z = j * 0.074;
+        ball(
+          arm,
+          pale,
+          u * 1.11,
+          -0.735 + 0.016 * j * j,
+          -0.142,
+          0.081,
+          0.097,
+          0.042,
+        );
+      }
       ball(
         arm,
         hair,
@@ -2693,18 +2951,19 @@ function actor(type, hair, coat) {
       for (let toe = -1; toe <= 1; toe++)
         ball(leg, hair, toe * 0.102, -0.52, 0.302, 0.124, 0.129, 0.138);
     }
-    for (let finger = -1; finger <= 1; finger++) {
-      ball(
-        arm,
-        big ? hair : 0x573037,
-        finger * (big ? 0.11 : 0.068),
-        big ? -0.682 : -0.589,
-        0.146,
-        big ? 0.137 : 0.077,
-        big ? 0.199 : 0.104,
-        big ? 0.331 : 0.139,
-      );
-    }
+    if (!titan)
+      for (let finger = -1; finger <= 1; finger++) {
+        ball(
+          arm,
+          big ? hair : 0x573037,
+          finger * (big ? 0.11 : 0.068),
+          big ? -0.682 : -0.589,
+          0.146,
+          big ? 0.137 : 0.077,
+          big ? 0.199 : 0.104,
+          big ? 0.331 : 0.139,
+        );
+      }
     bake(leg);
     bake(arm);
     limbs.push({ leg, arm, s });

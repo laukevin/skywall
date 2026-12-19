@@ -339,6 +339,19 @@ function actor(type, hair, coat) {
       big ? 0.589 : 0.32,
     );
     if (pilot) {
+      for (let j = 0; j < 3; j++)
+        box(
+          trunk,
+          0xb9d8df,
+          s * 0.3,
+          0.647 + j * 0.177,
+          -0.548,
+          0.256,
+          0.046,
+          0.044,
+        );
+      ball(trunk, 0x26313c, s * 0.3, 0.459, -0.347, 0.327, 0.2, 0.328);
+      ball(trunk, 0x92faff, s * 0.3, 0.392, -0.347, 0.241, 0.119, 0.26);
       box(trunk, 0x51708a, s * 0.3, 0.87, -0.347, 0.34, 0.83, 0.36);
       spike(
         trunk,
@@ -353,6 +366,62 @@ function actor(type, hair, coat) {
       box(arm, 0xbcf8ff, 0, -0.51, 0.667, 0.115, 0.06, 1.3);
     }
     if (titan) {
+      // Layer tendons over the shoulders and continue the rib colours
+      // down the forearms. All relief is baked into its moving limb.
+      const pale = type === "colossal" ? 0xffd4a9 : 0xf4b980;
+      const sinew = type === "colossal" ? 0x982430 : 0xa75939;
+      for (let k = -1; k <= 1; k++) {
+        const u = k * 0.103;
+        etchedArc(
+          arm,
+          [
+            [u, -0.016, -0.197],
+            [u + s * 0.069, -0.169, -0.279],
+            [u + s * 0.061, -0.307, -0.236],
+            [u, -0.443, -0.221],
+          ],
+          0.018,
+          k ? pale : sinew,
+          0.005,
+        );
+        etchedArc(
+          arm,
+          [
+            [u, -0.012, 0.207],
+            [u + s * 0.074, -0.175, 0.276],
+            [u + s * 0.045, -0.301, 0.266],
+            [u, -0.411, 0.301],
+          ],
+          0.016,
+          k ? sinew : pale,
+          0.004,
+        );
+      }
+      ball(arm, coat, s * 0.153, -0.161, -0.006, 0.337, 0.398, 0.407);
+      ball(leg, hair, 0, -0.245, 0.143, 0.229, 0.242, 0.136);
+      for (let j = -1.5; j <= 1.5; j++) {
+        const u = j * 0.108;
+        ball(
+          arm,
+          hair,
+          u,
+          -0.694 + 0.016 * j * j,
+          0.028,
+          0.132,
+          0.279 - 0.017 * j * j,
+          0.376,
+        ).rotation.z = j * 0.074;
+        ball(
+          arm,
+          pale,
+          u * 1.11,
+          -0.735 + 0.016 * j * j,
+          -0.142,
+          0.081,
+          0.097,
+          0.042,
+        );
+      }
       ball(
         arm,
         hair,
@@ -367,18 +436,19 @@ function actor(type, hair, coat) {
       for (let toe = -1; toe <= 1; toe++)
         ball(leg, hair, toe * 0.102, -0.52, 0.302, 0.124, 0.129, 0.138);
     }
-    for (let finger = -1; finger <= 1; finger++) {
-      ball(
-        arm,
-        big ? hair : 0x573037,
-        finger * (big ? 0.11 : 0.068),
-        big ? -0.682 : -0.589,
-        0.146,
-        big ? 0.137 : 0.077,
-        big ? 0.199 : 0.104,
-        big ? 0.331 : 0.139,
-      );
-    }
+    if (!titan)
+      for (let finger = -1; finger <= 1; finger++) {
+        ball(
+          arm,
+          big ? hair : 0x573037,
+          finger * (big ? 0.11 : 0.068),
+          big ? -0.682 : -0.589,
+          0.146,
+          big ? 0.137 : 0.077,
+          big ? 0.199 : 0.104,
+          big ? 0.331 : 0.139,
+        );
+      }
     bake(leg);
     bake(arm);
     limbs.push({ leg, arm, s });
