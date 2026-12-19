@@ -123,6 +123,7 @@ function grinningTitan() {
     new T.SphereGeometry(1, 64, 44, -pi / 2),
     new T.MeshStandardMaterial({ map, roughness: 0.56 }),
   );
+  skull.material.onBeforeCompile = satin.onBeforeCompile;
   skull.scale.set(0.91, 0.99, 0.854);
   head.scale.setScalar(0.85);
   head.add(skull);

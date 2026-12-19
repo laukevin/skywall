@@ -24,7 +24,7 @@ function group(p = scene, x = 0, y = 0, z = 0) {
   return o;
 }
 const cube = new T.BoxGeometry(),
-  sphere = new T.SphereGeometry(0.5, 16, 12),
+  sphere = new T.SphereGeometry(0.5, 20, 14),
   cone = new T.ConeGeometry(0.5, 1, 9),
   mats = {};
 function mesh(p, g, c, x, y, z, w, h, d) {
@@ -352,16 +352,31 @@ function actor(type, hair, coat) {
       ).rotation.z = pi;
       box(arm, 0xbcf8ff, 0, -0.51, 0.667, 0.115, 0.06, 1.3);
     }
+    if (titan) {
+      ball(
+        arm,
+        hair,
+        -s * 0.195,
+        -0.529,
+        0.241,
+        0.187,
+        0.242,
+        0.183,
+      ).rotation.z = -s * 0.44;
+      ball(leg, hair, 0, -0.494, 0.146, 0.389, 0.239, 0.412);
+      for (let toe = -1; toe <= 1; toe++)
+        ball(leg, hair, toe * 0.102, -0.52, 0.302, 0.124, 0.129, 0.138);
+    }
     for (let finger = -1; finger <= 1; finger++) {
       ball(
         arm,
         big ? hair : 0x573037,
         finger * (big ? 0.11 : 0.068),
-        big ? -0.651 : -0.589,
+        big ? -0.682 : -0.589,
         0.146,
-        big ? 0.132 : 0.077,
+        big ? 0.137 : 0.077,
         big ? 0.199 : 0.104,
-        big ? 0.258 : 0.139,
+        big ? 0.331 : 0.139,
       );
     }
     bake(leg);
@@ -627,20 +642,30 @@ function vinyl(root) {
 }
 const satin = new T.MeshStandardMaterial({
   vertexColors: true,
-  roughness: 0.64,
+  roughness: 0.47,
 });
-// A fine ink edge on each sculpted surface, including interior locks
-// and muscles that a depth-only silhouette cannot pick up.
+// Soft studio reflections travel across curved vinyl as the joints turn.
+// Tag the opaque figure pixels in the offscreen alpha channel. This keeps
+// screentones off their faces without a separate mask draw.
 satin.onBeforeCompile = (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace(
     "#include <opaque_fragment>",
     `
-    float facing=abs(dot(normal,normalize(vViewPosition)));
-    float pen=1.-smoothstep(.065,.26,facing);
-    float bevel=smoothstep(.23,.38,facing)*(1.-smoothstep(.38,.58,facing));
-    outgoingLight=mix(outgoingLight,vec3(.019,.009,.014),pen*.86);
-    outgoingLight+=vec3(.063,.038,.019)*bevel;
+    vec3 viewDir=normalize(vViewPosition);
+    float facing=abs(dot(normal,viewDir));
+    float rim=pow(1.-facing,2.);
+    vec3 refl=reflect(-viewDir,normal);
+    float softbox=max(dot(refl,normalize(vec3(-.55,.81,.62))),0.);
+    float strip=max(dot(refl,normalize(vec3(.82,.52,-.6))),0.);
+    vec3 paint=diffuseColor.rgb;
+    float warmth=smoothstep(.08,.42,paint.r-paint.b);
+    outgoingLight*=.83+.2*smoothstep(-.45,.6,normal.y);
+    outgoingLight+=paint*vec3(.18,.09,.07)*warmth;
+    outgoingLight+=vec3(1.,.91,.79)*(.13*pow(softbox,9.)+.115*pow(softbox,64.));
+    outgoingLight+=vec3(.54,.76,1.)*(.27*pow(strip,16.)+.135*rim*max(0.,normal.y+.36));
+    outgoingLight=mix(vec3(.014,.007,.014),outgoingLight,smoothstep(.025,.19,facing));
     #include <opaque_fragment>
+    gl_FragColor.a=.25;
   `,
   );
 };
@@ -1058,9 +1083,39 @@ function titanFace(p, type) {
       ).rotation.z = 0.51;
     }
   }
+  if (!col) {
+    for (let j = -3; j <= 3; j++) {
+      const x = j * 0.176;
+      const lock = new T.SphereGeometry(0.5, 18, 14),
+        v = lock.attributes.position;
+      for (let i = 0; i < v.count; i++) {
+        const t = 0.5 - v.getY(i);
+        v.setXYZ(
+          i,
+          v.getX(i) * (0.45 - 0.308 * t) + (0.082 - 0.16 * x) * t * t,
+          v.getY(i) * (0.591 + 0.092 * cos(3 * j)),
+          v.getZ(i) * 0.239 + 0.116 * sin(t * pi) + 0.133 * t,
+        );
+      }
+      lock.computeVertexNormals();
+      mesh(
+        p,
+        lock,
+        j % 2 ? 0x352733 : hair,
+        x,
+        0.531 - x * x * 0.53,
+        0.485 - x * x * 0.45,
+        1,
+        1,
+        1,
+      );
+    }
+  }
   for (let s of [-1, 1]) {
     let side = group(p, s * 0.316, -0.068, 0.646);
     side.rotation.y = s * 0.47;
+    side.rotation.z = s * 0.087;
+    side.scale.y = 0.944;
     ball(side, ink, 0, 0, 0, 0.604, 0.536, 0.126);
     ball(side, 0xfffdf3, 0, 0.006, 0.025, 0.523, 0.453, 0.123);
     ball(side, dark, -s * 0.054, 0, 0.085, 0.303, 0.338, 0.047);
@@ -1074,8 +1129,19 @@ function titanFace(p, type) {
       0.285,
       0.041,
     );
-    ball(side, dark, -s * 0.054, 0, 0.123, 0.123, 0.164, 0.021);
-    ball(side, white, -s * 0.086, 0.041, 0.137, 0.046, 0.053, 0.012);
+    ball(side, dark, -s * 0.054, 0, 0.123, 0.161, 0.195, 0.021);
+    ball(side, white, -s * 0.086, 0.041, 0.137, 0.072, 0.079, 0.019);
+    ball(
+      side,
+      col ? 0xb2dbe3 : 0x90ffdc,
+      -s * 0.053,
+      -0.098,
+      0.12,
+      0.105,
+      0.043,
+      0.02,
+    );
+    ball(side, 0xffffff, 0.056 - s * 0.054, -0.056, 0.139, 0.031, 0.031, 0.015);
     let brow = group(side, 0, 0.232, 0.081);
     brow.rotation.z = s * 0.27;
     ball(brow, ink, 0, 0, 0, 0.608, 0.096, 0.085);
@@ -1122,7 +1188,8 @@ function titanFace(p, type) {
         ).rotation.z = s * 0.43;
     }
   }
-  spike(p, col ? flesh : 0xd88659, 0, -0.178, 0.745, 0.15, 0.333, 0.142);
+  ball(p, col ? flesh : 0xefaa7a, 0, -0.17, 0.738, 0.117, 0.238, 0.127);
+  ball(p, col ? flesh : 0xfab782, 0, -0.241, 0.777, 0.158, 0.124, 0.124);
   for (let j = -8; j <= 8; j++) {
     let a = j * 0.135,
       u = Math.abs(j),
@@ -1189,9 +1256,9 @@ function beastHead(p) {
     eye.rotation.y = s * 0.46;
     ball(eye, 0x542e29, 0, 0, 0, 0.567, 0.408, 0.129);
     ball(eye, white, 0, -0.021, 0.036, 0.396, 0.251, 0.135);
-    ball(eye, dark, -s * 0.033, -0.016, 0.098, 0.229, 0.239, 0.068);
+    ball(eye, dark, -s * 0.033, -0.016, 0.098, 0.258, 0.256, 0.07);
     ball(eye, 0xff9223, -s * 0.04, -0.066, 0.134, 0.137, 0.094, 0.02);
-    ball(eye, white, -s * 0.074, 0.014, 0.144, 0.052, 0.051, 0.014);
+    ball(eye, white, -s * 0.074, 0.014, 0.144, 0.074, 0.073, 0.017);
     ball(eye, fur, 0, 0.146, 0.076, 0.594, 0.151, 0.122).rotation.z = s * 0.29;
   }
   for (let j = -4; j <= 4; j++) {

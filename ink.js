@@ -48,7 +48,8 @@ function inkRenderer(renderer, scene, camera) {
         float depthEdge=max(abs(invZ(p-dx)+invZ(p+dx)-2.*z),
                             abs(invZ(p-dy)+invZ(p+dy)-2.*z))/max(z,.002);
         float darkLine=max(abs(luma(p-dx)-luma(p+dx)),abs(luma(p-dy)-luma(p+dy)));
-        float contour=max(smoothstep(.016,.062,depthEdge),smoothstep(.13,.38,darkLine)*.77*(1.-smoothstep(.77,.99,v)));
+        float vinyl=1.-smoothstep(.3,.9,texture2D(colorMap,p).a);
+        float contour=max(smoothstep(.016,.062,depthEdge),smoothstep(.13,.38,darkLine)*(.77-.49*vinyl)*(1.-smoothstep(.77,.99,v)));
         float value=smoothstep(.135,.96,v);
         // Oblique dot grid with a second family of strokes in deep shadow.
         vec2 sheet=mat2(.866,.5,-.5,.866)*px;
@@ -63,7 +64,7 @@ function inkRenderer(renderer, scene, camera) {
         // Soft cel bands with a lightly printed shadow, retaining cheek and eye colours.
         float level=floor(value*5.)/5.;
         color=mix(color,vec3(.985,.956,.934),.025);
-        color+=.18*(level-value+.09)+.24*(tone-gray);
+        color+=(1.-.87*vinyl)*(.18*(level-value+.09)+.24*(tone-gray));
         vec3 finalInk=color;
         finalInk=mix(finalInk,vec3(.04,.031,.054),outline);
         // Tapered lines point at the vanishing point and lengthen on impacts.

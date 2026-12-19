@@ -118,7 +118,7 @@ function ribMantle(p, style) {
 // Rounded vinyl figures. Each articulated piece is merged once at creation.
 function makeFigure(id) {
   const [base, lock, coat, trim, iris, skinTone] = [
-    [0xe19f33, 0xffd45c, 0x975329, 0xf2e2ba, 0x50baff, 0xffd4aa],
+    [0xc38d3d, 0xeaca75, 0x79412c, 0xe5d3b4, 0x6585aa, 0xffdbb8],
     [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0x46c3b2, 0xffc595],
     [0x211b21, 0x38292c, 0xe2cfbf, 0xffffff, 0x69463f, 0xffcdaa],
     [0xb48a49, 0xe3bf72, 0xdfd3c0, 0xfff8ec, 0x70a0b2, 0xf2bd8d],
@@ -173,23 +173,103 @@ function makeFigure(id) {
     }
     geo.computeVertexNormals();
     mesh(head, geo, c, x, y, z, 1, 1, 1);
+    // One raised strand spirals towards the tapered tip of each fringe.
+    const ridge = [];
+    for (const t of [0.2, 0.36, 0.54, 0.69, 0.83]) {
+      const u = (t - 0.5) * 2;
+      ridge.push([
+        x + w * 0.088 * (1 - t) + sweep * (t * t - 0.25),
+        y + h * (0.5 - t),
+        z +
+          d * 0.49 * Math.sqrt(1 - u * u) +
+          0.13 * sin(t * pi) -
+          0.22 * (1 - t) ** 2,
+      ]);
+    }
+    line(head, c, 0.017, ...ridge);
   }
   orb(head, base, 0, 0.075, -0.127, 1.92, 1.747, 1.752, 36);
   orb(head, skinTone, 0, -0.054, 0.08, 1.799, 1.522, 1.617, 42);
   for (let s of [-1, 1]) {
     orb(head, skinTone, s * 0.862, -0.182, 0.042, 0.327, 0.418, 0.279, 20);
     orb(head, 0xe97a69, s * 0.916, -0.182, 0.141, 0.164, 0.23, 0.077);
+    if (id === 0) {
+      const eye = group(head, s * 0.347, -0.164, 0.817);
+      eye.rotation.set(0.126, s * 0.405, -s * 0.046);
+      eye.scale.set(1.09, 1.045, 1);
+      orb(eye, ink, 0, 0.011, 0, 0.447, 0.349, 0.112, 32);
+      orb(eye, 0xfffcf5, 0, -0.009, 0.014, 0.416, 0.313, 0.114, 32);
+      const lens = group(eye, -s * 0.038, -0.004, 0.054);
+      orb(lens, 0x1a1825, 0, 0, 0, 0.302, 0.32, 0.077, 30);
+      orb(lens, iris, 0, -0.014, 0.014, 0.249, 0.272, 0.079, 30);
+      orb(lens, 0x151322, 0, 0.021, 0.037, 0.193, 0.24, 0.06, 28);
+      for (let i = -5; i <= 5; i++) {
+        const a = i * 0.206;
+        orb(
+          lens,
+          0xb5d6ef,
+          0.097 * sin(a),
+          -0.107 * cos(a) - 0.008,
+          0.046,
+          0.009,
+          0.029,
+          0.008,
+          8,
+        ).rotation.z = a;
+      }
+      orb(lens, 0xffffff, -0.057, 0.079, 0.068, 0.067, 0.067, 0.017, 16);
+      orb(lens, 0x61596a, 0.038, 0.021, 0.066, 0.044, 0.089, 0.009, 16);
+      line(
+        eye,
+        ink,
+        0.017,
+        [-s * 0.202, 0.054, 0.012],
+        [-s * 0.123, 0.145, 0.032],
+        [s * 0.047, 0.174, 0.034],
+        [s * 0.174, 0.111, 0.026],
+        [s * 0.226, 0.038, 0.005],
+      );
+      line(
+        eye,
+        0x996442,
+        0.009,
+        [-s * 0.141, 0.162, 0.008],
+        [-s * 0.04, 0.197, 0.009],
+        [s * 0.123, 0.174, 0.004],
+      );
+      line(
+        eye,
+        0xa77344,
+        0.018,
+        [-s * 0.186, 0.204, 0.008],
+        [-s * 0.095, 0.232, 0.016],
+        [s * 0.043, 0.243, 0.014],
+        [s * 0.206, 0.218, 0.004],
+      );
+      continue;
+    }
     let eye = group(head, s * 0.337, -0.151, 0.826);
     eye.rotation.y = s * 0.353;
     eye.rotation.x = 0.092;
     eye.rotation.z = s * [0.025, 0.16, -0.085, 0.08][id];
+    eye.scale.x = 1.066;
     eye.scale.y = [1, 0.91, 0.85, 0.88][id];
     orb(eye, ink, 0, 0, 0, 0.367, 0.326, 0.097, 28);
     orb(eye, 0xfff9ed, 0, -0.014, 0.021, 0.339, 0.284, 0.095, 26);
     orb(eye, ink, -s * 0.014, 0, 0.053, 0.253, 0.3, 0.076, 22);
     orb(eye, iris, -s * 0.014, -0.021, 0.069, 0.216, 0.233, 0.072, 22);
     orb(eye, 0x281827, -s * 0.014, 0.025, 0.088, 0.172, 0.197, 0.055, 20);
-    orb(eye, 0xffffff, -0.051, 0.066, 0.112, 0.086, 0.089, 0.024);
+    orb(eye, 0xffffff, -0.051, 0.066, 0.112, 0.1, 0.103, 0.026);
+    orb(
+      eye,
+      [0xa2faff, 0x8cffe8, 0xffc298, 0xbce6ff][id],
+      -s * 0.016,
+      -0.099,
+      0.093,
+      0.086,
+      0.032,
+      0.018,
+    );
     orb(eye, 0xfffaf6, 0.048, -0.064, 0.106, 0.036, 0.036, 0.019);
     orb(
       eye,
@@ -270,92 +350,125 @@ function makeFigure(id) {
   // Layered locks follow the back of the skull. Short highlights break up
   // the silhouette without adding separate draw calls to the chase view.
   const glint = [0xffed9c, 0x534050, 0x59404a, 0xf3d68e][id];
-  for (let i = -4; i <= 4; i++) {
-    const a = i * 0.267,
-      X = sin(a),
-      Z = -cos(a);
-    const lockGroup = group(head, X * 0.755, 0.1, Z * 0.72 - 0.13);
-    lockGroup.rotation.y = -a;
-    const len = [1.39, 1.25, 1.92, 1.17][id] + cos(i * 2.2) * 0.075;
-    const y = id === 2 ? -0.31 : 0.022;
-    const tuft = orb(
-      lockGroup,
-      i % 2 ? base : lock,
-      0,
-      y,
-      0,
-      0.388,
-      len,
-      0.37,
-      18,
-    );
-    tuft.rotation.z = 0.11 * sin(i * 0.7 + id);
-    if (id === 1 || id === 3) {
-      spike(
+  if (id !== 0)
+    for (let i = -4; i <= 4; i++) {
+      const a = i * 0.267,
+        X = sin(a),
+        Z = -cos(a);
+      const lockGroup = group(head, X * 0.755, 0.1, Z * 0.72 - 0.13);
+      lockGroup.rotation.y = -a;
+      const len = [1.39, 1.25, 1.92, 1.17][id] + cos(i * 2.2) * 0.075;
+      const y = id === 2 ? -0.31 : 0.022;
+      const tuft = orb(
         lockGroup,
         i % 2 ? base : lock,
-        0.038,
-        y - len * 0.38,
-        -0.006,
-        0.283,
-        0.419,
-        0.289,
-      ).rotation.z = pi + 0.19;
-    }
-    const start = id === 2 ? 0.22 : 0.31;
-    orb(
-      lockGroup,
-      glint,
-      0.006,
-      start + cos(i) * 0.044,
-      -0.163,
-      0.067,
-      0.144,
-      0.028,
-      10,
-    ).rotation.z = 0.44;
-    if (i % 2 === 0)
+        0,
+        y,
+        0,
+        0.388,
+        len,
+        0.37,
+        18,
+      );
+      tuft.rotation.z = 0.11 * sin(i * 0.7 + id);
+      if (id === 1 || id === 3) {
+        spike(
+          lockGroup,
+          i % 2 ? base : lock,
+          0.038,
+          y - len * 0.38,
+          -0.006,
+          0.283,
+          0.419,
+          0.289,
+        ).rotation.z = pi + 0.19;
+      }
+      const start = id === 2 ? 0.22 : 0.31;
       orb(
         lockGroup,
         glint,
-        0.072,
-        start - 0.022,
-        -0.165,
-        0.037,
-        0.082,
-        0.021,
+        0.006,
+        start + cos(i) * 0.044,
+        -0.163,
+        0.067,
+        0.144,
+        0.028,
         10,
-      ).rotation.z = 0.42;
-  }
-  orb(head, 0xe39478, 0, -0.256, 0.87, 0.067, 0.05, 0.06);
-  orb(head, skinTone, 0, -0.242, 0.877, 0.079, 0.055, 0.067);
-  const smile = [0.041, -0.026, 0.016, -0.008][id];
+      ).rotation.z = 0.44;
+      if (i % 2 === 0)
+        orb(
+          lockGroup,
+          glint,
+          0.072,
+          start - 0.022,
+          -0.165,
+          0.037,
+          0.082,
+          0.021,
+          10,
+        ).rotation.z = 0.42;
+    }
+  if (id !== 0) orb(head, 0xe39478, 0, -0.256, 0.87, 0.067, 0.05, 0.06);
+  orb(
+    head,
+    skinTone,
+    0,
+    id === 0 ? -0.307 : -0.242,
+    id === 0 ? 0.837 : 0.877,
+    0.073,
+    0.057,
+    0.063,
+  );
+  const smile = [-0.021, -0.026, 0.016, -0.008][id];
   line(
     head,
     0x602734,
     0.016,
-    [-0.084, -0.358 + smile, 0.823],
-    [0, -0.358, 0.829],
-    [0.084, -0.358 + smile, 0.823],
+    id === 0 ? [-0.108, -0.473, 0.757] : [-0.084, -0.358 + smile, 0.823],
+    id === 0 ? [0, -0.45, 0.778] : [0, -0.358, 0.829],
+    id === 0 ? [0.108, -0.473, 0.757] : [0.084, -0.358 + smile, 0.823],
   );
   if (id === 0) {
-    for (let j = -3; j <= 3; j++) {
-      let x = j * 0.205;
-      strand(
-        x,
-        0.462 - 0.12 * x * x,
-        0.651 - 0.46 * x * x,
-        0.365,
-        0.837 + 0.065 * cos(j * 2),
-        0.442,
-        0.018,
-        j % 2 ? lock : 0xffda68,
+    // Longitudinal locks share a rounded crown, with a short fringe and
+    // jaw-length side pieces that curl under the ears at the hem.
+    function bob(angle, width, stop, sweep, color) {
+      const geo = new T.SphereGeometry(1, 14, 22);
+      const attr = geo.attributes.position;
+      for (let i = 0; i < attr.count; i++) {
+        const t = Math.acos(Math.max(-1, Math.min(1, attr.getY(i)))) / pi;
+        const u = stop * t,
+          theta = angle + sweep * t * t;
+        const taper = Math.sqrt(Math.max(0, 1 - t ** 8));
+        const radial = sin(u) * (0.975 + 0.031 * t) + attr.getZ(i) * 0.101;
+        const tangent = attr.getX(i) * width * taper;
+        attr.setXYZ(
+          i,
+          radial * sin(theta) + tangent * cos(theta),
+          0.032 + 0.974 * cos(u),
+          radial * cos(theta) - tangent * sin(theta) - 0.036,
+        );
+      }
+      geo.computeVertexNormals();
+      mesh(head, geo, color, 0, 0, 0, 1, 1, 1);
+    }
+    for (let j = -6; j <= 6; j++)
+      bob(
+        j * 0.102,
+        0.136,
+        1.495 + 0.035 * sin(j * 2.51),
+        0.025 * cos(j * 1.92),
+        j % 3 ? lock : 0xe6bd63,
       );
-    }
-    for (let s of [-1, 1]) {
-      strand(s * 0.786, 0.078, 0.364, 0.381, 1.219, 0.51, s * 0.028);
-      orb(head, lock, s * 0.653, 0.027, -0.12, 0.687, 1.359, 1.09, 26);
-    }
+    for (const side of [-1, 1])
+      for (let j = 0; j < 15; j++) {
+        bob(
+          side * (0.717 + j * 0.171),
+          0.181,
+          2.467 + 0.052 * cos(j * 3.52),
+          side * (0.052 + 0.055 * sin(j)),
+          [0xebc56e, 0xe5b95c, 0xeac475][j % 3],
+        );
+      }
   } else if (id === 1) {
     for (let s of [-1, 1])
       for (let j = 0; j < 3; j++)
@@ -511,7 +624,46 @@ function makeFigure(id) {
   }
   orb(trunk, coat, 0, 0.743, 0, 0.799, 0.877, 0.639, 26);
   orb(trunk, ink, 0, 0.491, 0, 0.73, 0.172, 0.59, 18);
-  orb(trunk, trim, 0, 1.078, 0, 0.997, 0.254, 0.881, 24);
+  if (id === 0) {
+    orb(trunk, trim, 0, 0.787, 0.265, 0.356, 0.728, 0.201, 24);
+    box(trunk, 0x392829, 0, 0.797, 0.37, 0.332, 0.055, 0.016);
+    for (const s of [-1, 1]) {
+      orb(trunk, coat, s * 0.215, 0.759, 0.227, 0.236, 0.578, 0.247, 20);
+      line(
+        trunk,
+        0x592e21,
+        0.021,
+        [s * 0.127, 1.073, 0.29],
+        [s * 0.158, 0.954, 0.35],
+        [s * 0.134, 0.757, 0.359],
+        [s * 0.122, 0.562, 0.305],
+      );
+      box(trunk, 0x593428, s * 0.241, 0.817, 0.343, 0.149, 0.121, 0.022);
+      box(trunk, coat, s * 0.241, 0.858, 0.36, 0.156, 0.056, 0.023);
+      orb(trunk, brass, s * 0.241, 0.854, 0.376, 0.029, 0.028, 0.018);
+      line(
+        trunk,
+        trim,
+        0.04,
+        [s * 0.066, 0.94, 0.357],
+        [s * 0.113, 1.047, 0.348],
+        [s * 0.14, 1.114, 0.223],
+      );
+    }
+    box(trunk, 0x323444, 0.24, 0.735, 0.366, 0.116, 0.143, 0.015);
+    for (let i = 0; i < 4; i++)
+      for (let s of [-1, 1])
+        box(
+          trunk,
+          s < 0 ? 0xdde8ed : 0x849bbb,
+          0.24 + s * 0.023,
+          0.78 - i * 0.028,
+          0.377,
+          0.052,
+          0.018,
+          0.01,
+        ).rotation.z = s * 0.55;
+  } else orb(trunk, trim, 0, 1.078, 0, 0.997, 0.254, 0.881, 24);
   box(trunk, brass, 0, 0.498, 0.302, 0.152, 0.104, 0.064);
   line(
     trunk,
@@ -540,19 +692,37 @@ function makeFigure(id) {
   orb(trunk, brass, 0, 0.825, -0.484, 0.09, 0.09, 0.039);
   for (const s of [-1, 1]) {
     const strap = 0x4d3030;
-    line(
-      trunk,
-      strap,
-      0.034,
-      [s * 0.229, 1.064, -0.231],
-      [s * 0.283, 0.983, 0.165],
-      [s * 0.154, 0.705, 0.318],
-      [s * 0.17, 0.504, 0.247],
-    );
-    box(trunk, brass, s * 0.192, 0.792, 0.314, 0.095, 0.086, 0.025).rotation.z =
-      -s * 0.39;
-    box(trunk, strap, s * 0.192, 0.792, 0.333, 0.056, 0.038, 0.017).rotation.z =
-      -s * 0.39;
+    if (id !== 0) {
+      line(
+        trunk,
+        strap,
+        0.034,
+        [s * 0.229, 1.064, -0.231],
+        [s * 0.283, 0.983, 0.165],
+        [s * 0.154, 0.705, 0.318],
+        [s * 0.17, 0.504, 0.247],
+      );
+      box(
+        trunk,
+        brass,
+        s * 0.192,
+        0.792,
+        0.314,
+        0.095,
+        0.086,
+        0.025,
+      ).rotation.z = -s * 0.39;
+      box(
+        trunk,
+        strap,
+        s * 0.192,
+        0.792,
+        0.333,
+        0.056,
+        0.038,
+        0.017,
+      ).rotation.z = -s * 0.39;
+    }
     box(trunk, strap, s * 0.186, 0.761, -0.439, 0.049, 0.379, 0.069);
     box(trunk, brass, s * 0.186, 0.693, -0.479, 0.079, 0.066, 0.022);
     if (id < 2) {
@@ -596,7 +766,7 @@ function makeFigure(id) {
     orb(leg, boots, 0, -0.317, 0.066, 0.337, 0.318, 0.448, 20);
     orb(leg, 0x9d5c39, 0, -0.24, 0, 0.342, 0.086, 0.346);
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
-    orb(arm, trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
+    orb(arm, id === 0 ? coat : trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
     orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
     for (let i = -1; i <= 1; i++)
       orb(
