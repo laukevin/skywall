@@ -2,9 +2,9 @@
 
 Open **Skywall-Rush.html** in a WebGL browser. It includes all assets and runs offline.
 
-Use left/right arrows to select a figure, move between lanes and follow turns. Jump with Up or Space. Enter starts a run and Escape pauses. Touch controls use horizontal swipes and an upward swipe.
+Use left/right arrows to select a figure, move between lanes and follow turns. Jump with Up or Space. Enter starts a run and Escape pauses. Steer in the indicated direction before the bend or the run ends. Lane changes still work throughout the turn. Touch controls use horizontal swipes and an upward swipe.
 
-Humans dodge giants. Titan forms collect people. The first power-up appears at 38 metres. Later pickups are 420 or 560 metres apart. Gaps and turns still matter during a power-up.
+Humans dodge giants. Titan forms collect people. The first power-up appears at 38 metres. Later pickups are 700 or 840 metres apart. Gaps and turns still matter during a power-up.
 
 ## Development
 
@@ -20,4 +20,4 @@ npm install --prefix "$deps" playwright
 NODE_PATH="$deps/node_modules" node smoke.cjs
 ```
 
-The test advances each of seven runners through 1,250 metres using simulated inputs and checks transformations and failures.
+The test advances each of seven runners through 1,800 metres using simulated inputs and checks transformations and failures.

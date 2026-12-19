@@ -741,26 +741,25 @@ function jump() {
 function turnDue() {
   return 102 + period * turnIndex - distance;
 }
+function inTurnWindow() {
+  const remaining = turnDue();
+  return remaining > 0 && remaining <= 23;
+}
 function cue() {
-  const d = turnDue(),
-    local = distance % period,
+  const local = distance % period,
     gap = 62 - local,
     bar = 23 - local;
   let label = "",
     action = false;
-  if (d < 21 && d >= -3) {
+  if (inTurnWindow()) {
     const right = direction(turnIndex) > 0;
-    label = committed
-      ? "✓ TURN READY"
-      : right
-        ? "TURN RIGHT  →"
-        : "←  TURN LEFT";
+    label = committed ? "✓ TURN" : right ? "TURN RIGHT  →" : "←  TURN LEFT";
     action = !committed;
-  } else if (gap > 0 && gap < speed * 1.55) {
-    label = gap < speed * 0.73 ? "↑  JUMP NOW" : "GAP AHEAD";
+  } else if (gap > 0 && gap < speed * 1.05) {
+    label = gap < speed * 0.61 ? "↑  JUMP NOW" : "GAP AHEAD";
     action = true;
-  } else if (bar > 0 && bar < speed * 1.25 && !boost) {
-    label = bar < speed * 0.72 ? "↑  JUMP NOW" : "BARRICADE";
+  } else if (bar > 0 && bar < speed * 0.94 && !boost) {
+    label = bar < speed * 0.62 ? "↑  JUMP NOW" : "BARRICADE";
     action = true;
   } else if (distance < 9 || local < 9) {
     label = isHuman() ? "DODGE TITANS" : "COLLECT PEOPLE";
@@ -804,7 +803,7 @@ function row() {
     base = loop * period;
   let lanePick = () => Math.floor(rnd() * 3) - 1;
   function targets(offset) {
-    let a = lanePick();
+    let a = loop === 0 && offset === 10 ? (rnd() < 0.5 ? -1 : 1) : lanePick();
     add("target", a, base + offset);
     for (let i = 1; i <= 2; i++) {
       add("target", a, base + offset + 2.65 * i);
@@ -817,7 +816,7 @@ function row() {
   for (let l = -1; l <= 1; l++) add("block", l, base + 23);
   if (loop === orbLoop) {
     add("orb", loop === 0 ? 0 : lanePick(), base + 38);
-    orbLoop += 3 + Math.floor(rnd() * 2);
+    orbLoop += 5 + Math.floor(rnd() * 2);
   } else {
     targets(38);
     add("block", ((objects.at(-1).l + 2) % 3) - 1, base + 38);
@@ -875,14 +874,14 @@ $("sound").onclick = () => {
 };
 function move(d) {
   if (mode === "home" || mode === "lost") select(d);
-  if (mode === "run" && turnDue() < 21 && turnDue() >= -3) {
-    if (d === direction(turnIndex)) {
-      committed = true;
-      tone(690);
-    }
-    return;
+  if (mode !== "run") return;
+  // Steering stays live before, during and after a turn. A matching press
+  // also takes the corner, even from the outer lane.
+  lane = Math.max(-1, Math.min(1, lane + d));
+  if (!committed && inTurnWindow() && d === direction(turnIndex)) {
+    committed = true;
+    tone(690);
   }
-  if (mode === "run") lane = Math.max(-1, Math.min(1, lane + d));
 }
 onkeydown = (e) => {
   if (e.repeat) return;
@@ -1343,17 +1342,17 @@ function burst(o, c, n = 10) {
   }
 }
 function tick(dt) {
-  speed = Math.min(19, 10 + distance * 0.011);
+  speed = Math.min(31, 20 + distance * 0.014);
   distance += dt * speed;
   if (boost > 0 && boost <= dt) {
     for (let item of objects)
       if (item.s - distance < speed * 0.75) item.hit = true;
   }
   boost = Math.max(0, boost - dt);
-  jumpTime = Math.max(0, jumpTime - dt / 1.02);
+  jumpTime = Math.max(0, jumpTime - dt / 0.83);
   air = 10.8 * jumpTime * (1 - jumpTime);
-  x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 16));
-  if (turnDue() < -3) {
+  x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 23));
+  if (turnDue() <= 0) {
     if (!committed) return stop(true, "MISSED TURN");
     turnIndex++;
     committed = false;
@@ -1496,7 +1495,11 @@ function frame(now) {
   then = now;
   let home = mode === "home";
   if (mode === "run" || home) time += dt;
-  if (mode === "run") tick(dt);
+  if (mode === "run") {
+    // Bound travel per collision check even when a rendered frame runs late.
+    const steps = Math.ceil(dt * 60);
+    for (let i = 0; i < steps && mode === "run"; i++) tick(dt / steps);
+  }
   let rum = boost > 0 && choice !== 5,
     human = isHuman(),
     runner =
@@ -1507,7 +1510,7 @@ function frame(now) {
           : rum && choice === 3
             ? attack
             : cast[choice],
-    t = time * (home ? 3.2 : 12);
+    t = home ? time * 3.2 : time * 11 + distance * 0.24;
   for (let a of [...cast, monster, pilot]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);

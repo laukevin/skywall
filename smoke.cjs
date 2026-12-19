@@ -27,7 +27,7 @@ const { chromium } = require("playwright"),
           start();
           let picks = [],
             last = 0;
-          while (mode === "run" && distance < 1250) {
+          while (mode === "run" && distance < 1800) {
             const a = distance % 140;
             if (
               (a > 23 - speed * 0.53 && a < 23) ||
@@ -58,10 +58,38 @@ const { chromium } = require("playwright"),
             last = boost;
           }
           results.push([c, distance, saved, turnIndex, picks]);
-          if (mode !== "run" || turnIndex < 8 || picks.length < 3)
+          if (mode !== "run" || turnIndex < 12 || picks.length < 3)
             throw Error(JSON.stringify(results));
         }
-        for (const d of [10, 23, 62, 106]) {
+        for (const index of [0, 1]) {
+          mode = "home";
+          start();
+          turnIndex = index;
+          distance = 102 + 140 * index - 13;
+          const sign = direction(index);
+          move(-sign);
+          if (lane !== -sign || committed)
+            throw Error("Opposite steering blocked");
+          move(sign);
+          if (lane !== 0 || !committed) throw Error("Turn input ignored");
+          move(sign);
+          if (lane !== sign) throw Error("Lane locked after turn input");
+          move(-sign);
+          if (lane !== 0 || !committed)
+            throw Error("Cannot steer back after turning");
+          while (mode === "run" && turnIndex === index) tick(0.015);
+          if (mode !== "run") throw Error("Correct turn failed");
+          move(sign);
+          if (lane !== sign) throw Error("Lane locked mid-bend");
+          mode = "home";
+          start();
+          turnIndex = index;
+          distance = 102 + 140 * index - 0.1;
+          move(-sign);
+          tick(0.015);
+          if (mode !== "lost") throw Error("Wrong turn accepted");
+        }
+        for (const d of [10, 23, 62, 102]) {
           mode = "home";
           choice = 4;
           start();
