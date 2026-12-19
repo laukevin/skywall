@@ -437,3 +437,404 @@ body:not(.studio) footer {
     display: none;
   }
 }
+body:not(.studio) :is(#records, #course) {
+  display: none;
+}
+#course {
+  position: absolute;
+  top: var(--top);
+  left: var(--edge);
+  z-index: 3;
+  padding: 0 0.7em;
+  gap: 0.5em;
+  height: var(--key);
+  font-size: clamp(13px, 2.2vh, 20px);
+  letter-spacing: 0.045em;
+}
+#course svg:first-child {
+  width: 1.5em;
+  height: 1.65em;
+}
+#course svg:last-child {
+  width: 0.7em;
+  height: 0.7em;
+  transform: rotate(90deg);
+  color: var(--gold);
+}
+#book {
+  padding: 0;
+  border: none;
+  background: none;
+  margin: auto;
+  width: min(92vw, 570px);
+  max-height: 96dvh;
+  color: var(--ink);
+  overflow: visible;
+  font-size: clamp(12px, min(3.3vw, 2.6vh), 20px);
+  touch-action: pan-y;
+}
+#book::backdrop {
+  background: #071537b5;
+}
+.cover {
+  border: 4px solid var(--ink);
+  border-radius: 1.3em;
+  box-shadow:
+    0 0.3em var(--ink),
+    inset 0 0 0 4px #fff,
+    inset 0 0 0 6px #c6d8f2;
+  text-align: center;
+  padding: 1.5em 1.38em 1.2em;
+  background:
+    repeating-linear-gradient(135deg, #ffffff75 0 3px, transparent 3px 9px),
+    #eef6ff;
+}
+#close {
+  position: absolute;
+  top: 0.52em;
+  right: 0.56em;
+  font-size: 1.5em;
+  width: 1.68em;
+  height: 1.68em;
+  line-height: 1;
+  padding-bottom: 0.25em;
+}
+#book h2 {
+  font: normal 2.1em Luck;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0.08em #94bcf2;
+  margin: 0 0 0.5em;
+}
+#modes,
+#routes {
+  display: flex;
+  gap: 0.7em;
+  margin-bottom: 1.1em;
+}
+#modes .minor {
+  font-size: 1em;
+  flex: 1;
+  letter-spacing: 0.05em;
+}
+#modes [aria-pressed="true"] {
+  background: linear-gradient(#fff298, #ffc111);
+  color: var(--ink);
+  text-shadow: 0 1px white;
+  box-shadow:
+    inset 0 -4px #f68018,
+    0 3px var(--ink);
+}
+.day {
+  --sky: #126ec8;
+  --glow: #87edf2;
+  --orb: #fff7a4;
+  --hill: #1c946a;
+  --town: #24624a;
+}
+.dusk {
+  --sky: #8b397b;
+  --glow: #ff9040;
+  --orb: #ffe96c;
+  --hill: #a73744;
+  --town: #5c2952;
+}
+.night {
+  --sky: #13214e;
+  --glow: #295ecc;
+  --orb: #d6f3ff;
+  --hill: #30348d;
+  --town: #121e49;
+}
+#routes button {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  padding: 0 0 0.4em;
+  height: 6em;
+  border: 3px solid var(--ink);
+  background:
+    radial-gradient(circle at 63% 30%, var(--orb) 0 0.86em, transparent 0.91em),
+    linear-gradient(var(--sky), var(--glow) 62%);
+  border-radius: 0.75em;
+  color: white;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  text-shadow: 0 2px var(--ink);
+  isolation: isolate;
+}
+#routes button:before,
+#routes button:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 75%;
+  background: var(--hill);
+  clip-path: polygon(
+    0 60%,
+    22% 6%,
+    47% 55%,
+    71% 27%,
+    83% 41%,
+    100% 19%,
+    100% 100%,
+    0 100%
+  );
+  z-index: -1;
+}
+#routes button:after {
+  background: var(--town);
+  height: 65%;
+  clip-path: polygon(
+    0 36%,
+    15% 36%,
+    15% 23%,
+    22% 23%,
+    22% 36%,
+    37% 36%,
+    37% 23%,
+    44% 23%,
+    44% 36%,
+    59% 36%,
+    59% 23%,
+    66% 23%,
+    66% 36%,
+    79% 36%,
+    79% 11%,
+    84% 0,
+    89% 11%,
+    89% 36%,
+    100% 36%,
+    100% 100%,
+    0 100%
+  );
+}
+#routes button[aria-pressed="true"] {
+  outline: 4px solid #ffb406;
+  outline-offset: 1px;
+}
+#routes button:disabled {
+  cursor: default;
+  translate: none;
+  filter: none;
+}
+#book p {
+  font-size: 0.94em;
+  line-height: 1.42;
+  margin: 0.92em 0;
+}
+#accept {
+  font-size: 1.5em;
+  margin: auto;
+}
+table {
+  width: 100%;
+  text-align: right;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 0.54em 0.45em;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tbody tr:nth-child(odd) {
+  background: #d3e7fa;
+}
+tbody .selected td {
+  background: #ffdf66;
+}
+#summary {
+  display: flex;
+  gap: 1.25em;
+  background: #101d41;
+  padding: 0.62em 1.15em;
+  border: 2px solid #7994d2;
+  border-radius: 0.7em;
+  font-size: 3em;
+}
+#summary span,
+#wings {
+  display: flex;
+  align-items: center;
+  gap: 0.27em;
+}
+#summary svg {
+  height: 1.35em;
+  width: 1.6em;
+}
+#award {
+  font-size: 2.6em;
+  letter-spacing: 0.065em;
+  margin-top: 1em;
+  text-shadow: 0 2px var(--ink);
+}
+.gold {
+  color: var(--gold);
+}
+#race {
+  pointer-events: none;
+  position: absolute;
+  inset: auto auto var(--edge) var(--edge);
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 0.55em;
+  font-size: clamp(14px, 2.35vh, 24px);
+}
+#wings,
+#leg {
+  padding: 0.28em 0.6em;
+  background: #122048ee;
+  border: 2px solid var(--ink);
+  border-radius: 0.7em;
+  box-shadow:
+    inset 0 0 0 1.5px #adc3ffad,
+    0 0.15em #142044;
+}
+#wings svg {
+  width: 2em;
+  height: 1.65em;
+}
+#leg {
+  width: 8.8em;
+  background: linear-gradient(150deg, var(--sky), var(--town));
+  text-align: center;
+}
+#road {
+  height: 0.28em;
+  background: #0a193f;
+  border-radius: 1em;
+  overflow: hidden;
+  margin: 0.13em 0.1em;
+}
+#road i {
+  display: block;
+  height: 100%;
+  background: #ffde42;
+  transform-origin: left;
+}
+#flash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 10vh 2vh #ff2d00;
+  pointer-events: none;
+}
+#stamp {
+  position: absolute;
+  top: 29%;
+  z-index: 1;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  font: normal clamp(26px, 4.7vh, 64px) Luck;
+  color: #ffde33;
+  -webkit-text-stroke: 0.16em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.09em var(--ink);
+  animation: pop 0.68s both;
+}
+@keyframes pop {
+  0% {
+    scale: 0.4;
+    opacity: 0;
+  }
+  22% {
+    scale: 1.12;
+    opacity: 1;
+  }
+  60% {
+    scale: 1;
+  }
+  100% {
+    translate: 0 -4vh;
+    opacity: 0;
+  }
+}
+@media (max-width: 800px) {
+  #race {
+    font-size: 14px;
+    bottom: 12px;
+    left: 10px;
+  }
+  #power {
+    bottom: 73px;
+  }
+  #book h2 {
+    font-size: 1.87em;
+  }
+}
+@media (max-height: 450px) {
+  #book {
+    font-size: 3.3vh;
+  }
+  #race {
+    font-size: 11px;
+  }
+  #power {
+    bottom: 12px;
+  }
+  #course {
+    font-size: 11px;
+  }
+}
+#book button.minor[aria-pressed="false"],
+#close {
+  color: white;
+}
+#summary span {
+  white-space: nowrap;
+}
+#scorecard {
+  font-size: min(1vh, 2.04vw);
+  max-width: 96vw;
+}
+#summary {
+  justify-content: center;
+  gap: 0.94em;
+  padding: 0.68em 0.88em;
+}
+#titleText {
+  font-size: 7em;
+  line-height: 1.22;
+}
+#award {
+  font-size: 2.85em;
+}
+body:not(.studio):has(#menu:not([hidden])) header {
+  display: none;
+}
+@media (max-aspect-ratio: 3/5) {
+  #course {
+    font-size: min(3.6vw, 2vh);
+  }
+  nav .round {
+    width: clamp(40px, 12vw, 56px);
+    height: clamp(40px, 12vw, 56px);
+  }
+}
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+  #logo {
+    height: 22vh;
+    top: 7.5vh;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 6/5) {
+  #course {
+    font-size: 1.75vh;
+  }
+  #logo {
+    height: 25vh;
+  }
+}
+@media (max-width: 400px) {
+  #summary {
+    font-size: 2.88em;
+  }
+}

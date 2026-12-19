@@ -467,6 +467,12 @@ function drawTrack(home) {
       angle,
     ];
   }
+  finishGate.visible = cup.race && distance > cup.finish - 64;
+  if (finishGate.visible) {
+    const [fx, fz, , , angle] = at(cup.finish - distance);
+    finishGate.position.set(fx, 0, fz);
+    finishGate.rotation.y = -angle;
+  }
   tiles[6].visible = false;
   // In the reverse shot the street behind the runner is now visible.
   const start = Math.floor((distance - 5) / 20) * 20 - 8 - (frontView ? 40 : 0);
@@ -525,6 +531,11 @@ function drawTrack(home) {
       o.children[0].position.y = 0.08 + 0.072 * sin(3 * time + s);
       if (home) o.rotation.y = 0;
       o.rotation.y += 0.12 * sin(time * 2 + s);
+    }
+    if (kind === "wing") {
+      o.position.y = 3.12 + 0.12 * sin(6 * time);
+      o.rotation.y += 0.31 * sin(time * 4);
+      o.rotation.z = 0.1 * cos(time * 3);
     }
     if (kind === "orb") {
       o.children.at(-1).rotation.z = time * 2;
@@ -895,6 +906,10 @@ function clear() {
 function row() {
   const loop = step++,
     base = loop * period;
+  if (cup.race && base >= cup.finish) {
+    next = Infinity;
+    return;
+  }
   let lanePick = () => Math.floor(rnd() * 3) - 1;
   function targets(offset) {
     let a = loop === 0 && offset === 10 ? (rnd() < 0.5 ? -1 : 1) : lanePick();
@@ -915,6 +930,7 @@ function row() {
     targets(38);
     add("block", ((objects.at(-1).l + 2) % 3) - 1, base + 38);
   }
+  add("wing", loop === 0 ? 0 : lanePick(), base + 62, wing);
   targets(76);
   // Keep the camera cut clear of pickups and leave time to line up
   // for Eren's optional orb at 145 m.
@@ -933,6 +949,7 @@ function start() {
   }
   touch = null;
   if (mode !== "paused") {
+    cup.begin();
     clear();
     distance =
       saved =
@@ -960,6 +977,7 @@ function start() {
   mode = "run";
   lightScene(false);
   $("menu").hidden = true;
+  $("race").hidden = false;
   $("pause").hidden = false;
   tone(520);
 }
@@ -970,9 +988,9 @@ function stop(lost, reason = "CAUGHT!") {
   $("menu").hidden = false;
   $("power").hidden = true;
   $("titleText").innerHTML = lost ? reason : "PAUSED";
-  $("summary").textContent = Math.floor(distance) + " m  •  " + saved + " pts";
+  cup.result(lost, reason === "CUP CLEAR!");
   $("go").textContent = lost ? "RETRY" : "RESUME";
-  if (lost) tone(115, 0.6);
+  if (lost) tone(reason === "CUP CLEAR!" ? 880 : 115, 0.6);
 }
 $("go").onclick = start;
 $("pause").onclick = () => stop(false);
@@ -997,7 +1015,16 @@ function move(d) {
   }
 }
 onkeydown = (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || $("book").open) return;
+  if (mode === "home" && e.key === "c") return $("course").click();
+  if (mode === "home" && e.key === "r") return $("records").click();
+  if (
+    (e.key === "Enter" || e.key === " ") &&
+    e.target instanceof HTMLButtonElement &&
+    e.target.matches(":focus-visible") &&
+    mode !== "run"
+  )
+    return;
   if (
     ["ArrowLeft", "ArrowRight", "ArrowUp", " ", "Enter", "Escape"].includes(
       e.key,
@@ -1019,6 +1046,7 @@ onblur = () => {
 let touch;
 window.ontouchstart = (e) => {
   touch =
+    !$("book").open &&
     e.touches.length === 1 &&
     (mode === "lost" || mode === "home" || !e.target.closest?.("button"))
       ? e.touches[0]
@@ -1613,6 +1641,9 @@ let selectedAt = -1,
   selectFrom = 0;
 let choice = 4,
   activeForm = null;
+const cup = makeCup(),
+  wing = wingCrest(),
+  finishGate = finishLine();
 select(0);
 let army = Array.from({ length: 8 }, () => bindTitan(colossus.clone(), 5));
 // All eight runners share one draw per moving part. The source rigs supply
@@ -1671,6 +1702,7 @@ function select(d) {
     selectedAt = time;
     selectFrom = Math.sign(d);
   }
+  finishGate.visible = false;
   lightScene(true);
   $("name").textContent = names[choice];
 }
@@ -1698,6 +1730,7 @@ function stumble(item) {
   item.hit = true;
   if (pressure > recovery - 0.18) return;
   if (pressure > 0) return stop(true, "CAUGHT!");
+  cup.hit();
   pressure = recovery;
   impact = 1;
   tone(145, 0.28);
@@ -1709,6 +1742,11 @@ function tick(dt) {
   pressure = Math.max(0, pressure - dt);
   speed = Math.min(35, 23 + distance * 0.02);
   distance += dt * speed;
+  if (cup.race && distance >= cup.finish) {
+    distance = cup.finish;
+    $("dist").textContent = distance + " m";
+    return stop(true, "CUP CLEAR!");
+  }
   const loop = Math.floor(distance / period);
   const gapLip = loop * period + 60;
   const inGap = distance > gapLip + 0.65 && distance < gapLip + 3.6;
@@ -1769,7 +1807,13 @@ function tick(dt) {
     const danger = isHuman() && !item.protected;
     if (item.extra && danger && ahead < 0.7) item.hit = true;
     if (!item.hit && ahead < 0.66 && ahead > -0.66 && near) {
-      if (kind === "block") {
+      if (kind === "wing") {
+        if (air > 0.95) {
+          cup.collect();
+          item.hit = true;
+          burst(o, 0xffdc32, 18);
+        }
+      } else if (kind === "block") {
         if (!boost && !item.protected && air < 1.24) stumble(item);
         if (boost || item.protected) {
           impact = 0.68;
@@ -2024,7 +2068,11 @@ function frame(now) {
   }
   lightScene(home);
   if (!home) {
-    journey.draw(distance, time);
+    if (mode === "run") cup.update();
+    journey.draw(
+      (cup.race ? Math.min(distance, 1212) : distance) + cup.offset,
+      time,
+    );
     drawTrack(false);
   }
   let narrow = cam.aspect < 0.85;
