@@ -121,7 +121,7 @@ function makeFigure(id) {
     [0xc38d3d, 0xeaca75, 0x79412c, 0xe5d3b4, 0x6585aa, 0xffdbb8],
     [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0x46c3b2, 0xffc595],
     [0x211b21, 0x38292c, 0xe2cfbf, 0xffffff, 0x69463f, 0xffcdaa],
-    [0xb48a49, 0xe3bf72, 0xdfd3c0, 0xfff8ec, 0x70a0b2, 0xf2bd8d],
+    [0x927345, 0xc6a565, 0xefe2cf, 0xfff8ec, 0x70a0b2, 0xf2bd8d],
   ][id];
   const brass = 0xffb737,
     ink = 0x25172a,
@@ -189,140 +189,11 @@ function makeFigure(id) {
     line(head, c, 0.017, ...ridge);
   }
   orb(head, base, 0, 0.075, -0.127, 1.92, 1.747, 1.752, 36);
-  orb(head, skinTone, 0, -0.054, 0.08, 1.799, 1.522, 1.617, 42);
+
   for (let s of [-1, 1]) {
-    orb(head, skinTone, s * 0.862, -0.182, 0.042, 0.327, 0.418, 0.279, 20);
-    orb(head, 0xe97a69, s * 0.916, -0.182, 0.141, 0.164, 0.23, 0.077);
-    if (id === 0) {
-      const eye = group(head, s * 0.347, -0.164, 0.817);
-      eye.rotation.set(0.126, s * 0.405, -s * 0.046);
-      eye.scale.set(1.09, 1.045, 1);
-      orb(eye, ink, 0, 0.011, 0, 0.447, 0.349, 0.112, 32);
-      orb(eye, 0xfffcf5, 0, -0.009, 0.014, 0.416, 0.313, 0.114, 32);
-      const lens = group(eye, -s * 0.038, -0.004, 0.054);
-      orb(lens, 0x1a1825, 0, 0, 0, 0.302, 0.32, 0.077, 30);
-      orb(lens, iris, 0, -0.014, 0.014, 0.249, 0.272, 0.079, 30);
-      orb(lens, 0x151322, 0, 0.021, 0.037, 0.193, 0.24, 0.06, 28);
-      for (let i = -5; i <= 5; i++) {
-        const a = i * 0.206;
-        orb(
-          lens,
-          0xb5d6ef,
-          0.097 * sin(a),
-          -0.107 * cos(a) - 0.008,
-          0.046,
-          0.009,
-          0.029,
-          0.008,
-          8,
-        ).rotation.z = a;
-      }
-      orb(lens, 0xffffff, -0.057, 0.079, 0.068, 0.067, 0.067, 0.017, 16);
-      orb(lens, 0x61596a, 0.038, 0.021, 0.066, 0.044, 0.089, 0.009, 16);
-      line(
-        eye,
-        ink,
-        0.017,
-        [-s * 0.202, 0.054, 0.012],
-        [-s * 0.123, 0.145, 0.032],
-        [s * 0.047, 0.174, 0.034],
-        [s * 0.174, 0.111, 0.026],
-        [s * 0.226, 0.038, 0.005],
-      );
-      line(
-        eye,
-        0x996442,
-        0.009,
-        [-s * 0.141, 0.162, 0.008],
-        [-s * 0.04, 0.197, 0.009],
-        [s * 0.123, 0.174, 0.004],
-      );
-      line(
-        eye,
-        0xa77344,
-        0.018,
-        [-s * 0.186, 0.204, 0.008],
-        [-s * 0.095, 0.232, 0.016],
-        [s * 0.043, 0.243, 0.014],
-        [s * 0.206, 0.218, 0.004],
-      );
-      continue;
-    }
-    let eye = group(head, s * 0.337, -0.151, 0.826);
-    eye.rotation.y = s * 0.353;
-    eye.rotation.x = 0.092;
-    eye.rotation.z = s * [0.025, 0.16, -0.085, 0.08][id];
-    eye.scale.x = 1.066;
-    eye.scale.y = [1, 0.91, 0.85, 0.88][id];
-    orb(eye, ink, 0, 0, 0, 0.367, 0.326, 0.097, 28);
-    orb(eye, 0xfff9ed, 0, -0.014, 0.021, 0.339, 0.284, 0.095, 26);
-    orb(eye, ink, -s * 0.014, 0, 0.053, 0.253, 0.3, 0.076, 22);
-    orb(eye, iris, -s * 0.014, -0.021, 0.069, 0.216, 0.233, 0.072, 22);
-    orb(eye, 0x281827, -s * 0.014, 0.025, 0.088, 0.172, 0.197, 0.055, 20);
-    orb(eye, 0xffffff, -0.051, 0.066, 0.112, 0.1, 0.103, 0.026);
-    orb(
-      eye,
-      [0xa2faff, 0x8cffe8, 0xffc298, 0xbce6ff][id],
-      -s * 0.016,
-      -0.099,
-      0.093,
-      0.086,
-      0.032,
-      0.018,
-    );
-    orb(eye, 0xfffaf6, 0.048, -0.064, 0.106, 0.036, 0.036, 0.019);
-    orb(
-      eye,
-      0xff786e,
-      s * 0.147,
-      -0.175,
-      -0.005,
-      0.162,
-      0.074,
-      0.04,
-      18,
-    ).rotation.y = s * 0.231;
-    orb(
-      eye,
-      ink,
-      s * 0.013,
-      0.221,
-      -0.004,
-      0.268,
-      0.054,
-      0.047,
-      20,
-    ).rotation.z = s * (id === 1 ? 0.39 : id === 2 ? -0.11 : 0.18);
-    line(
-      eye,
-      ink,
-      0.016,
-      [-s * 0.126, 0.076, 0.025],
-      [0, 0.164, 0.012],
-      [s * 0.128, 0.098, 0.024],
-      [s * 0.161, 0.072, 0.009],
-    );
-    for (let j = 0; j < 3; j++)
-      orb(
-        eye,
-        0xe66359,
-        s * (0.109 + j * 0.041),
-        -0.175,
-        0.017,
-        0.012,
-        0.043,
-        0.011,
-        8,
-      ).rotation.z = -0.31;
-    if (id === 2)
-      line(
-        eye,
-        ink,
-        0.017,
-        [s * 0.112, 0.074, 0.015],
-        [s * 0.15, 0.085, 0],
-        [s * 0.18, 0.112, -0.005],
-      );
+    orb(head, skinTone, s * 0.802, -0.182, 0.042, 0.327, 0.418, 0.279, 20);
+    orb(head, 0xe97a69, s * 0.856, -0.182, 0.141, 0.164, 0.23, 0.077);
+    if (id === 0) continue;
     strand(
       s * 0.771,
       0.224,
@@ -410,26 +281,6 @@ function makeFigure(id) {
           10,
         ).rotation.z = 0.42;
     }
-  if (id !== 0) orb(head, 0xe39478, 0, -0.256, 0.87, 0.067, 0.05, 0.06);
-  orb(
-    head,
-    skinTone,
-    0,
-    id === 0 ? -0.307 : -0.242,
-    id === 0 ? 0.837 : 0.877,
-    0.073,
-    0.057,
-    0.063,
-  );
-  const smile = [-0.021, -0.026, 0.016, -0.008][id];
-  line(
-    head,
-    0x602734,
-    0.016,
-    id === 0 ? [-0.108, -0.473, 0.757] : [-0.084, -0.358 + smile, 0.823],
-    id === 0 ? [0, -0.45, 0.778] : [0, -0.358, 0.829],
-    id === 0 ? [0.108, -0.473, 0.757] : [0.084, -0.358 + smile, 0.823],
-  );
   if (id === 0) {
     // Longitudinal locks share a rounded crown, with a short fringe and
     // jaw-length side pieces that curl under the ears at the hem.
@@ -535,7 +386,7 @@ function makeFigure(id) {
       );
   } else {
     const beard = 0xb88a45,
-      metal = 0x40373c;
+      metal = 0x44424b;
     for (let s of [-1, 1]) {
       for (let j = 0; j < 3; j++)
         strand(
@@ -550,10 +401,10 @@ function makeFigure(id) {
         );
       mesh(
         head,
-        new T.TorusGeometry(0.233, 0.018, 10, 40),
+        new T.TorusGeometry(0.246, 0.015, 10, 40),
         metal,
         s * 0.337,
-        -0.152,
+        -0.17,
         0.95,
         1,
         1,
@@ -730,8 +581,25 @@ function makeFigure(id) {
     if (id < 2) {
       const pod = group(trunk, s * 0.415, 0.486, -0.188);
       pod.rotation.x = -0.3;
-      box(pod, 0x323448, 0, 0, 0, 0.214, 0.264, 0.594);
-      box(pod, 0x99aabc, 0, 0.045, 0, 0.22, 0.098, 0.62);
+      box(pod, 0x323448, 0, -0.024, 0, 0.189, 0.197, 0.53);
+      for (const y of [-0.059, 0.034]) {
+        mesh(
+          pod,
+          new T.CylinderGeometry(0.047, 0.047, 0.566, 12),
+          0x778891,
+          s * 0.081,
+          y,
+          0,
+          1,
+          1,
+          1,
+        ).rotation.x = pi / 2;
+      }
+      for (const z of [-0.198, 0.168]) {
+        box(pod, 0x413338, 0, 0.002, z, 0.251, 0.244, 0.058);
+        orb(pod, brass, s * 0.123, 0.017, z, 0.026, 0.047, 0.041, 10);
+      }
+      box(pod, 0x99aabc, 0, 0.045, 0, 0.22, 0.098, 0.57);
       for (let y of [-0.06, 0.037])
         box(pod, 0xcddbe1, 0, y, -0.307, 0.137, 0.039, 0.024);
       line(
@@ -825,9 +693,23 @@ function makeFigure(id) {
             0.011,
           ).rotation.z = side * 0.56;
     }
+    if (id === 3 && s === 1) {
+      orb(arm, 0xa63231, 0, -0.195, 0, 0.347, 0.211, 0.393);
+      for (let i = 0; i < 4; i++)
+        box(
+          arm,
+          0xffefe2,
+          0.081,
+          -0.198,
+          0.169,
+          0.113,
+          0.023,
+          0.023,
+        ).rotation.z = (i * pi) / 4;
+    }
     arm.rotation.z = s * 0.325;
-    legs.push(bake(leg));
-    arms.push(bake(arm));
+    legs.push(runningLeg(leg, false, ink, boots));
+    arms.push(runningArm(arm, false, coat));
   }
   // Paired ivory piping follows the collar and the backpack straps.
   for (let side of [-1, 1]) {
@@ -948,28 +830,183 @@ function makeFigure(id) {
         [side * 0.207, 0.918, 0.364],
         [side * 0.085, 0.653, 0.364],
       );
-      box(trunk, 0x292333, 0, 0.909, 0.386, 0.113, 0.113, 0.067).rotation.z =
-        0.785;
-      box(trunk, 0x242638, 0, 0.744, 0.386, 0.083, 0.254, 0.06);
+      // Open white lapels, folded collar and two buttoned field pockets.
+      box(trunk, 0xb69572, 0, 0.768, 0.369, 0.429, 0.582, 0.052);
+      box(trunk, 0x785638, 0, 0.771, 0.401, 0.018, 0.473, 0.019);
+      box(trunk, 0x9e7654, side * 0.132, 0.836, 0.404, 0.118, 0.143, 0.02);
+      box(trunk, 0xd4ba94, side * 0.132, 0.884, 0.422, 0.129, 0.048, 0.02);
+      orb(trunk, 0x49332b, side * 0.132, 0.862, 0.441, 0.026, 0.026, 0.017);
+      line(
+        trunk,
+        0xfff5de,
+        0.063,
+        [side * 0.176, 1.085, 0.367],
+        [side * 0.25, 0.961, 0.402],
+        [side * 0.216, 0.799, 0.408],
+        [side * 0.294, 0.521, 0.331],
+        [side * 0.396, 0.366, 0.19],
+      );
+      line(
+        trunk,
+        0xd5bfa9,
+        0.022,
+        [side * 0.281, 0.945, 0.39],
+        [side * 0.277, 0.867, 0.409],
+        [side * 0.242, 0.788, 0.42],
+      );
+      box(trunk, 0x32232b, 0, 0.564, 0.389, 0.491, 0.089, 0.045);
+      box(trunk, 0x99866c, 0, 0.562, 0.421, 0.138, 0.086, 0.024);
+      box(trunk, 0x332629, 0, 0.562, 0.439, 0.096, 0.05, 0.013);
+      for (let j = 0; j < 3; j++)
+        orb(trunk, 0x4f3429, 0, 0.661 + j * 0.119, 0.42, 0.039, 0.039, 0.028);
     }
   }
-  head.scale.setScalar(0.826);
+  if (id === 3) {
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 3; j++) {
+        const h = j * 0.089;
+        hairLock(
+          head,
+          j % 2 ? 0xb09252 : 0xc2a05d,
+          [
+            [s * 0.046, 0.826, 0.241],
+            [s * (0.221 + h), 0.632, 0.651],
+            [s * (0.301 + h), 0.368, 0.829 - h * 0.4],
+            [s * (0.256 + 1.42 * h), 0.068 + 0.069 * j, 0.872 - h * 0.69],
+          ],
+          0.16,
+          0.112,
+          0xe0c183,
+        );
+      }
+    }
+    for (let i = -5; i <= 5; i++) {
+      const u = i * 0.093;
+      hairLock(
+        head,
+        i % 2 ? 0xb07939 : 0xc28e49,
+        [
+          [u, -0.665 + 0.241 * Math.abs(u), 0.738 - u * u * 0.582],
+          [u, -0.767 + 0.325 * Math.abs(u), 0.704 - u * u * 0.54],
+          [u * 0.92, -0.86 + 0.378 * Math.abs(u), 0.657 - u * u * 0.44],
+          [u * 0.83, -0.982 + 0.474 * Math.abs(u), 0.573 - u * u * 0.27],
+        ],
+        0.081,
+        0.073,
+        0xe8c487,
+      );
+    }
+  }
+  const flyaways = group(head, 0, 0.531, 0);
+  head.remove(flyaways);
+  for (const s of [-1, 1]) {
+    if (id === 0) {
+      for (let j = 0; j < 3; j++) {
+        const a = s * (0.633 + j * 0.082);
+        hairLock(
+          flyaways,
+          lock,
+          [
+            [a * 0.783, 0.048, 0.52],
+            [a * 0.98, -0.351, 0.617 - j * 0.076],
+            [a, -0.822, 0.601 - j * 0.082],
+            [a * 0.92, -1.124 - j * 0.061, 0.462 - j * 0.101],
+          ],
+          0.107,
+          0.072,
+          0xffdf91,
+        );
+      }
+    } else {
+      const long = id === 2;
+      for (let j = id === 3 ? 2 : 0; j < 4; j++) {
+        const x = 0.165 + j * 0.164;
+        hairLock(
+          flyaways,
+          j % 2 ? lock : base,
+          [
+            [s * x * 0.59, 0.254, 0.429],
+            [s * x, -0.004, 0.729 - x * x * 0.364],
+            [s * (x + 0.084), -0.256, 0.881 - x * x * 0.467],
+            [
+              s * (x + (long ? 0.244 : 0.021)),
+              -0.507 - (j === 3 ? 0.225 : 0.037 * cos(j)),
+              0.91 - x * x * 0.51,
+            ],
+          ],
+          0.127,
+          0.079,
+          glint,
+        );
+      }
+      if (long)
+        for (let j = 0; j < 3; j++)
+          hairLock(
+            flyaways,
+            j === 1 ? lock : base,
+            [
+              [s * 0.666, -0.223, 0.098 - j * 0.14],
+              [s * 0.783, -0.621, 0.229 - j * 0.177],
+              [s * (0.839 - 0.066 * j), -1.226, 0.041 - j * 0.266],
+              [s * (0.682 + 0.111 * j), -1.766 + j * 0.091, -0.32 - j * 0.21],
+            ],
+            0.192,
+            0.139,
+            glint,
+          );
+    }
+    if (id !== 0)
+      for (let j = 0; j < 4; j++) {
+        const x = s * (0.14 + 0.183 * j);
+        hairLock(
+          flyaways,
+          j % 2 ? lock : base,
+          [
+            [x * 0.6, 0.255, -0.516],
+            [x, -0.114, -0.958 + x * x * 0.42],
+            [x, -0.637, -0.989 + x * x * 0.481],
+            [
+              x * 1.103,
+              -1.228 - 0.082 * sin(j) - (id === 2 ? 0.414 : 0),
+              -0.805 + x * x * 0.51,
+            ],
+          ],
+          0.179,
+          0.102,
+          null,
+        );
+      }
+  }
+  head.scale.set(0.753, 0.817, 0.806);
   bake(head);
   bake(trunk);
-  root.pose = (t, run) => {
-    const f = sin(t);
-    body.position.y = run ? 0.137 * Math.abs(f) : 0.016 * (1 + f);
-    body.rotation.z = (run ? 0.073 : 0.026) * f;
-    body.rotation.y = run ? 0.13 * f : 0;
-    head.rotation.y = 0.082 * f;
-    head.rotation.x = run
-      ? (frontView ? -0.19 : 0) + 0.042 * cos(t * 2)
-      : 0.044 * sin(t * 0.51);
-    arms.forEach((arm, j) => {
-      const swing = (j ? 1 : -1) * f;
-      arm.rotation.x = -0.313 - swing * (run ? 1.19 : 0.15);
-      legs[j].rotation.x = swing * (run ? 1.07 : 0.052);
-    });
+  head.add(bake(flyaways));
+  const blink = mangaHead(head, id);
+  const panels = coatPanels(trunk, id);
+  // Carve the cap around the cheekbones and jaw instead of continuing
+  // the sphere down to the chin. Keep long outer locks off the temples.
+  for (const piece of [head.children[0], flyaways.children[0]]) {
+    const geo = piece.geometry,
+      pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) + (piece === head.children[0] ? 0 : 0.531);
+      const x = pos.getX(i),
+        z = pos.getZ(i);
+      const under = T.MathUtils.smoothstep(-y, 0.117, 0.851);
+      const nape = id === 2 || id === 0 ? 0.135 : 0.329;
+      pos.setXYZ(i, x * (1 - under * nape), pos.getY(i), z - under * 0.161);
+    }
+    geo.computeVertexNormals();
+  }
+  root.pose = (t, run, lift = 0, bank = 0) => {
+    blink();
+    panels(t, run, lift, bank);
+    runnerPose(body, head, trunk, legs, arms, id, t, run, lift, bank);
+    flyaways.rotation.set(
+      (run ? 0.052 : 0.013) * sin(t * 1.83 - 0.7) + 0.105 * lift,
+      0.039 * cos(t - 0.82),
+      0.05 * bank + 0.031 * sin(t - 0.64),
+    );
   };
   return root;
 }
@@ -1032,7 +1069,9 @@ function cartHead(p) {
       c = cos(theta);
     let z = (front + back + (front - back) * c) / 2;
     if (c > 0) {
-      const bridge = 0.206 * bell(x, 0.092) * bell(y + 0.048, 0.229);
+      const bridge =
+        0.184 * bell(x, 0.106) * bell(y + 0.048, 0.229) +
+        0.058 * bell(x, 0.119) * bell(y + 0.168, 0.06);
       const cheeks = 0.068 * bell(u - 0.407, 0.184) * bell(y + 0.233, 0.215);
       const split = 0.067 * bell(x, 0.048) * bell(y + 0.469, 0.182);
       const socket = 0.044 * bell(u - 0.332, 0.156) * bell(y - 0.126, 0.068);
@@ -1044,22 +1083,18 @@ function cartHead(p) {
   face.computeVertexNormals();
   mesh(p, face, skin, 0, 0, 0, 1, 1, 1);
   ball(p, hair, 0, 0.288, -0.19, 1.542, 1.173, 1.368);
-  const nose = new T.SphereGeometry(1, 32, 20),
-    nv = nose.attributes.position;
-  for (let i = 0; i < nv.count; i++) {
-    const h = nv.getY(i);
-    nv.setXYZ(
-      i,
-      0.151 * nv.getX(i) * (1 - 0.61 * Math.abs(h)),
-      0.134 * h - 0.158,
-      1.099 + 0.093 * nv.getZ(i),
-    );
-  }
-  nose.computeVertexNormals();
-  mesh(p, nose, 0x90563e, 0, 0, 0, 1, 1, 1);
+  // Flared sides blend into the muzzle. Keep the nostrils recessed.
   for (const s of [-1, 1]) {
-    ball(p, 0x311720, s * 0.05, -0.175, 1.181, 0.071, 0.105, 0.035).rotation.z =
-      s * -0.22;
+    ball(
+      p,
+      0x643735,
+      s * 0.053,
+      -0.194,
+      1.116,
+      0.049,
+      0.021,
+      0.022,
+    ).rotation.z = -s * 0.26;
     ball(p, skin, s * 0.735, 0.025, -0.011, 0.251, 0.474, 0.202).rotation.z =
       -s * 0.13;
     ball(p, 0x96503a, s * 0.764, 0.044, 0.076, 0.135, 0.319, 0.076);
@@ -1252,7 +1287,28 @@ function cartRunner() {
         0xfcc791,
         0.006,
       );
-      legs.push([bake(leg), z * s]);
+      const knee = group(leg),
+        foot = group(leg);
+      leg.remove(knee, foot);
+      for (const part of [...leg.children]) {
+        if (part.position.y < -0.72) {
+          foot.add(part);
+          part.position.y += 0.786;
+        } else if (part.position.y < -0.43) {
+          knee.add(part);
+          part.position.y += 0.401;
+        }
+      }
+      ball(knee, 0xd99169, 0, 0, 0, 0.326, 0.312, 0.331);
+      ball(leg, 0xe0a17b, 0, -0.36, 0, 0.319, 0.421, 0.346);
+      knee.position.y = -0.459;
+      foot.position.y = -0.439;
+      bake(leg);
+      bake(knee);
+      bake(foot);
+      leg.add(knee);
+      knee.add(foot);
+      legs.push({ ...jointChain(leg, knee, foot), s, z });
     }
   }
   box(torso, 0x80402c, 0, 1.392, -0.151, 1.22, 0.209, 1.174);
@@ -1371,16 +1427,61 @@ function cartRunner() {
       );
   }
   bake(torso);
-  root.pose = (t, run) => {
-    const f = sin(t);
-    body.position.y = 0.03 + Math.abs(f) * (run ? 0.153 : 0.034);
-    head.rotation.x = -0.27 + 0.055 * cos(t);
-
-    carriage.rotation.x = -0.109 + 0.039 * cos(2 * t);
-    carriage.rotation.z = 0.053 * f;
-    head.rotation.y = 0.087 * f;
-    for (const [leg, phase] of legs)
-      leg.rotation.x = phase * f * (run ? 0.801 : 0.103);
+  root.pose = (t, run, lift = 0, bank = 0) => {
+    // Transverse gallop: trailing hind, leading hind, trailing fore, leading fore.
+    // Shoulder and pelvis compress separately, the saddle lags the ribcage.
+    const phase = 0.807 * t,
+      drive = run ? 1 - lift : 0;
+    const fore = sin(phase - 0.22) * drive,
+      hind = sin(phase - 2.837) * drive;
+    const pitch = (hind - fore) * 0.082;
+    const rise = 0.056 * cos(2 * phase - 0.71) * drive + 0.127;
+    body.position.y = rise;
+    torso.position.y = 0.035 * fore;
+    torso.rotation.set(pitch, 0.045 * sin(phase), 0.062 * cos(phase));
+    torso.scale.z = 1 + 0.061 * sin(phase - 0.513) * drive;
+    head.position.y = 1.419 - pitch + 0.047 * cos(phase - 0.716);
+    head.position.z = 1.094 + 0.11 * sin(phase - 0.65) * drive;
+    head.rotation.set(
+      -0.227 + 0.049 * cos(phase - 0.66) + pitch * 0.26,
+      -bank * 0.187 + 0.065 * fore,
+      0.034 * hind,
+    );
+    carriage.position.y = 1.469 + 0.059 * cos(2 * phase - 1.73) * drive;
+    carriage.rotation.set(
+      -0.138 - 0.105 * sin(phase - 0.943) * drive,
+      0.035 * hind,
+      0.071 * cos(phase - 1.08),
+    );
+    for (const leg of legs) {
+      const { s, z } = leg;
+      const a = phase / (2 * pi) - (z > 0 ? 0.408 : 0) - (s > 0 ? 0.133 : 0);
+      const u = a - Math.floor(a),
+        swing = Math.max(0, (u - 0.292) / 0.708);
+      const toe = sin(pi * swing);
+      leg.hip.position.y = 0.86 - pitch * z * 0.61;
+      leg.hip.position.z = z * (0.617 + 0.058 * fore);
+      const reach = u < 0.292 ? 1 - (2 * u) / 0.292 : -cos(pi * swing);
+      const forward = 0.494 * drive * reach + lift * z * 0.393;
+      const height =
+        leg.hip.position.y +
+        rise -
+        0.109 -
+        0.433 * drive * toe ** 1.4 -
+        lift * 0.37;
+      const dip = Math.max(
+        0,
+        height - Math.sqrt((leg.upper + leg.lower) ** 2 - forward * forward),
+      );
+      leg.hip.position.y -= dip * 0.79;
+      solveLeg(
+        leg,
+        forward,
+        height - dip * 0.79,
+        0.577 * toe * drive + 0.29 * lift,
+        z > 0 ? -1 : 1,
+      );
+    }
   };
   shade(root, 2.1);
   vinyl(root);
@@ -1391,7 +1492,7 @@ function cartRunner() {
 function makeFounder() {
   const root = group(),
     spine = group(root),
-    ribs = [group(root), group(root)],
+    ribs = Array.from({ length: 10 }, () => group(root)),
     arms = [],
     skull = group(root, 0, 1.49, 1.47);
   const bone = 0xffefcf,
@@ -1425,7 +1526,7 @@ function makeFounder() {
     for (const s of [-1, 1]) {
       const w = s * (1.19 + 0.26 * sin(pi * u) - 0.3 * u);
       if (j < 10) {
-        const bank = ribs[(j + (s > 0 ? 1 : 0)) % 2];
+        const bank = ribs[(j + (s > 0 ? 5 : 0)) % 10];
         curve(bank, j % 2 ? 0xf8ddb9 : bone, 0.059, [
           [0, y, z],
           [w * 0.51, y - 0.124, z - 0.07],
@@ -1490,7 +1591,7 @@ function makeFounder() {
     bake(arm);
   }
   const face = group(skull);
-  titanFace(face, "attack");
+  titanFace(face, "founder");
   face.scale.setScalar(0.733);
   const locks = group(skull);
   for (let j = -5; j <= 5; j++) {
@@ -1505,16 +1606,32 @@ function makeFounder() {
   bake(locks);
   bake(spine);
   ribs.forEach(bake);
-  root.pose = (t) => {
-    const f = sin(t * 0.61);
-    spine.position.y = 0.036 * f;
-    skull.rotation.x = 0.14 + 0.124 * f;
-    skull.rotation.z = 0.063 * cos(0.47 * t);
+  root.pose = (t, run, lift = 0, bank = 0) => {
+    const phase = t * 0.592,
+      f = sin(phase);
+    spine.position.y = 0.044 * f;
+    spine.rotation.z = 0.031 * cos(phase);
+    skull.rotation.set(
+      0.081 + 0.117 * sin(phase - 0.523) + lift * 0.154,
+      -bank * 0.209,
+      0.077 * cos(phase * 0.746),
+    );
+    skull.position.y = 1.476 + 0.081 * sin(phase - 0.81);
+    locks.rotation.x = 0.131 * sin(phase - 1.68) + 0.325 * lift;
+    locks.rotation.z = 0.102 * cos(phase - 1.54);
     ribs.forEach((r, i) => {
-      let phase = i * pi + t * 0.71;
-      r.position.z = 0.104 * sin(phase);
-      r.position.y = 0.143 * Math.max(0, cos(phase));
-      arms[i].rotation.x = 0.31 * sin(phase * 0.65 + i);
+      const a = phase + i * pi * 0.6;
+      r.position.z = 0.143 * cos(a);
+      r.position.y = 0.217 * Math.max(0, sin(a)) ** 2 + 0.083 * lift;
+      r.rotation.z = 0.029 * sin(a) + 0.066 * bank;
+    });
+    arms.forEach((arm, i) => {
+      arm.rotation.set(
+        0.348 * sin(phase * 0.7 + i * pi - 0.43),
+        0.061 * f,
+        (i ? 1 : -1) * (0.111 * cos(phase - 0.83) + 0.4 * lift),
+      );
+      arm.position.y = 2.02 + 0.058 * sin(phase - 0.682);
     });
   };
   // A fine contour keeps the ivory ribs readable on sunlit stone.

@@ -14,6 +14,12 @@ Humans dodge giants. Titan forms collect people. The first power-up appears at 3
 
 Armin becomes the Colossal Titan, Zeke becomes the Beast Titan, and Pieck becomes the Cart Titan. Eren first becomes the Attack Titan and gets one extra chance to pick up a red-ringed orb 107 metres later. That orb transforms the Attack Titan into the Founding Titan for ten seconds and summons eight Colossal Titans. Starting as the Attack Titan gives direct access to that transformation.
 
+## Character art and motion
+
+The nine-second `cast-motion.mp4` preview shows the actual game models at reduced stride speed. The game runs without the video. Each human has an illustrated face with separate open and closed eyes. The Attack, Founding and Colossal Titans have individual painted textures wrapped around sculpted heads. The Cart and Beast keep their dedicated facial geometry.
+
+`portraits.js` builds the textures locally. `motion.js` controls the two-bone leg solver, elbow movement and fabric folds. The Cart has four independently timed paws, and the Founding Titan moves its ribs in sequence. Hero animation uses the simulation clock so pause and resume preserve the pose.
+
 ## Development
 
 Open index.html to use the source files. Run `python3 bundle.py` after editing to regenerate the single-file game. The renderer uses Three.js, with instanced meshes for the army and steam. The wall bends in turn-local coordinates once per affected tile. Only rigid transforms change while rounding that turn.

@@ -97,73 +97,22 @@ const dark = 0x202039,
   teal = 0x127382,
   white = 0xfff5cd;
 function face(p, type, hair) {
-  const giant = type === "giant",
-    beast = type === "beast",
-    hero = type === "hero",
-    angry = giant || beast,
-    flesh = giant ? 0xaf6960 : beast ? 0xffad58 : skin;
-  ball(p, hair, 0, 0.09, -0.11, 1.56, 1.46, 1.4);
-  ball(p, flesh, 0, -0.075, 0.12, 1.39, 1.18, 1.22);
-  for (let s of [-1, 1]) {
-    ball(p, flesh, s * 0.664, -0.13, 0.14, 0.23, 0.31, 0.23);
-    ball(
-      p,
-      angry ? 0xffe580 : dark,
-      s * 0.268,
-      -0.136,
-      0.681,
-      angry ? 0.31 : 0.202,
-      angry ? 0.17 : 0.325,
-      0.089,
-    ).rotation.z = s * 0.16;
-    ball(
-      p,
-      angry ? 0xcf2616 : hero ? 0x328177 : 0x81402b,
-      s * 0.265,
-      -0.204,
-      0.724,
-      0.118,
-      0.118,
-      0.024,
-    );
-    ball(p, 0xffffff, s * 0.24, -0.068, 0.731, 0.072, 0.08, 0.024);
-    ball(
-      p,
-      angry ? dark : 0xff7569,
-      s * 0.437,
-      -0.28,
-      0.566,
-      0.162,
-      0.066,
-      0.05,
-    ).rotation.y = s * 0.55;
-    ball(
+  ball(p, hair, 0, 0.147, -0.182, 1.512, 1.266, 1.266);
+  for (let side of [-1, 1]) {
+    ball(p, skin, side * 0.637, -0.14, 0.093, 0.193, 0.31, 0.173);
+    hairLock(
       p,
       hair,
-      s * 0.29,
-      0.066,
-      0.656,
-      0.39,
-      angry ? 0.128 : 0.054,
-      0.088,
-    ).rotation.z = s * (angry ? 0.48 : 0.23);
-    ball(p, hair, s * 0.603, 0.123, 0.389, 0.26, 0.74, 0.38).rotation.z =
-      s * 0.23;
-    if (angry) {
-      spike(p, white, s * 0.662, 0.608, 0, 0.4, 0.79, 0.42).rotation.z =
-        -s * 0.52;
-      for (let j = 0; j < 3; j++)
-        spike(
-          p,
-          hair,
-          s * 0.64,
-          0.23 - j * 0.29,
-          0.04,
-          0.52,
-          0.82,
-          0.65,
-        ).rotation.z = s * 2.4;
-    }
+      [
+        [side * 0.364, 0.624, 0.124],
+        [side * 0.57, 0.335, 0.377],
+        [side * 0.605, 0.061, 0.396],
+        [side * 0.552, -0.232, 0.375],
+      ],
+      0.146,
+      0.138,
+      0x8e6857,
+    );
   }
   for (let j = -3; j <= 3; j++) {
     let a = j * 0.23;
@@ -213,16 +162,11 @@ function face(p, type, hair) {
         0.6;
     }
   }
-  if (angry) {
-    ball(p, 0x431827, 0, -0.41, 0.594, 0.64, 0.293, 0.14);
-    for (let j = -2; j <= 2; j++)
-      box(p, white, j * 0.107, -0.36, 0.671 - j * j * 0.009, 0.1, 0.092, 0.035);
-  } else {
-    if (hero) ball(p, dark, 0, -0.38, 0.657, 0.148, 0.027, 0.029);
-    else ball(p, 0x672631, 0, -0.373, 0.653, 0.232, 0.148, 0.048);
-    if (!hero) ball(p, 0xff6460, 0, -0.402, 0.673, 0.148, 0.071, 0.034);
-  }
-  return bake(p);
+  bake(p);
+  const mask = group(p);
+  mask.scale.set(0.787, 0.807, 0.8);
+  mangaHead(mask, type === "pilot" ? 1 : 0, true);
+  return p;
 }
 function actor(type, hair, coat) {
   let titan = ["ape", "colossal", "attack"].includes(type),
@@ -449,9 +393,14 @@ function actor(type, hair, coat) {
           big ? 0.331 : 0.139,
         );
       }
-    bake(leg);
-    bake(arm);
-    limbs.push({ leg, arm, s });
+    if (titan) {
+      runningLeg(leg, true, coat, hair);
+      runningArm(arm, true, coat);
+    } else {
+      bake(leg);
+      bake(arm);
+      limbs.push({ leg, arm, s });
+    }
   }
   let scarf = group(body, 0, 1.229, -0.171);
   if (pilot) {
@@ -475,6 +424,7 @@ function actor(type, hair, coat) {
     bake(scarf);
   }
   bake(trunk);
+  if (titan) return bindTitan(root, type === "colossal" ? 5 : 4);
   root.pose = (t, run) => {
     let f = sin(t);
     body.position.y = 0.05 + Math.abs(f) * (run ? 0.136 : 0.041);
@@ -712,7 +662,7 @@ function vinyl(root) {
 }
 const satin = new T.MeshStandardMaterial({
   vertexColors: true,
-  roughness: 0.47,
+  roughness: 0.59,
 });
 // Soft studio reflections travel across curved vinyl as the joints turn.
 // Tag the opaque figure pixels in the offscreen alpha channel. This keeps
@@ -723,17 +673,27 @@ satin.onBeforeCompile = (shader) => {
     `
     vec3 viewDir=normalize(vViewPosition);
     float facing=abs(dot(normal,viewDir));
-    float rim=pow(1.-facing,2.);
-    vec3 refl=reflect(-viewDir,normal);
-    float softbox=max(dot(refl,normalize(vec3(-.55,.81,.62))),0.);
-    float strip=max(dot(refl,normalize(vec3(.82,.52,-.6))),0.);
+    // View-relative fill keeps both chase angles legible. Warm key,
+    // blue-violet shadow and a narrow backlight are separate paint bands.
     vec3 paint=diffuseColor.rgb;
-    float warmth=smoothstep(.08,.42,paint.r-paint.b);
-    outgoingLight*=.83+.2*smoothstep(-.45,.6,normal.y);
-    outgoingLight+=paint*vec3(.18,.09,.07)*warmth;
-    outgoingLight+=vec3(1.,.91,.79)*(.13*pow(softbox,9.)+.115*pow(softbox,64.));
-    outgoingLight+=vec3(.54,.76,1.)*(.27*pow(strip,16.)+.135*rim*max(0.,normal.y+.36));
-    outgoingLight=mix(vec3(.014,.007,.014),outgoingLight,smoothstep(.025,.19,facing));
+    float lit=dot(normal,normalize(vec3(-.53,.73,.57)));
+    float keyLight=smoothstep(.036,.127,lit);
+    float topLight=smoothstep(.52,.62,lit);
+    float warmth=smoothstep(.11,.52,paint.r-paint.b);
+    float darkPaint=1.-smoothstep(.02,.14,dot(paint,vec3(.3,.58,.12)));
+    vec3 tint=mix(vec3(.535,.467,.619),vec3(1.,.986,.985),keyLight);
+    vec3 fill=paint*(.69+.26*lit+.17*topLight);
+    outgoingLight=mix(outgoingLight,fill,.48)*tint;
+    outgoingLight+=paint*vec3(.146,.072,.013)*warmth;
+    float rim=pow(1.-facing,2.);
+    vec3 reflection=reflect(-viewDir,normal);
+    float softbox=max(dot(reflection,normalize(vec3(-.55,.81,.62))),0.);
+    float strip=max(dot(reflection,normalize(vec3(.82,.52,-.6))),0.);
+    float silk=smoothstep(.24,.31,normal.y)*(1.-smoothstep(.37,.44,normal.y));
+    outgoingLight+=vec3(1.,.91,.79)*(.062*pow(softbox,11.)+.059*pow(softbox,84.));
+    outgoingLight+=vec3(.074,.058,.066)*silk*darkPaint*keyLight*facing;
+    outgoingLight+=vec3(.54,.76,1.)*(.185*pow(strip,17.)+.188*rim*max(0.,normal.y+.42));
+    outgoingLight=mix(vec3(.007,.003,.009),outgoingLight,smoothstep(.056,.246,facing));
     #include <opaque_fragment>
     gl_FragColor.a=.25;
   `,
@@ -790,7 +750,7 @@ renderer.domElement.addEventListener("click", (e) => {
 
 function lineup(runner, narrow) {
   const m = order.indexOf(choice);
-  const scale = runner === attack ? 1.24 : 1.17;
+  const scale = runner === attack ? 1.146 : 1.104;
   runner.scale.setScalar(scale);
   runner.rotation.y = -0.095 + 0.15 * sin(time * 0.89);
   platforms[0].scale.setScalar(1.1);
@@ -1089,35 +1049,9 @@ document.addEventListener("visibilitychange", () => {
 function titanFace(p, type) {
   const flesh = 0xffc8a0,
     muscle = 0xc42e28,
-    bone = 0xffebba,
-    ink = 0x391c26,
     col = type === "colossal",
-    ape = type === "ape",
-    hair = ape ? 0x613320 : 0x281f2b;
-  ball(p, col ? flesh : hair, 0, 0.075, -0.08, 1.61, 1.58, 1.44);
-  ball(
-    p,
-    col ? muscle : ape ? 0xd88e61 : flesh,
-    0,
-    -0.082,
-    0.09,
-    1.46,
-    1.28,
-    1.26,
-  );
+    hair = 0x281f2b;
   if (col) {
-    ball(p, flesh, 0, 0.356, 0.128, 1.46, 1.036, 1.24);
-    for (let j = -3; j <= 3; j++)
-      ball(
-        p,
-        0xe78a6d,
-        j * 0.093,
-        0.486,
-        0.707 - Math.abs(j) * 0.021,
-        0.024,
-        0.42,
-        0.018,
-      ).rotation.z = -j * 0.114;
     for (let j = -4; j <= 4; j++)
       ball(p, muscle, j * 0.111, -0.152, -0.633 + j * j * 0.008, 0.12, 1, 0.16);
     for (const s of [-1, 1])
@@ -1137,6 +1071,32 @@ function titanFace(p, type) {
         );
       }
   } else {
+    ball(
+      p,
+      hair,
+      0,
+      0.375,
+      -0.083,
+      1.54,
+      type === "founder" ? 1.337 : 1.276,
+      1.567,
+    );
+    for (let j = -4; j <= 4; j++) {
+      const x = j * 0.151;
+      hairLock(
+        p,
+        j % 2 ? 0x30222e : hair,
+        [
+          [x * 0.48, 0.94, -0.093],
+          [x, 0.698, -0.648 + x * x * 0.43],
+          [x, 0.146, -0.826 + x * x * 0.61],
+          [x + 0.076, -0.738, -0.761 + x * x * 0.551],
+        ],
+        0.158,
+        0.122,
+        null,
+      );
+    }
     for (let j = -4; j <= 4; j++) {
       let x = j * 0.164;
       ball(
@@ -1214,113 +1174,72 @@ function titanFace(p, type) {
     }
   }
   for (let s of [-1, 1]) {
-    let side = group(p, s * 0.316, -0.068, 0.646);
-    side.rotation.y = s * 0.47;
-    side.rotation.z = s * 0.087;
-    side.scale.y = 0.944;
-    ball(side, ink, 0, 0, 0, 0.604, 0.536, 0.126);
-    ball(side, 0xfffdf3, 0, 0.006, 0.025, 0.523, 0.453, 0.123);
-    ball(side, dark, -s * 0.054, 0, 0.085, 0.303, 0.338, 0.047);
-    ball(
-      side,
-      col ? 0x718894 : ape ? 0xeaa12a : 0x28d9a2,
-      -s * 0.054,
-      0,
-      0.099,
-      0.249,
-      0.285,
-      0.041,
-    );
-    ball(side, dark, -s * 0.054, 0, 0.123, 0.161, 0.195, 0.021);
-    ball(side, white, -s * 0.086, 0.041, 0.137, 0.072, 0.079, 0.019);
-    ball(
-      side,
-      col ? 0xb2dbe3 : 0x90ffdc,
-      -s * 0.053,
-      -0.098,
-      0.12,
-      0.105,
-      0.043,
-      0.02,
-    );
-    ball(side, 0xffffff, 0.056 - s * 0.054, -0.056, 0.139, 0.031, 0.031, 0.015);
-    let brow = group(side, 0, 0.232, 0.081);
-    brow.rotation.z = s * 0.27;
-    ball(brow, ink, 0, 0, 0, 0.608, 0.096, 0.085);
-    ball(side, 0xfffefa, -s * 0.004, -0.034, 0.136, 0.033, 0.034, 0.016);
-    etchedArc(
-      side,
-      [
-        [-s * 0.24, -0.048, 0.053],
-        [0, -0.196, 0.077],
-        [s * 0.199, -0.094, 0.061],
-      ],
-      0.014,
-      col ? 0xae4337 : 0x994934,
-      0.004,
-    );
-    if (col) ball(brow, flesh, 0, 0.127, 0, 0.622, 0.264, 0.138);
+    if (!col) {
+      hairLock(
+        p,
+        0x281b22,
+        [
+          [s * 0.188, 0.811, 0.112],
+          [s * 0.211, 0.642, 0.488],
+          [s * 0.182, 0.429, 0.706],
+          [s * 0.076, 0.166, 0.769],
+        ],
+        0.139,
+        0.078,
+        0x674650,
+      );
+      hairLock(
+        p,
+        0x352432,
+        [
+          [s * 0.274, 0.797, 0.182],
+          [s * 0.394, 0.602, 0.514],
+          [s * 0.537, 0.347, 0.61],
+          [s * 0.48, 0.074, 0.642],
+        ],
+        0.153,
+        0.077,
+        0x694750,
+      );
+      hairLock(
+        p,
+        0x211924,
+        [
+          [s * 0.546, 0.545, 0.204],
+          [s * 0.664, 0.309, 0.418],
+          [s * 0.692, -0.192, 0.46],
+          [s * 0.514, -0.687, 0.478],
+        ],
+        0.142,
+        0.097,
+        0x503540,
+      );
+    }
     ball(p, col ? flesh : 0xce7c54, s * 0.738, -0.112, 0, 0.227, 0.416, 0.259);
     if (!col) {
       spike(p, 0xe09a69, s * 0.816, 0.034, 0, 0.252, 0.543, 0.242).rotation.z =
         -s * 0.75;
-      for (let j = 0; j < 4; j++)
-        ball(
+      for (let j = 0; j < 5; j++)
+        hairLock(
           p,
-          hair,
-          s * (0.619 + j * 0.043),
-          0.123 - j * 0.179,
-          0.281 - j * 0.051,
-          0.294,
-          1.12,
-          0.399,
-        ).rotation.z = s * 0.21;
+          j % 2 ? 0x34222a : hair,
+          [
+            [s * 0.519, 0.653, 0.061 - j * 0.055],
+            [s * 0.669, 0.35, 0.27 - j * 0.079],
+            [s * (0.664 + j * 0.02), -0.091, 0.339 - j * 0.104],
+            [s * (0.676 + 0.057 * j), -0.967 + j * 0.068, 0.264 - j * 0.191],
+          ],
+          0.172,
+          0.153,
+          j % 2 ? 0x65444a : null,
+        );
     } else {
       ball(p, muscle, s * 0.698, 0.285, 0.043, 0.18, 0.611, 0.37);
-      for (let j = 0; j < 4; j++)
-        ball(
-          side,
-          0x7c2023,
-          s * (0.06 + j * 0.069),
-          -0.259 + j * 0.027,
-          0.045,
-          0.022,
-          0.124,
-          0.022,
-        ).rotation.z = s * 0.43;
     }
   }
-  ball(p, col ? flesh : 0xefaa7a, 0, -0.17, 0.738, 0.117, 0.238, 0.127);
-  ball(p, col ? flesh : 0xfab782, 0, -0.241, 0.777, 0.158, 0.124, 0.124);
-  for (let j = -8; j <= 8; j++) {
-    let a = j * 0.135,
-      u = Math.abs(j),
-      tooth = group(
-        p,
-        sin(a) * 0.702,
-        -0.46 + 0.00265 * j * j,
-        cos(a) * 0.593 + 0.046,
-      );
-    tooth.rotation.y = a;
-    tooth.rotation.z = j * 0.061;
-    box(tooth, col ? flesh : ink, 0, 0, 0, 0.126, 0.269, 0.095);
-    box(tooth, ink, 0, 0, 0.046, 0.108, 0.172, 0.06);
-    for (let h of [-1, 1])
-      ball(tooth, bone, 0, h * 0.04, 0.083, 0.086, 0.082, 0.04);
-  }
-  if (ape)
-    for (let j = -4; j <= 4; j++)
-      ball(
-        p,
-        hair,
-        j * 0.114,
-        -0.623 + j * j * 0.006,
-        0.408,
-        0.247,
-        0.388,
-        0.316,
-      );
-  return bake(p);
+  bake(p);
+  titanSculpt(p, type);
+  return p;
 }
 function beastHead(p) {
   const fur = 0x412932,
@@ -1571,17 +1490,17 @@ function beastRunner() {
     bake(leg);
   }
   bake(torso);
-  root.pose = (t, run) => {
+  root.pose = (t, run, lift = 0, bank = 0) => {
     // One swing per pair of strides. Each joint trails the one above it.
     // Yaw angles the forward sweep across the chest and flings the return outward.
     const cycle = 0.5 * t,
       rock = sin(cycle),
       step = sin(t);
-    body.position.y = 0.061 + 0.095 * Math.abs(step);
+    body.position.y = 0.009 + 0.076 * step * step;
     body.rotation.y = 0.29 * rock;
-    body.rotation.z = 0.102 * cos(cycle);
+    body.rotation.z = 0.086 * cos(cycle);
     torso.rotation.x = -0.088;
-    head.rotation.y = -body.rotation.y * 0.83;
+    head.rotation.y = -body.rotation.y * 0.83 - bank * 0.18;
     head.rotation.z = -body.rotation.z * 0.85;
     head.rotation.x = -0.095 + 0.058 * cos(t);
     arms.forEach(({ arm, elbow, wrist, side }, j) => {
@@ -1590,9 +1509,9 @@ function beastRunner() {
         lag = sin(phase - 0.77),
         flick = sin(phase - 1.63);
       arm.rotation.set(
-        -1.417 * swing - 0.053,
+        -1.417 * swing * (1 - lift * 0.52) - 0.053,
         -side * (0.618 - 0.236 * swing),
-        side * (0.405 - 0.216 * swing + 0.132 * cos(2 * phase)),
+        side * (0.405 - 0.216 * swing + 0.132 * cos(2 * phase) + 0.74 * lift),
         "YXZ",
       );
       elbow.rotation.set(
@@ -1606,7 +1525,8 @@ function beastRunner() {
         side * 0.94 * sin(phase - 1.48),
         "ZXY",
       );
-      legs[j].rotation.x = -side * step * 1.1;
+      legs[j].rotation.x =
+        -side * step * 1.1 * (1 - lift) - lift * (0.398 + side * 0.63);
     });
   };
   return root;
@@ -1654,7 +1574,7 @@ for (const c of models) vinyl(c);
 let choice = 4,
   activeForm = null;
 select(0);
-let army = Array.from({ length: 8 }, () => colossus.clone());
+let army = Array.from({ length: 8 }, () => bindTitan(colossus.clone(), 5));
 // All eight runners share one draw per moving part. The source rigs supply
 // bone transforms without being submitted separately to the renderer.
 function instancedRigs(rigs) {
@@ -1976,15 +1896,7 @@ function frame(now) {
     runner.scale.y *= 1 - squash;
     runner.scale.x *= 1 + squash * 0.55;
   }
-  runner.pose(t, !home);
-  if (!home && human && air > 0) {
-    const body = runner.children[0],
-      tuck = air / 2.7;
-    body.children[2].rotation.x = -1.7 * tuck;
-    body.children[3].rotation.x = -1.23 * tuck;
-    body.children[4].rotation.x = 1.07 * tuck;
-    body.children[5].rotation.x = 0.83 * tuck;
-  }
+  runner.pose(t, !home, home ? 0 : air / 2.7, lean);
   if (!rum && !home) {
     const enemy = human ? erenChaser : pilot,
       close = chasePressure(),
@@ -1998,7 +1910,9 @@ function frame(now) {
       human ? followerJump(separation) : 0.42 + 0.18 * sin(time * 5),
       separation,
     );
-    enemy.rotation.x = human ? 0.04 : -0.51;
+    enemy.rotation.x = human ? 0.04 : -0.56 + 0.061 * cos(time * 4);
+    enemy.rotation.z = human ? 0 : 0.112 * sin(time * 4.9) + lean * 0.124;
+    if (!human) enemy.position.x += 0.278 * sin(time * 4.9);
   }
   army.forEach((a, j) => {
     a.visible = rum;
@@ -2011,9 +1925,7 @@ function frame(now) {
     );
     a.rotation.y = pi;
     a.scale.setScalar(0.98);
-    a.children[0].children
-      .slice(2, 6)
-      .forEach((l, i) => (l.rotation.x = sin(t + j) * [1, -1, -1, 1][i]));
+    a.pose(t + row * 0.91 + (j % 2) * 2.85, true);
   });
   drawArmy(rum);
   mist.count = rum ? 32 : !home && !human ? 14 : 0;

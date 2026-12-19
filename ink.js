@@ -40,6 +40,12 @@ function inkRenderer(renderer, scene, camera) {
       }
       float invZ(vec2 p) {return 1.0006254-texture2D(depthMap,p).x;}
       float hash(float n){return fract(sin(n*53.17)*17137.419);}
+      // Opposite depth pairs cancel steep but planar slopes. Restrict
+      // contact shading to nearby figures and reject background jumps.
+      float foldShade(vec2 uv,vec2 d,float z){
+        float a=(invZ(uv+d)-z)/z,b=(invZ(uv-d)-z)/z;
+        return smoothstep(.005,.044,a+b)*(1.-smoothstep(.095,.24,max(abs(a),abs(b))));
+      }
       void main(){
         vec2 p=coord,px=gl_FragCoord.xy/scale;
         vec2 dx=vec2(1.03*scale/resolution.x,0.);
@@ -65,6 +71,12 @@ function inkRenderer(renderer, scene, camera) {
         float level=floor(value*5.)/5.;
         color=mix(color,vec3(.985,.956,.934),.025);
         color+=(1.-.87*vinyl)*(.18*(level-value+.09)+.24*(tone-gray));
+        if(vinyl>.52 && flip<.5){
+          float r=clamp(410.*z,2.,7.);
+          float shade=foldShade(p,r*dx,z)+foldShade(p,r*dy,z)
+            +foldShade(p,.56*r*(dx+dy),z)+foldShade(p,.56*r*(dx-dy),z);
+          color*=1.-vec3(.039,.052,.043)*shade;
+        }
         vec3 finalInk=color;
         finalInk=mix(finalInk,vec3(.04,.031,.054),outline);
         // Tapered lines point at the vanishing point and lengthen on impacts.

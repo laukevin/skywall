@@ -124,6 +124,7 @@ function grinningTitan() {
     new T.MeshStandardMaterial({ map, roughness: 0.56 }),
   );
   skull.material.onBeforeCompile = satin.onBeforeCompile;
+  shapeJaw(skull,[.928,1.037,.181,.065]);
   skull.scale.set(0.91, 0.99, 0.854);
   head.scale.setScalar(0.85);
   head.add(skull);

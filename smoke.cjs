@@ -30,6 +30,45 @@ const { chromium } = require("playwright"),
           window.dispatchEvent(new KeyboardEvent("keydown", { key }));
         const steer = (delta) =>
           press((frontView ? -1 : 1) * delta < 0 ? "ArrowLeft" : "ArrowRight");
+        // Sample full strides, banked jumps and landings on every rig.
+        for (const model of models) {
+          const bounds = new T.Box3();
+          for (let sample = 0; sample < 24; sample++) {
+            const phase = (sample * Math.PI) / 12;
+            model.pose(
+              phase,
+              true,
+              Math.max(0, Math.sin(phase)),
+              Math.cos(phase),
+            );
+            model.updateMatrixWorld(true);
+            model.traverse((part) => {
+              if (!part.matrixWorld.elements.every(Number.isFinite))
+                throw Error("invalid joint");
+              if (part.geometry && sample === 0) {
+                part.geometry.computeBoundingBox();
+                bounds.copy(part.geometry.boundingBox);
+                if (
+                  !Number.isFinite(
+                    bounds.min.x +
+                      bounds.min.y +
+                      bounds.min.z +
+                      bounds.max.x +
+                      bounds.max.y +
+                      bounds.max.z,
+                  )
+                )
+                  throw Error("invalid surface");
+              }
+            });
+          }
+          model.pose(0, false);
+        }
+        if (
+          titanPaint.size !== 3 ||
+          new Set([...titanPaint.values()].map((m) => m.map)).size !== 3
+        )
+          throw Error("shared Titan portrait");
         const expected = [attack, colossus, ape, cart, founder];
         for (let c of order) {
           choice = c;
