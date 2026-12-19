@@ -26,6 +26,10 @@ const { chromium } = require("playwright"),
           names.join(",") !== "Eren,Armin,Zeke,Pieck,Attack Titan"
         )
           throw Error("unexpected UI");
+        const press = (key) =>
+          window.dispatchEvent(new KeyboardEvent("keydown", { key }));
+        const steer = (delta) =>
+          press((frontView ? -1 : 1) * delta < 0 ? "ArrowLeft" : "ArrowRight");
         const expected = [attack, colossus, ape, cart, founder];
         for (let c of order) {
           choice = c;
@@ -39,16 +43,18 @@ const { chromium } = require("playwright"),
               (a > 23 - speed * 0.53 && a < 23) ||
               (a > 62 - speed * 0.53 && a < 62)
             )
-              jump();
-            if (turnDue() < 15 && !committed)
-              move((frontView ? -1 : 1) * direction(turnIndex));
+              press(" ");
+            if (turnDue() < 15 && !committed) steer(direction(turnIndex));
             const near = objects.filter(
               (i) => !i.extra && i.s > distance - 1 && i.s < distance + 7,
             );
             let target = near.find((i) => i.kind !== "block");
             if (target) {
-              if (target.kind === "orb" || !isHuman() || boost) lane = target.l;
-              else lane = [0, -1, 1].find((l) => near.every((i) => l !== i.l));
+              const desired =
+                target.kind === "orb" || !isHuman() || target.protected
+                  ? target.l
+                  : [0, -1, 1].find((l) => near.every((i) => l !== i.l));
+              if (lane !== desired) steer(desired - lane);
             }
             tick(0.025);
             if (boost > last) {
@@ -103,8 +109,6 @@ const { chromium } = require("playwright"),
           tick(0.015);
           if (mode !== "lost") throw Error("Wrong turn accepted");
         }
-        const press = (key) =>
-          window.dispatchEvent(new KeyboardEvent("keydown", { key }));
         for (const i of [0, 2]) {
           mode = "home";
           choice = 1;
@@ -172,6 +176,54 @@ const { chromium } = require("playwright"),
           tick(0.02);
           if (mode !== "lost") throw Error("no collision " + d);
           results.push($("titleText").textContent);
+        }
+        // A lane change can't collect a neighbouring pickup remotely.
+        mode = "home";
+        choice = 3;
+        start();
+        clear();
+        next = 999;
+        activeForm = cart;
+        boost = 1;
+        add("target", 1, 0.2);
+        tick(0.01);
+        if (saved) throw Error("wrong lane collected");
+        add("target", 0, 4);
+        add("block", 0, 7);
+        boost = 0.005;
+        tick(0.01);
+        frame(then);
+        if (
+          boost ||
+          activeForm ||
+          objects.length !== 3 ||
+          !objects[1].o.children[0].visible
+        )
+          throw Error("row changed on expiry");
+        while (distance < 8 && mode === "run") tick(0.01);
+        if (saved !== 1 || pressure) throw Error("unsafe power expiry");
+        for (const fps of [30, 60, 120]) {
+          mode = "home";
+          start();
+          clear();
+          next = 999;
+          press(" ");
+          const dt = 1 / fps;
+          for (let j = 0; j < Math.ceil(0.73 * fps); j++) tick(dt);
+          press(" ");
+          for (let j = 0; j < Math.ceil(0.16 * fps); j++) tick(dt);
+          if (queuedJump || jumpTime < 0.8) throw Error("jump buffer " + fps);
+          // Test buffered landing in the hole and input right on the lip.
+          distance = 60.8;
+          jumpTime = 0.01;
+          press(" ");
+          tick(dt);
+          if (mode !== "lost") throw Error("jumped off thin air");
+          start();
+          distance = 60;
+          press(" ");
+          tick(dt);
+          if (!frontView || mode !== "run") throw Error("lip takeoff failed");
         }
         return results;
       }),

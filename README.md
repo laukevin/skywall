@@ -26,6 +26,7 @@ Run `node benchmark-bend.cjs` to check both implementations against the original
 deps=$(mktemp -d)
 npm install --prefix "$deps" playwright
 NODE_PATH="$deps/node_modules" node smoke.cjs
+NODE_PATH="$deps/node_modules" node controls.cjs
 ```
 
-The test advances each of five runners through 1,800 metres using simulated inputs and checks transformations and failures.
+The smoke test steers all five runners through 1,850 metres with key events. It checks transformations, hazard interactions, both turn directions and jump timing. The controls test drives Chrome with keyboard and emulated touchscreen input, including pause, retry and the reversed camera.

@@ -572,7 +572,7 @@ function drawTrack(home) {
       o.visible = a < 81 && a > -5;
     }
     if (kind === "target") {
-      const danger = isHuman();
+      const danger = isHuman() && !item.protected;
       if (item.extra && danger) o.visible = false;
       o.children[0].visible = !danger;
       o.children[1].visible = danger;
@@ -584,7 +584,7 @@ function drawTrack(home) {
     }
     if (kind === "orb") {
       o.position.y = 0.14 + 0.12 * sin(time * 3);
-      o.rotation.y = 0.12 * sin(time * 2);
+      o.rotation.y += 0.12 * sin(time * 2);
     }
   }
 }
@@ -854,6 +854,8 @@ let objects = [],
   effects = [],
   air = 0,
   jumpTime = 0,
+  queuedJump = false,
+  chaserX = 1.94,
   turnIndex = 0,
   committed = false,
   orbLoop = 0;
@@ -891,7 +893,13 @@ function resetView() {
   frontEnd = 0;
 }
 function jump() {
-  if (mode !== "run" || jumpTime > 0) return;
+  if (mode !== "run") return;
+  if (jumpTime > 0) {
+    // Remember a second tap in the last 140 ms of the descent.
+    if (jumpTime * 0.83 <= 0.14) queuedJump = true;
+    return;
+  }
+  queuedJump = false;
   jumpTime = 1;
   tone(460, 0.24);
 }
@@ -957,13 +965,22 @@ function row() {
     add("block", ((objects.at(-1).l + 2) % 3) - 1, base + 38);
   }
   targets(76);
-  targets(135);
-  if (loop % 2 === 1) targets(124);
+  // Keep the camera cut clear of pickups and leave time to line up
+  // for Eren's optional orb at 145 m.
+  if (loop % 2 === 0) targets(121);
+  else {
+    targets(135);
+    targets(124);
+  }
   next = base + period;
 }
 function start() {
-  audio ??= new AudioContext();
-  audio.resume();
+  if (mode === "run") return;
+  if (window.AudioContext) {
+    audio ??= new AudioContext();
+    audio.resume().catch(() => {});
+  }
+  touch = null;
   if (mode !== "paused") {
     clear();
     distance =
@@ -977,7 +994,10 @@ function start() {
       turnIndex =
       orbLoop =
         0;
-    committed = false;
+    committed = queuedJump = false;
+    chaserX = 1.94;
+    $("count").textContent = "0";
+    $("dist").textContent = "0 m";
     speed = 23;
     pressure = 0;
     wideShot = landing = impact = 0;
@@ -992,6 +1012,7 @@ function start() {
   tone(520);
 }
 function stop(lost, reason = "CAUGHT!") {
+  touch = null;
   mode = lost ? "lost" : "paused";
   $("pause").hidden = true;
   $("menu").hidden = false;
@@ -1024,17 +1045,19 @@ function move(d) {
   }
 }
 onkeydown = (e) => {
-  if (e.repeat) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (
     ["ArrowLeft", "ArrowRight", "ArrowUp", " ", "Enter", "Escape"].includes(
       e.key,
     )
   )
     e.preventDefault();
+  if (e.repeat) return;
   if (e.key === "ArrowLeft" || e.key === "a") move(-1);
   if (e.key === "ArrowRight" || e.key === "d") move(1);
   if (e.key === "ArrowUp" || e.key === "w" || (mode === "run" && e.key === " "))
     return jump();
+  if (e.key === "Escape" && (mode === "home" || mode === "lost")) return;
   if (e.key === "Escape" || e.key === " " || e.key === "Enter")
     mode === "run" ? stop(false) : start();
 };
@@ -1043,7 +1066,10 @@ onblur = () => {
 };
 let touch;
 window.ontouchstart = (e) => {
-  touch = e.touches[0];
+  touch =
+    e.touches.length === 1 && !e.target.closest?.("button")
+      ? e.touches[0]
+      : null;
 };
 window.ontouchmove = (e) => {
   if (!touch) return;
@@ -1054,6 +1080,12 @@ window.ontouchmove = (e) => {
   else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
   touch = null;
 };
+window.ontouchend = window.ontouchcancel = () => {
+  touch = null;
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && mode === "run") stop(false);
+});
 function titanFace(p, type) {
   const flesh = 0xffc8a0,
     muscle = 0xc42e28,
@@ -1658,6 +1690,9 @@ function select(d) {
     resetView();
     clear();
     distance = x = boost = air = jumpTime = lane = 0;
+    landing = impact = pressure = wideShot = 0;
+    activeForm = null;
+    queuedJump = false;
     $("titleText").innerHTML = "SKYWALL <span>RUSH</span>";
     $("map").textContent = "OUTER WALL";
     $("go").textContent = "START RUN";
@@ -1675,13 +1710,20 @@ $("prev").onclick = () => select(-1);
 function burst(o, c, n = 10) {
   for (let j = 0; j < n; j++) {
     let b = box(scene, c, o.position.x, 1, o.position.z, 0.116, 0.175, 0.116);
-    b.v = new T.Vector3(rnd() * 6 - 3, 2 + rnd() * 4, rnd() * 4 - 2);
+    b.v = new T.Vector3(
+      Math.random() * 6 - 3,
+      2 + Math.random() * 4,
+      Math.random() * 4 - 2,
+    );
     b.life = 0.57;
     effects.push(b);
   }
 }
 // One stumble per obstacle row, even when straddling adjacent barricades.
 const recovery = 4;
+function chasePressure() {
+  return Math.min(1, (recovery - pressure) * 5, pressure / 0.9);
+}
 function stumble(item) {
   item.hit = true;
   if (pressure > recovery - 0.18) return;
@@ -1696,22 +1738,35 @@ function tick(dt) {
   landing = Math.max(0, landing - dt * 4.5);
   pressure = Math.max(0, pressure - dt);
   speed = Math.min(35, 23 + distance * 0.02);
-  const before = distance;
   distance += dt * speed;
   const loop = Math.floor(distance / period);
   const gapLip = loop * period + 60;
-  if (before < gapLip && distance >= gapLip && jumpTime > 0 && loop % 2 === 0) {
+  const inGap = distance > gapLip + 0.65 && distance < gapLip + 3.6;
+  if (
+    !frontView &&
+    distance >= gapLip &&
+    distance < gapLip + 2 &&
+    jumpTime > 0 &&
+    loop % 2 === 0
+  ) {
     frontView = true;
-    frontEnd = (loop + 1) * period + 1;
+    frontEnd = loop * period + 131;
+    touch = null;
     impact = 0.62;
   }
   if (frontView && distance >= frontEnd) {
     resetView();
+    touch = null;
     impact = 0.45;
   }
+  // Keep a nearby row as seen when entering it. Never delete obstacles
+  // or turn somebody into a hazard directly under the runner.
   if (boost > 0 && boost <= dt) {
-    for (let item of objects)
-      if (item.s - distance < speed * 0.75) item.hit = true;
+    for (const item of objects) {
+      if (item.kind !== "orb" && item.s - distance < speed * 0.48)
+        item.protected = true;
+    }
+    activeForm = null;
   }
   boost = Math.max(0, boost - dt);
   if (jumpTime > 0 && jumpTime <= dt / 0.83) {
@@ -1719,32 +1774,40 @@ function tick(dt) {
     landing = 1;
   }
   jumpTime = Math.max(0, jumpTime - dt / 0.83);
+  // A buffered jump still needs solid ground under the runner.
+  if (!jumpTime && queuedJump && !inGap) jump();
   air = 10.8 * jumpTime * (1 - jumpTime);
   x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 23));
+  // Follow the runner across lanes instead of teleporting to the opposite side.
+  const close = chasePressure();
+  const chaseGoal =
+    x * (0.52 + 0.38 * close) + (lane === 1 ? -1 : 1) * (1.94 - 0.18 * close);
+  chaserX += (chaseGoal - chaserX) * (1 - Math.exp(-dt * 8));
   if (turnDue() <= 0) {
     if (!committed) return stop(true, "MISSED TURN");
     turnIndex++;
     committed = false;
   }
-  if (Math.abs((distance % period) - 62) < 1.94 && air < 0.15)
-    return stop(true, "FELL!");
+  // A small edge tolerance lets a takeoff right on the lip register.
+  if (inGap && !jumpTime) return stop(true, "FELL!");
   for (let item of [...objects]) {
     let { o, kind, l, s } = item,
       ahead = s - distance;
     const near =
       Math.abs(x - l * 2.68) <
-      (kind === "block" ? 1.39 : boost && !isHuman() ? 3.2 : 1.25);
-    if (item.extra && isHuman() && ahead < 0.7) item.hit = true;
+      (kind === "block" ? 1.39 : kind === "target" && boost ? 1.52 : 1.25);
+    const danger = isHuman() && !item.protected;
+    if (item.extra && danger && ahead < 0.7) item.hit = true;
     if (!item.hit && ahead < 0.66 && ahead > -0.66 && near) {
       if (kind === "block") {
-        if (!boost && air < 1.24) stumble(item);
-        if (boost) {
+        if (!boost && !item.protected && air < 1.24) stumble(item);
+        if (boost || item.protected) {
           impact = 0.68;
           burst(o, red);
           item.hit = true;
         }
       } else if (kind === "target") {
-        if (isHuman()) stumble(item);
+        if (danger) stumble(item);
         else {
           saved++;
           tone(760 + (saved % 5) * 97);
@@ -1769,7 +1832,7 @@ function tick(dt) {
     if (mode !== "run") return;
     if (!item.hit && kind === "target" && ahead < -0.66 && !item.passed) {
       item.passed = true;
-      if (isHuman()) {
+      if (danger) {
         saved++;
         tone(580);
       }
@@ -1866,7 +1929,7 @@ function frame(now) {
   lastWidth = innerWidth;
   lastHeight = innerHeight;
   lastStill = mode;
-  const dt = Math.min(0.09, (now - then) / 1000);
+  const dt = Math.max(0, Math.min(0.09, (now - then) / 1000));
   then = now;
   let home = mode === "home";
   if (mode === "run" || home) time += dt;
@@ -1878,12 +1941,7 @@ function frame(now) {
   const runner = boost ? activeForm : cast[choice],
     rum = runner === founder,
     human = isHuman(),
-    // Hold character poses between drawings. Steering, camera and physics
-    // continue at display rate, including during lane changes and jumps.
-    drawing = Math.floor(time * 24) / 24,
-    t = home
-      ? drawing * 3.2
-      : drawing * 11 + (distance - (time - drawing) * speed) * 0.24;
+    t = home ? time * 3.2 : time * 11 + distance * 0.24;
   for (let a of [...models, monster, pilot, erenChaser]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
@@ -1918,7 +1976,7 @@ function frame(now) {
     runner.scale.y *= 1 - squash;
     runner.scale.x *= 1 + squash * 0.55;
   }
-  runner.pose(runner === ape ? time * 11 + distance * 0.24 : t, !home);
+  runner.pose(t, !home);
   if (!home && human && air > 0) {
     const body = runner.children[0],
       tuck = air / 2.7;
@@ -1929,14 +1987,14 @@ function frame(now) {
   }
   if (!rum && !home) {
     const enemy = human ? erenChaser : pilot,
-      close = Math.min(1, (recovery - pressure) * 5, pressure / 0.9),
+      close = chasePressure(),
       separation = (human ? 3.25 : 3.05) - close * 1.68;
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
     enemy.scale.setScalar(human ? 1.17 : 0.67);
     enemy.position.set(
-      x * (0.52 + 0.38 * close) + (x > 1 ? -1 : 1) * (1.94 - 0.18 * close),
+      chaserX,
       human ? followerJump(separation) : 0.42 + 0.18 * sin(time * 5),
       separation,
     );

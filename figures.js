@@ -976,130 +976,216 @@ function makeFigure(id) {
 
 // The Cart runs low on four limbs, with its saddle strapped over the shoulders.
 function cartHead(p) {
-  const skin = 0xe0a17b,
-    hair = 0x2c2026;
-  ball(p, skin, 0, 0, 0, 1.49, 1.32, 1.365);
-  ball(p, hair, 0, 0.274, -0.207, 1.55, 1.179, 1.27);
-  // Broad cheekbones narrow into a long, gently sloping muzzle.
-  const snout = new T.SphereGeometry(1, 80, 44),
-    v = snout.attributes.position;
+  const skin = 0xf0b88e,
+    hair = 0x241a20;
+  // Cross sections of one continuous face, ordered crown to chin.
+  // Each station gives height, half-width, front depth and back depth.
+  const profile = [
+    [0.765, 0, -0.05, -0.05],
+    [0.631, 0.485, 0.38, -0.496],
+    [0.431, 0.654, 0.593, -0.644],
+    [0.172, 0.726, 0.686, -0.711],
+    [0.04, 0.748, 0.73, -0.714],
+    [-0.143, 0.733, 0.938, -0.61],
+    [-0.36, 0.69, 1.119, -0.44],
+    [-0.522, 0.616, 1.185, -0.251],
+    [-0.618, 0.539, 1.154, -0.117],
+    [-0.694, 0.501, 1.019, 0.038],
+    [-0.79, 0.45, 0.99, 0.157],
+    [-0.907, 0.38, 1.015, 0.277],
+    [-1.018, 0.304, 0.941, 0.441],
+    [-1.095, 0.196, 0.841, 0.561],
+    [-1.126, 0, 0.701, 0.701],
+  ];
+  const face = new T.SphereGeometry(1, 96, 56),
+    v = face.attributes.position;
+  const bell = (x, w) => Math.exp(-((x / w) ** 2));
   for (let i = 0; i < v.count; i++) {
-    // Lift just the dorsal surface. A narrow bridge starts between the
-    // brows and broadens into the nose, leaving the lower jaw untouched.
-    const t = (v.getZ(i) + 1) * 0.5;
-    const x = v.getX(i) * (0.655 - 0.29 * t);
-    const width = 0.072 + 0.059 * t;
-    const crest = Math.exp(-((x / width) ** 2));
-    const groove = Math.exp(-(((Math.abs(x) - width) / 0.035) ** 2));
-    const bridge = (0.23 * crest - 0.041 * groove) * Math.max(0, v.getY(i));
-    v.setXYZ(
+    const a = T.MathUtils.clamp(
+      (Math.acos(v.getY(i)) / pi) * (profile.length - 1),
+      0,
+      profile.length - 1,
+    );
+    const j = Math.min(profile.length - 2, Math.floor(a)),
+      f = a - j;
+    let [y, w, front, back] = profile[j].map((n, k) => {
+      const next = profile[j + 1][k],
+        prev = profile[Math.max(0, j - 1)][k],
+        after = profile[Math.min(profile.length - 1, j + 2)][k];
+      return (
+        n +
+        0.5 *
+          f *
+          (next -
+            prev +
+            f *
+              (2 * prev -
+                5 * n +
+                4 * next -
+                after +
+                f * (3 * (n - next) + after - prev)))
+      );
+    });
+    const theta = Math.atan2(v.getX(i), v.getZ(i)),
+      x = w * sin(theta),
+      u = Math.abs(x),
+      c = cos(theta);
+    let z = (front + back + (front - back) * c) / 2;
+    if (c > 0) {
+      const bridge = 0.206 * bell(x, 0.092) * bell(y + 0.048, 0.229);
+      const cheeks = 0.068 * bell(u - 0.407, 0.184) * bell(y + 0.233, 0.215);
+      const split = 0.067 * bell(x, 0.048) * bell(y + 0.469, 0.182);
+      const socket = 0.044 * bell(u - 0.332, 0.156) * bell(y - 0.126, 0.068);
+      z += c * (bridge + cheeks - split - socket);
+      y += c * bell(y + 0.72, 0.273) * (0.59 * x * x + 0.036 * bell(x, 0.066));
+    }
+    v.setXYZ(i, x, y, z);
+  }
+  face.computeVertexNormals();
+  mesh(p, face, skin, 0, 0, 0, 1, 1, 1);
+  ball(p, hair, 0, 0.288, -0.19, 1.542, 1.173, 1.368);
+  const nose = new T.SphereGeometry(1, 32, 20),
+    nv = nose.attributes.position;
+  for (let i = 0; i < nv.count; i++) {
+    const h = nv.getY(i);
+    nv.setXYZ(
       i,
-      x,
-      v.getY(i) * (0.47 - 0.23 * t) - 0.006 - 0.426 * t + bridge,
-      0.04 + 1.41 * t,
+      0.151 * nv.getX(i) * (1 - 0.61 * Math.abs(h)),
+      0.134 * h - 0.158,
+      1.099 + 0.093 * nv.getZ(i),
     );
   }
-  snout.computeVertexNormals();
-  mesh(p, snout, skin, 0, 0, 0, 1, 1, 1);
-  ball(p, 0xfff4db, 0, -0.556, 1.086, 0.704, 0.143, 0.682).rotation.x = 0.097;
-  for (let s of [-1, 1]) {
+  nose.computeVertexNormals();
+  mesh(p, nose, 0x90563e, 0, 0, 0, 1, 1, 1);
+  for (const s of [-1, 1]) {
+    ball(p, 0x311720, s * 0.05, -0.175, 1.181, 0.071, 0.105, 0.035).rotation.z =
+      s * -0.22;
+    ball(p, skin, s * 0.735, 0.025, -0.011, 0.251, 0.474, 0.202).rotation.z =
+      -s * 0.13;
+    ball(p, 0x96503a, s * 0.764, 0.044, 0.076, 0.135, 0.319, 0.076);
+    ball(p, skin, s * 0.731, -0.014, 0.114, 0.069, 0.195, 0.041).rotation.z =
+      -s * 0.23;
+    const eye = group(p, s * 0.349, 0.113, 0.595);
+    eye.rotation.y = s * 0.446;
+    eye.rotation.z = s * 0.135;
+    ball(eye, 0x794634, 0, 0.005, 0, 0.425, 0.18, 0.095);
+    ball(eye, 0xfff4dc, 0, 0, 0.026, 0.375, 0.129, 0.089);
+    ball(eye, 0x2a1b1c, -s * 0.021, 0, 0.065, 0.147, 0.144, 0.055);
+    ball(eye, 0x88513a, -s * 0.021, -0.018, 0.081, 0.113, 0.09, 0.034);
+    ball(eye, 0x19151a, -s * 0.021, 0.004, 0.093, 0.097, 0.107, 0.028);
+    ball(eye, white, -s * 0.021 - 0.026, 0.025, 0.11, 0.034, 0.034, 0.013);
     etchedArc(
-      p,
+      eye,
       [
-        [s * 0.257, 0.006, 0.667],
-        [s * 0.43, -0.098, 0.644],
-        [s * 0.603, -0.203, 0.427],
+        [-s * 0.188, 0.024, 0.04],
+        [-s * 0.047, 0.071, 0.073],
+        [s * 0.108, 0.055, 0.066],
+        [s * 0.221, 0.01, 0.036],
       ],
-      0.024,
+      0.014,
+      hair,
+      0.002,
     );
-    ball(p, skin, s * 0.728, -0.045, -0.035, 0.242, 0.41, 0.212);
-    ball(p, 0xac6044, s * 0.784, -0.048, 0.047, 0.119, 0.206, 0.079);
-    let eye = group(p, s * 0.318, 0.091, 0.597);
-    eye.rotation.y = s * 0.48;
-    ball(eye, 0x573432, 0, 0, 0, 0.446, 0.211, 0.107).rotation.z = s * 0.22;
-    ball(eye, 0xfff2cf, 0, 0, 0.035, 0.351, 0.129, 0.092).rotation.z = s * 0.21;
-    ball(eye, hair, -s * 0.033, 0.006, 0.069, 0.135, 0.131, 0.066);
-    ball(eye, white, -s * 0.053, 0.025, 0.107, 0.038, 0.041, 0.025);
-    ball(eye, hair, 0, 0.116, 0.023, 0.431, 0.064, 0.077).rotation.z = s * 0.29;
-    ball(p, 0x8b5040, s * 0.142, -0.363, 1.398, 0.073, 0.037, 0.036);
-    for (let j = 0; j < 3; j++) {
-      const h = 0.078 * j;
+    etchedArc(
+      eye,
+      [
+        [-s * 0.228, 0.064, 0.113],
+        [-s * 0.133, 0.099, 0.083],
+        [s * 0.057, 0.157, 0.044],
+        [s * 0.199, 0.168, -0.02],
+      ],
+      0.025,
+      hair,
+      0.003,
+    );
+    for (let k = 0; k < 4; k++)
+      etchedArc(
+        eye,
+        [
+          [s * (0.102 + k * 0.022), 0.05 - k * 0.009, 0.06],
+          [s * (0.126 + k * 0.023), 0.066 - k * 0.008, 0.055],
+          [s * (0.139 + k * 0.024), 0.088 - k * 0.008, 0.047],
+        ],
+        0.006,
+        hair,
+        0.001,
+      );
+    for (let k = 0; k < 6; k++) {
+      const a = k * 0.05;
       etchedArc(
         p,
         [
-          [s * 0.012, 0.656 + h * 0.4, 0.381 - h],
-          [s * 0.257, 0.566 + h * 0.46, 0.54 - h * 0.48],
-          [s * 0.54, 0.374 + h * 0.7, 0.432 - h * 0.28],
-          [s * 0.716, 0.01 + h, 0.168],
+          [s * (0.021 + a), 0.675, 0.39 - a * 0.5],
+          [s * (0.197 + a), 0.508, 0.58 - a * 0.48],
+          [s * (0.455 + a * 0.79), 0.388, 0.496 - a * 0.66],
+          [s * (0.579 + a * 0.56), 0.316 - a, 0.394 - a * 0.748],
         ],
-        0.089,
-        hair,
-        0.006,
+        0.063,
+        k % 2 ? hair : 0x342424,
+        0.004,
       );
     }
     etchedArc(
       p,
       [
-        [s * 0.041, 0.697, 0.441],
-        [s * 0.289, 0.61, 0.598],
-        [s * 0.509, 0.466, 0.536],
+        [s * 0.191, 0.617, 0.542],
+        [s * 0.282, 0.472, 0.593],
+        [s * 0.329, 0.38, 0.623],
+        [s * 0.308, 0.264, 0.66],
       ],
-      0.018,
-      0x644752,
-      0.004,
+      0.033,
+      hair,
+      0.003,
     );
+    for (let k = 0; k < 3; k++)
+      etchedArc(
+        p,
+        [
+          [s * 0.569, 0.455, -0.181],
+          [s * (0.68 + 0.038 * k), -0.06, -0.317],
+          [s * (0.615 + 0.051 * k), -0.442, -0.366],
+          [s * (0.736 + 0.076 * k), -0.755, -0.537],
+        ],
+        0.113,
+        hair,
+        0.004,
+      );
   }
-  bake(p);
-  const jaw = group(p, 0, -0.393, 0.464);
-  ball(jaw, 0xc07b57, 0, -0.348, 0.23, 0.819, 1.061, 0.547).rotation.x = -0.46;
-  ball(jaw, 0x501e2a, 0, -0.347, 0.306, 0.709, 0.96, 0.534).rotation.x = -0.46;
-  ball(jaw, 0xf07872, 0, -0.461, 0.537, 0.396, 0.548, 0.309).rotation.x = -0.48;
-  for (let s of [-1, 1]) {
-    const points = [
-      [s * 0.388, 0.033, 0.179],
-      [s * 0.292, -0.49, 0.547],
-      [s * 0.192, -0.723, 0.667],
-      [0, -0.801, 0.692],
-    ];
-    mesh(
-      jaw,
-      new T.TubeGeometry(
-        new T.CatmullRomCurve3(points.map((pt) => new T.Vector3(...pt))),
-        18,
-        0.053,
-        9,
-      ),
-      skin,
-      0,
-      0,
-      0,
-      1,
-      1,
-      1,
+  // Two curved dental arches follow the upturned corners of the smile.
+  for (let i = -9; i <= 9; i++) {
+    const a = i * 0.116,
+      u = Math.abs(i) / 9;
+    const tooth = group(
+      p,
+      0.556 * sin(a),
+      -0.754 + 0.157 * u * u,
+      0.533 + 0.588 * cos(a),
     );
-    mesh(
-      jaw,
-      new T.TubeGeometry(
-        new T.CatmullRomCurve3(
-          points.map(
-            ([x, y, z]) => new T.Vector3(x * 0.873, y * 0.927, z + 0.023),
-          ),
-        ),
-        18,
-        0.032,
-        9,
-      ),
-      0xffefce,
+    tooth.rotation.y = a;
+    tooth.rotation.z = a * 0.312;
+    ball(
+      tooth,
+      0x471e20,
       0,
-      0,
-      0,
-      1,
-      1,
-      1,
+      0.006,
+      -0.028,
+      0.129,
+      0.248 - 0.134 * u * u,
+      0.105,
     );
+    for (const s of [-1, 1])
+      ball(
+        tooth,
+        0xffedc8,
+        0,
+        s * (0.038 - 0.015 * u * u),
+        0.011,
+        0.067,
+        0.084 - 0.032 * u * u,
+        0.037,
+      );
   }
-  p.jaw = bake(jaw);
-  return p;
+  return bake(p);
 }
 function cartRunner() {
   const root = group(),
@@ -1288,9 +1374,9 @@ function cartRunner() {
   root.pose = (t, run) => {
     const f = sin(t);
     body.position.y = 0.03 + Math.abs(f) * (run ? 0.153 : 0.034);
-    head.rotation.x = -0.204 + 0.079 * cos(t);
-    head.jaw.rotation.x = -0.042 + 0.099 * sin(t * 2);
-    carriage.rotation.x = 0.061 * cos(2 * t);
+    head.rotation.x = -0.27 + 0.055 * cos(t);
+
+    carriage.rotation.x = -0.109 + 0.039 * cos(2 * t);
     carriage.rotation.z = 0.053 * f;
     head.rotation.y = 0.087 * f;
     for (const [leg, phase] of legs)
