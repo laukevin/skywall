@@ -1268,85 +1268,86 @@ function titanFace(p, type) {
   return p;
 }
 function beastHead(p) {
-  const fur = 0x412932,
-    tan = 0xe2a26e;
-  ball(p, fur, 0, 0.09, -0.06, 1.57, 1.63, 1.42);
-  ball(p, tan, 0, -0.044, 0.134, 1.335, 1.334, 1.206);
-  for (let s of [-1, 1]) {
-    let ear = group(p, s * 0.77, -0.04, 0);
-    ear.rotation.z = -s * 0.58;
-    spike(ear, tan, 0, 0.1, 0, 0.397, 0.82, 0.24);
-    spike(ear, 0xb05a49, 0, 0.098, 0.054, 0.266, 0.612, 0.21);
-    for (let j = 0; j < 4; j++) {
-      ball(
+  const fur = 0x39222a;
+  ball(p, fur, 0, 0.08, -0.113, 1.553, 1.565, 1.356);
+  for (const side of [-1, 1]) {
+    const ear = group(p, side * 0.729, -0.02, -0.011);
+    ear.rotation.z = -side * 0.69;
+    spike(ear, 0xde945d, 0, 0.12, 0, 0.437, 0.858, 0.239);
+    spike(ear, 0x8b412d, 0, 0.122, 0.062, 0.304, 0.674, 0.209);
+    for (let j = 0; j < 6; j++) {
+      const q = 0.093 * j;
+      hairLock(
         p,
-        fur,
-        s * (0.24 + j * 0.124),
-        0.692 - 0.094 * j,
-        0.405 - j * 0.034,
-        0.419,
-        0.447,
-        0.46,
-      ).rotation.z = s * 0.62;
-      spike(
+        j % 2 ? fur : 0x503035,
+        [
+          [side * (0.06 + q), 0.692 - 0.45 * q, 0.29 - 0.24 * q],
+          [side * (0.333 + q * 0.63), 0.486 - q * 0.4, 0.553 - 0.33 * q],
+          [side * (0.577 + q * 0.32), 0.073 - q * 0.44, 0.403 - q * 0.46],
+          [side * (0.63 + q * 0.39), -0.41 - 0.38 * q, 0.28 - q * 0.62],
+        ],
+        0.136,
+        0.108,
+        0x845040,
+      );
+      const x = 0.058 + j * 0.103;
+      hairLock(
         p,
-        fur,
-        s * (0.641 - 0.035 * j),
-        -0.16 - j * 0.087,
-        0.27 + j * 0.075,
-        0.324,
-        0.782,
-        0.369,
-      ).rotation.z = pi + s * 0.281;
+        j % 2 ? 0x43232a : 0x552d2e,
+        [
+          [side * x, -0.308 + 0.23 * x, 0.536 - x * 0.27],
+          [side * x * 1.11, -0.521 + 0.21 * x, 0.689 - x * 0.349],
+          [side * x * 0.99, -0.712 + 0.25 * x, 0.592 - x * 0.371],
+          [side * x * 0.931, -0.975 + 0.646 * x, 0.341 - x * 0.197],
+        ],
+        0.123,
+        0.125,
+        0x774039,
+      );
     }
-    let eye = group(p, s * 0.278, -0.042, 0.664);
-    eye.rotation.y = s * 0.46;
-    ball(eye, 0x542e29, 0, 0, 0, 0.567, 0.408, 0.129);
-    ball(eye, white, 0, -0.021, 0.036, 0.396, 0.251, 0.135);
-    ball(eye, dark, -s * 0.033, -0.016, 0.098, 0.258, 0.256, 0.07);
-    ball(eye, 0xff9223, -s * 0.04, -0.066, 0.134, 0.137, 0.094, 0.02);
-    ball(eye, white, -s * 0.074, 0.014, 0.144, 0.074, 0.073, 0.017);
-    ball(eye, fur, 0, 0.146, 0.076, 0.594, 0.151, 0.122).rotation.z = s * 0.29;
+    for (let i = 0; i < 5; i++) {
+      const a = i * 0.113;
+      hairLock(
+        p,
+        i % 2 ? 0x46262c : 0x553034,
+        [
+          [side * 0.019, 0.494, 0.226],
+          [side * (0.136 + a), 0.873 - 0.76 * a, 0.197],
+          [side * (0.23 + a), 0.587 - 0.59 * a, 0.556 - a * 0.39],
+          [side * (0.235 + a), 0.416 - 0.48 * a, 0.568 - 0.39 * a],
+        ],
+        0.131,
+        0.128,
+        0x814d3c,
+      );
+    }
   }
-  for (let j = -4; j <= 4; j++) {
-    let u = Math.abs(j);
-    spike(
-      p,
-      j % 2 ? fur : 0x583336,
-      j * 0.112,
-      -0.688 + u * 0.046,
-      0.427,
-      0.252,
-      0.62 - u * 0.051,
-      0.42,
-    ).rotation.z = pi + j * 0.065;
+  bake(p);
+  const shape = new T.SphereGeometry(1, 104, 84, -pi / 2);
+  const { position: v, uv } = shape.attributes;
+  const gauss = (x, w) => Math.exp(-((x / w) ** 2));
+  for (let i = 0; i < v.count; i++) {
+    const angle = (uv.getX(i) - 0.5) * 2 * pi;
+    const height = (1 - uv.getY(i)) * pi;
+    const y = 0.765 * cos(height) - 0.019;
+    const x = 0.712 * sin(height) * sin(angle),
+      u = Math.abs(x);
+    const front = cos(angle);
+    let z = 0.084 + 0.661 * sin(height) * front;
+    if (front > 0) {
+      const bridge = 0.131 * gauss(x, 0.136) * gauss(y + 0.195, 0.17);
+      const tip = 0.097 * gauss(x, 0.17) * gauss(y + 0.252, 0.079);
+      const sockets = -0.064 * gauss(u - 0.31, 0.193) * gauss(y + 0.044, 0.119);
+      const forehead = 0.076 * gauss(u - 0.27, 0.219) * gauss(y - 0.132, 0.11);
+      const muzzle = 0.242 * gauss(x, 0.46) * gauss(y + 0.435, 0.227);
+      z += front * (bridge + tip + sockets + forehead + muzzle);
+    }
+    v.setXYZ(i, x, y, z);
+    uv.setY(i, 0.5 + (y * 400) / 1024);
   }
-  ball(p, 0xf1b67e, 0, -0.36, 0.605, 0.862, 0.495, 0.334);
-  ball(p, 0x814338, 0, -0.247, 0.789, 0.261, 0.118, 0.074);
-  for (let j = -3; j <= 3; j++) {
-    let u = Math.abs(j);
-    box(
-      p,
-      dark,
-      j * 0.083,
-      -0.431 - u * u * 0.008,
-      0.772 - u * u * 0.006,
-      0.099,
-      0.107,
-      0.064,
-    );
-    box(
-      p,
-      white,
-      j * 0.083,
-      -0.434 - u * u * 0.008,
-      0.811 - u * u * 0.006,
-      0.074,
-      0.059,
-      0.017,
-    );
-  }
-  return bake(p);
+  shape.computeVertexNormals();
+  p.add(new T.Mesh(shape, paintMuzzle("beast")));
+  return p;
 }
 function beastRunner() {
   let root = group(),

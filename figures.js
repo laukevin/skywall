@@ -1002,7 +1002,7 @@ function makeFigure(id) {
 
 // The Cart runs low on four limbs, with its saddle strapped over the shoulders.
 function cartHead(p) {
-  const skin = 0xf0b88e,
+  const skin = 0xe6a879,
     hair = 0x241a20;
   // Cross sections of one continuous face, ordered crown to chin.
   // Each station gives height, half-width, front depth and back depth.
@@ -1023,7 +1023,7 @@ function cartHead(p) {
     [-1.095, 0.196, 0.841, 0.561],
     [-1.126, 0, 0.701, 0.701],
   ];
-  const face = new T.SphereGeometry(1, 96, 56),
+  const face = new T.SphereGeometry(1, 112, 84, -pi / 2),
     v = face.attributes.position;
   const bell = (x, w) => Math.exp(-((x / w) ** 2));
   for (let i = 0; i < v.count; i++) {
@@ -1068,72 +1068,17 @@ function cartHead(p) {
       y += c * bell(y + 0.72, 0.273) * (0.59 * x * x + 0.036 * bell(x, 0.066));
     }
     v.setXYZ(i, x, y, z);
+    face.attributes.uv.setY(i, 0.5 + (y * 400) / 1024);
   }
   face.computeVertexNormals();
-  mesh(p, face, skin, 0, 0, 0, 1, 1, 1);
   ball(p, hair, 0, 0.288, -0.19, 1.542, 1.173, 1.368);
   // Flared sides blend into the muzzle. Keep the nostrils recessed.
   for (const s of [-1, 1]) {
-    ball(
-      p,
-      0x643735,
-      s * 0.053,
-      -0.194,
-      1.116,
-      0.049,
-      0.021,
-      0.022,
-    ).rotation.z = -s * 0.26;
     ball(p, skin, s * 0.735, 0.025, -0.011, 0.251, 0.474, 0.202).rotation.z =
       -s * 0.13;
     ball(p, 0x96503a, s * 0.764, 0.044, 0.076, 0.135, 0.319, 0.076);
     ball(p, skin, s * 0.731, -0.014, 0.114, 0.069, 0.195, 0.041).rotation.z =
       -s * 0.23;
-    const eye = group(p, s * 0.349, 0.113, 0.595);
-    eye.rotation.y = s * 0.446;
-    eye.rotation.z = s * 0.135;
-    ball(eye, 0x794634, 0, 0.005, 0, 0.425, 0.18, 0.095);
-    ball(eye, 0xfff4dc, 0, 0, 0.026, 0.375, 0.129, 0.089);
-    ball(eye, 0x2a1b1c, -s * 0.021, 0, 0.065, 0.147, 0.144, 0.055);
-    ball(eye, 0x88513a, -s * 0.021, -0.018, 0.081, 0.113, 0.09, 0.034);
-    ball(eye, 0x19151a, -s * 0.021, 0.004, 0.093, 0.097, 0.107, 0.028);
-    ball(eye, white, -s * 0.021 - 0.026, 0.025, 0.11, 0.034, 0.034, 0.013);
-    etchedArc(
-      eye,
-      [
-        [-s * 0.188, 0.024, 0.04],
-        [-s * 0.047, 0.071, 0.073],
-        [s * 0.108, 0.055, 0.066],
-        [s * 0.221, 0.01, 0.036],
-      ],
-      0.014,
-      hair,
-      0.002,
-    );
-    etchedArc(
-      eye,
-      [
-        [-s * 0.228, 0.064, 0.113],
-        [-s * 0.133, 0.099, 0.083],
-        [s * 0.057, 0.157, 0.044],
-        [s * 0.199, 0.168, -0.02],
-      ],
-      0.025,
-      hair,
-      0.003,
-    );
-    for (let k = 0; k < 4; k++)
-      etchedArc(
-        eye,
-        [
-          [s * (0.102 + k * 0.022), 0.05 - k * 0.009, 0.06],
-          [s * (0.126 + k * 0.023), 0.066 - k * 0.008, 0.055],
-          [s * (0.139 + k * 0.024), 0.088 - k * 0.008, 0.047],
-        ],
-        0.006,
-        hair,
-        0.001,
-      );
     for (let k = 0; k < 6; k++) {
       const a = k * 0.05;
       etchedArc(
@@ -1175,41 +1120,9 @@ function cartHead(p) {
         0.004,
       );
   }
-  // Two curved dental arches follow the upturned corners of the smile.
-  for (let i = -9; i <= 9; i++) {
-    const a = i * 0.116,
-      u = Math.abs(i) / 9;
-    const tooth = group(
-      p,
-      0.556 * sin(a),
-      -0.754 + 0.157 * u * u,
-      0.533 + 0.588 * cos(a),
-    );
-    tooth.rotation.y = a;
-    tooth.rotation.z = a * 0.312;
-    ball(
-      tooth,
-      0x471e20,
-      0,
-      0.006,
-      -0.028,
-      0.129,
-      0.248 - 0.134 * u * u,
-      0.105,
-    );
-    for (const s of [-1, 1])
-      ball(
-        tooth,
-        0xffedc8,
-        0,
-        s * (0.038 - 0.015 * u * u),
-        0.011,
-        0.067,
-        0.084 - 0.032 * u * u,
-        0.037,
-      );
-  }
-  return bake(p);
+  bake(p);
+  p.add(new T.Mesh(face, paintMuzzle("cart")));
+  return p;
 }
 function cartRunner() {
   const root = group(),

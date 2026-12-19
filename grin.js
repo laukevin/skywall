@@ -24,12 +24,6 @@ function grinningTitan() {
     }
     return p;
   }
-  function oval(x, y, w, h, color) {
-    c.fillStyle = color;
-    c.beginPath();
-    c.ellipse(x, y, w, h, 0, 0, 2 * pi);
-    c.fill();
-  }
   const shadow = c.createLinearGradient(0, -160, 0, 270);
   shadow.addColorStop(0, "#ffd88e");
   shadow.addColorStop(0.54, "#e7a166");
@@ -61,14 +55,7 @@ function grinningTitan() {
       "#9f5835",
     );
     path("M25 -15 Q60 -41 122 -3 Q81 34 44 13Z", "#693524");
-    const socket = "M30 -7 Q57 -24 111 0 Q70 30 30 -7Z";
-    c.save();
-    c.clip(path(socket, "#ffefbe"));
-    oval(65, -6, 17, 16, "#643822");
-    oval(65, -6, 11, 12, "#261419");
-    oval(70, -10, 4, 4, "white");
-    c.restore();
-    path(socket, null, ink, 4);
+    cutEye(c, "M27 -7 Q57 -31 113 -1 Q68 39 27 -7Z", ink, 4);
     path(
       "M15 -64 Q20 -32 49 -39 Q110 -52 139 -13 Q101 -37 56 -27 Q15 -15 15 -64",
       ink,
@@ -112,19 +99,16 @@ function grinningTitan() {
     }
   }
   path("M-48 181 Q0 190 56 176", null, "#935434", 4);
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
   const root = group(),
     body = group(root),
     head = group(body, 0, 1.82, 0.13),
     bust = group(body);
   const skull = new T.Mesh(
     new T.SphereGeometry(1, 64, 44, -pi / 2),
-    new T.MeshStandardMaterial({ map, roughness: 0.56 }),
+    enamelFace(canvas, "grinner"),
   );
-  skull.material.onBeforeCompile = satin.onBeforeCompile;
-  shapeJaw(skull,[.928,1.037,.181,.065]);
+
+  shapeJaw(skull, [0.928, 1.037, 0.181, 0.065]);
   skull.scale.set(0.91, 0.99, 0.854);
   head.scale.setScalar(0.85);
   head.add(skull);

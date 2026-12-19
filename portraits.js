@@ -361,13 +361,25 @@ function titanPortrait(type) {
           "#f78c79",
           4,
         );
-      for (let j = 0; j < 6; j++)
+      // Taper the plates into the forehead with fine lines between them.
+      draw(
+        "M6 -84 Q16 -26 26 -35 Q93 -64 156 -83 L91 -77 Q42 -71 20 -112Z",
+        "#c0725273",
+      );
+      for (let j = 0; j < 8; j++) {
+        const x = 27 + j * 20,
+          y = -48 - 6 * j;
         draw(
-          `M${20 + j * 24} ${-53 - j * 9}q${-12 + j * 9} -35 ${-22 + j * 15} ${-94 - j * 16}l${36 - j * 3} 68Z`,
-          "#c4795966",
-          rust,
-          1.6,
+          `M${x} ${y} q${-11 + j * 2} -24 ${-10 + j * 5} ${-56 - j * 7}q${-j * 2} 53 ${17 - j * 6} ${55 + j * 6}Z`,
+          "#843e3266",
         );
+      }
+      draw(
+        "M30 -124Q68 -111 107 -152M50 -54 Q57 -69 63 -91",
+        null,
+        "#9e523948",
+        3,
+      );
       draw(
         "M4 -95 L24 -16 L128 -52 Q185 -62 240 -92 L195 -60 L25 12L10 -1Z",
         "#9e4336",
@@ -411,29 +423,23 @@ function titanPortrait(type) {
       );
     }
     const eye = col
-      ? "M46 19Q85 -4 193 -37Q186 40 137 52Q71 63 46 19Z"
+      ? "M38 15Q98 -9 203 -47Q197 45 137 59Q65 66 38 15Z"
       : ancient
-        ? "M57 12Q104 -11 192 3 Q168 40 83 38Z"
-        : "M44 29Q91 3 197 -33Q158 62 79 53Z";
-    c.save();
-    c.clip(draw(eye, ancient ? "#d3ae78" : "#fff6df", black, 6));
-    const x = col ? 117 : 113,
-      y = col ? 15 : 16,
-      r = col ? 32 : ancient ? 19 : 39;
-    oval(x, y, r, r + 4, black);
-    oval(x, y, r - 6, r - 3, col ? "#687786" : ancient ? "#ee9b36" : "#229969");
-    oval(
-      x,
-      y + 12,
-      r * 0.72,
-      r * 0.41,
-      col ? "#ced9db" : ancient ? "#ffe7a6" : "#98ffbb",
-    );
-    oval(x, y, r * 0.5, r * 0.68, black);
-    oval(x - 11 * s, y - 12, 8, 8, "white");
-    draw("M37 38L57 -53L247 -62L211 -17L88 17Z", "#29112b4d");
-    c.restore();
-    draw("M13 48Q9 74 31 89 L18 98", null, "#974934", 3);
+        ? "M47 12Q103 -26 198 -6 Q176 57 94 47Z"
+        : "M39 21Q85 -3 206 -46Q181 68 86 58Q54 51 39 21Z";
+    cutEye(c, eye, black, 6);
+    draw("M9 36Q11 73 43 87 L27 101L34 88 Q5 65 9 36", "#a05036");
+    draw("M13 64L8 89L17 81Z", "#ffe6c5");
+    draw("M33 64Q69 97 131 77Q75 109 33 64", ancient ? "#4a282c" : "#7f251e");
+    draw("M168 68L243 21L227 46Z", ancient ? "#9b7965" : "#ffd2ab");
+    if (!col && !ancient) {
+      draw(
+        "M44 6Q110 -30 191 -52L138 -44L196 -76L156 -64L240 -112L216 -58L90 -16Z",
+        "#371c22",
+      );
+      draw("M15 -32L26 -54L26 -21L62 -48L34 -12L29 -20Z", "#763c28");
+      draw("M27 111Q50 132 100 133L74 140Z", "#c2754e");
+    }
     oval(18, 103, 7, 3, black);
     draw(
       "M52 127Q159 154 247 66L281 33L279 75L229 127L170 152Z",
@@ -460,11 +466,15 @@ function titanPortrait(type) {
       c.rotate(-u * 0.552);
       c.scale(0.99, side * (1 - 0.4 * u * u));
       const length = ancient ? 57 : !col && Math.abs(i) === 4 ? 58 : 43;
+      const enamel = c.createLinearGradient(0, 0, 0, length);
+      enamel.addColorStop(0, "#fff9e6");
+      enamel.addColorStop(0.56, bone);
+      enamel.addColorStop(1, ancient ? "#a17e61" : "#d1976a");
       draw(
-        `M-12 4Q-3 0 12 4L11 ${length - 8}Q6 ${length + 5} -10 ${length - 3}Z`,
-        bone,
+        `M-12 3Q-3 -1 12 3L11 ${length - 8}Q6 ${length + 5} -10 ${length - 3}Z`,
+        enamel,
         "#613529",
-        2.5,
+        2,
       );
       draw("M-8 5L-2 6L-6 33Z", "#fff9de");
       c.restore();
@@ -476,21 +486,7 @@ function titanPortrait(type) {
       "M-820 -410 H820 V-140 L335 -155 L158 -195 L0 -208 L-158 -195 L-335 -155 L-820 -140Z",
       "#2c1e28",
     );
-  const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
-  const mat = new T.MeshStandardMaterial({ map, roughness: 0.85 });
-  mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <opaque_fragment>",
-      `
-    float halfTone=smoothstep(-.1,.08,dot(normal,normalize(vec3(-.6,.53,.7))));
-    outgoingLight=mix(outgoingLight,diffuseColor.rgb*mix(vec3(.56,.4,.465),vec3(1.11,1.02,.983),halfTone),.57);
-    #include <opaque_fragment>
-    gl_FragColor.a=.25;
-  `,
-    );
-  };
+  const mat = enamelFace(canvas, type);
   titanPaint.set(type, mat);
   return mat;
 }
