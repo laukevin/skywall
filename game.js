@@ -68,7 +68,8 @@ function bake(p) {
   p.add(new T.Mesh(g, painted));
   return p;
 }
-scene.add(new T.HemisphereLight(0xfffaff, 0xffdfca, 1.88));
+const hemi = new T.HemisphereLight(0xfff6ff, 0xffd6d3, 1.86);
+scene.add(hemi);
 let sun = new T.DirectionalLight(0xffefd2, 2.05);
 sun.position.set(-6, 10, 5);
 scene.add(sun);
@@ -363,150 +364,7 @@ function actor(type, hair, coat) {
   };
   return root;
 }
-const land = group();
-for (let j = 0; j < 17; j++) {
-  let x = rnd() * 150 - 75,
-    y = rnd() * 9 + 3,
-    z = -40 - rnd() * 25;
-  for (let k = 0; k < 7; k++)
-    ball(
-      land,
-      0xffffff,
-      x + k * 2,
-      y + rnd() * 2,
-      z,
-      5 + rnd() * 6,
-      2 + rnd() * 4,
-      5,
-    );
-}
-for (let j = 0; j < 74; j++) {
-  let x = rnd() * 150 - 75,
-    z = -53 - rnd() * 22;
-  if (Math.abs(x) < 11) x += Math.sign(x) * 16;
-  spike(land, 0x5295af, x, -10, z, 27, 23 + rnd() * 23, 17);
-}
-bake(land);
-function tower(p, x, y, z, size) {
-  let t = group(p, x, y, z);
-  t.scale.setScalar(size);
-  box(t, 0xe9bc86, 0, -5, 0, 3.6, 13, 3.6);
-  box(t, 0x98574b, 0, 1.48, 0, 4, 0.38, 4);
-  for (let s of [-1, 0, 1]) {
-    box(t, 0x46364a, s, 0.55, 1.8, 0.33, 1.04, 0.045);
-    box(t, 0x46364a, -Math.sign(x) * 1.8, 0.55, s, 0.05, 1.04, 0.33);
-  }
-  let roof = mesh(
-    t,
-    new T.ConeGeometry(3.33, 4.4, 4),
-    0xb5392d,
-    0,
-    3.8,
-    0,
-    1,
-    1,
-    1,
-  );
-  roof.rotation.y = pi / 4;
-  spike(t, gold, 0, 6.12, 0, 0.21, 1, 0.21);
-}
-function banner(p, s, z) {
-  let t = group(p, s * 4.93, 0, z);
-  box(t, 0x45313a, 0, 3, 0, 0.119, 6, 0.119);
-  spike(t, gold, 0, 6, 0, 0.247, 0.566, 0.247);
-  box(t, 0x583136, s * 0.65, 5.52, 0, 1.79, 0.1, 0.112);
-  box(t, 0xc61e23, s * 0.74, 4.14, 0, 1.27, 2.72, 0.085);
-  for (let a of [0.23, 1.25])
-    box(t, gold, s * a, 4.18, 0.05, 0.045, 2.58, 0.02);
-  box(t, gold, s * 0.74, 4.26, 0.07, 0.618, 0.618, 0.025).rotation.z = 0.785;
-  box(t, 0xbd222a, s * 0.74, 4.26, 0.09, 0.343, 0.343, 0.025).rotation.z =
-    0.785;
-  for (let a of [-1, 1])
-    box(
-      t,
-      0xc61e23,
-      s * 0.74 + a * 0.318,
-      2.8,
-      0,
-      0.452,
-      0.452,
-      0.084,
-    ).rotation.z = 0.785;
-}
-const tiles = [];
-for (let k = 0; k < 7; k++) {
-  let tile = group();
-  tiles.push(tile);
-
-  const broken = k === 6;
-  if (broken) {
-    for (let z of [-4, -16]) box(tile, 0x805148, 0, -6.12, z, 10, 12, 8);
-    for (let z of [-7.78, -12.22]) {
-      box(tile, 0x4a3136, 0, 0, z, 9, 0.078, 0.48);
-      for (let i = -6; i <= 6; i++)
-        box(tile, gold, i * 0.69, 0.05, z, 0.36, 0.05, 0.46).rotation.y = 0.29;
-    }
-    for (let l of [-1, 0, 1])
-      for (let h of [0, 1])
-        for (let side of [-1, 1])
-          box(
-            tile,
-            0xffcb22,
-            l * 2.68 + side * 0.29,
-            0.018,
-            -6.74 + h * 0.85,
-            0.78,
-            0.036,
-            0.225,
-          ).rotation.y = -side * 0.61;
-  }
-
-  for (let j = 0; j < 16; j++) {
-    if (broken && j >= 6 && j <= 9) continue;
-    if (!broken) box(tile, 0x976953, 0, -5.12, -j * 1.25 - 0.625, 10, 10, 1.25);
-    let x = -5,
-      z = -j * 1.25 - 0.625;
-    while (x < 4.99) {
-      let w = Math.min(5 - x, 1.4 + rnd() * 1.36);
-      if (5 - x - w < 1) w = 5 - x;
-      box(
-        tile,
-        [0xe2bd91, 0xd7ac81, 0xe4bd95, 0xeac89f, 0xdab48e][
-          Math.floor(rnd() * 5)
-        ],
-        x + w / 2,
-        -0.104,
-        z,
-        w - 0.026,
-        0.206,
-        1.225,
-      );
-      x += w;
-    }
-  }
-  for (let s of [-1, 1]) {
-    for (let j = 0; j < 10; j++) {
-      if (broken && (j === 4 || j === 5)) continue;
-      let z = -1 - j * 2;
-      box(tile, 0xb58b6c, s * 4.77, 0.234, z, 0.94, 0.535, 1.975);
-      box(tile, 0xffdda7, s * 4.77, 0.529, z, 1.06, 0.15, 1.98);
-      box(tile, 0xcaa178, s * 4.77, 0.888, z, 0.899, 0.6, 1.081);
-      box(tile, 0xffdda7, s * 4.77, 1.22, z, 1, 0.152, 1.18);
-      for (let i = 0; i < 3; i++) {
-        let x = s * (8 + i * 6 + rnd() * 2),
-          y = -3 - rnd() * 5;
-        box(tile, 0xeacf9e, x, y - 4, z, 2.7, 8, 2.3);
-        spike(tile, 0xbe4a34, x, y + 0.67, z, 3.72, 2.66, 3.72);
-      }
-    }
-    tower(tile, s * (10 + rnd() * 4), -1 - rnd() * 3, -12 - s * 3, 1.17);
-    tower(tile, s * (18 + rnd() * 4), -1, -5, 0.83);
-    banner(tile, s, -3);
-  }
-  bake(tile);
-}
-// Distances are measured along the wall. A bend joins two straight runs
-// with a quarter circle, expressed in the runner's local coordinate frame.
+const { land, tiles } = makeScenery();
 const period = 140,
   radius = 56 / pi;
 function direction(i) {
@@ -563,21 +421,16 @@ function drawTrack(home) {
         tile.bent = false;
       }
     } else {
+      // Bend once in turn-local coordinates. Only the rigid transform changes as we run.
+      const local = base - 102 - index * period,
+        key = local * 4 + dir;
+      const [tx, tz, , , angle] = at(-origin);
+      tile.position.set(tx, 0, tz);
+      tile.rotation.y = -angle;
+      if (tile.bent && tile.bendKey === key) continue;
       tile.bent = true;
-      tile.position.set(0, 0, 0);
-      tile.rotation.y = 0;
-      const cache = new Map();
-      for (let i = 0; i < raw.length; i += 3) {
-        let z = raw[i + 2],
-          u = raw[i],
-          v = cache.get(z);
-        if (!v) {
-          v = at(offset - z);
-          cache.set(z, v);
-        }
-        pos.array[i] = v[0] + u * v[2];
-        pos.array[i + 2] = v[1] + u * v[3];
-      }
+      tile.bendKey = key;
+      bendWall(pos.array, raw, local, 0, dir);
       pos.needsUpdate = true;
     }
   }
@@ -605,17 +458,206 @@ function drawTrack(home) {
     }
   }
 }
+// Portrait lighting and a seamless blue cyclorama for the character picker.
+const studio = group(),
+  platforms = [];
+const paper = document.createElement("canvas");
+paper.width = 1536;
+paper.height = 1024;
+const brush = paper.getContext("2d");
+const tint = brush.createLinearGradient(0, 0, 0, 1024);
+tint.addColorStop(0, "#657ceb");
+tint.addColorStop(0.58, "#89b6ff");
+tint.addColorStop(1, "#6777db");
+brush.fillStyle = tint;
+brush.fillRect(0, 0, 1536, 1024);
+const glow = brush.createRadialGradient(768, 483, 36, 768, 490, 715);
+glow.addColorStop(0, "#c3fcff");
+glow.addColorStop(1, "#96e9ff00");
+brush.fillStyle = glow;
+brush.fillRect(0, 0, 1536, 1024);
+for (const [sx, sy, r] of [
+  [205, 235, 15],
+  [242, 198, 6],
+  [416, 324, 6],
+  [990, 286, 16],
+  [1019, 244, 6],
+  [1300, 272, 10],
+  [192, 741, 13],
+  [1200, 797, 16],
+  [1290, 757, 6],
+  [501, 730, 8],
+  [462, 269, 14],
+  [1065, 750, 7],
+]) {
+  brush.fillStyle = "#fffef1ce";
+  brush.beginPath();
+  brush.moveTo(sx, sy - r * 1.45);
+  for (let i = 0; i < 4; i++)
+    brush.quadraticCurveTo(
+      sx,
+      sy,
+      sx + r * cos((i * pi) / 2),
+      sy + 1.45 * r * sin((i * pi) / 2),
+    );
+  brush.fill();
+}
+const portrait = new T.CanvasTexture(paper);
+portrait.colorSpace = T.SRGBColorSpace;
+const outdoor = scene.background;
+const shadowTex = document.createElement("canvas");
+shadowTex.width = shadowTex.height = 128;
+const sc = shadowTex.getContext("2d"),
+  sg = sc.createRadialGradient(64, 64, 0, 64, 64, 64);
+sg.addColorStop(0, "#fff");
+sg.addColorStop(0.38, "rgba(255,255,255,.6)");
+sg.addColorStop(1, "rgba(255,255,255,0)");
+sc.fillStyle = sg;
+sc.fillRect(0, 0, 128, 128);
+const softShadow = new T.MeshBasicMaterial({
+  map: new T.CanvasTexture(shadowTex),
+  color: 0x26133a,
+  transparent: true,
+  depthWrite: false,
+  opacity: 0.52,
+});
+const plane = new T.PlaneGeometry(1, 1);
 function shade(p, w) {
-  let o = ball(p, 0, 0, 0.009, 0, w, 0.014, w * 0.59);
-  o.material = new T.MeshBasicMaterial({
-    transparent: true,
-    opacity: 0.23,
-    color: 0x42273b,
-    depthWrite: false,
-  });
+  const o = new T.Mesh(plane, softShadow);
+  o.rotation.x = -pi / 2;
+  o.position.y = 0.014;
+  o.scale.set(w * 1.48, w, 1);
+  p.add(o);
   return o;
 }
-let hero = actor("hero", 0x201e2a, 0x955530),
+for (let j = 0; j < 3; j++) {
+  const podium = group(studio);
+  platforms.push(podium);
+  const profile = [
+    [0, -0.291],
+    [1.26, -0.291],
+    [1.315, -0.274],
+    [1.356, -0.23],
+    [1.375, -0.15],
+    [1.374, -0.088],
+    [1.36, -0.047],
+    [1.325, -0.014],
+    [1.29, 0],
+    [0, 0],
+  ];
+  const base = new T.Mesh(
+    new T.LatheGeometry(
+      profile.map((v) => new T.Vector2(...v)),
+      96,
+    ),
+    new T.MeshStandardMaterial({
+      color: j ? 0xa1b5fa : 0xffeed6,
+      roughness: 0.39,
+    }),
+  );
+  podium.add(base);
+  base.receiveShadow = true;
+  const band = new T.Mesh(
+    new T.TorusGeometry(1.364, 0.038, 12, 96),
+    new T.MeshStandardMaterial({
+      color: j ? 0x8b9ee5 : gold,
+      metalness: 0.2,
+      roughness: 0.31,
+    }),
+  );
+  band.rotation.x = pi / 2;
+  band.position.y = -0.188;
+  podium.add(band);
+  const contact = shade(podium, 3.1);
+  contact.position.y = -0.304;
+  contact.material = softShadow.clone();
+  contact.material.opacity = 0.32;
+}
+function vinyl(root) {
+  root.traverse((o) => {
+    if (!o.isMesh || o.material.transparent) return;
+    o.castShadow = o.receiveShadow = true;
+    if (o.material === painted) o.material = satin;
+  });
+}
+const satin = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.43,
+});
+const key = new T.DirectionalLight(0xfff3df, 2.36);
+key.position.set(-4, 7, 5);
+key.castShadow = true;
+Object.assign(key.shadow.camera, {
+  left: -6,
+  right: 6,
+  top: 6,
+  bottom: -6,
+  near: 0.5,
+  far: 22,
+});
+key.shadow.mapSize.set(1536, 1536);
+key.shadow.normalBias = 0.014;
+key.shadow.bias = -0.00019;
+key.shadow.radius = 4.5;
+scene.add(key);
+const edge = new T.DirectionalLight(0xc4e9ff, 2.6);
+edge.position.set(3, 4, -4);
+scene.add(edge);
+renderer.shadowMap.type = T.PCFShadowMap;
+let lastHome;
+function lightScene(home) {
+  if (lastHome === home) return;
+  lastHome = home;
+  document.body.classList.toggle("studio", home);
+  scene.background = home ? portrait : outdoor;
+  studio.visible = home;
+  renderer.shadowMap.enabled = home;
+  land.visible = !home;
+  for (const tile of tiles) tile.visible = !home;
+  key.visible = home;
+  sun.visible = !home;
+  edge.intensity = home ? 2.75 : 1.12;
+  hemi.intensity = home ? 1.38 : 1.78;
+}
+const order = [4, 3, 5, 6, 0, 1, 2];
+renderer.domElement.addEventListener("click", (e) => {
+  if (mode !== "home" || cam.aspect < 1.08) return;
+  const dx = e.clientX - innerWidth * 0.5,
+    dy = e.clientY / innerHeight;
+  if (
+    dy > 0.315 &&
+    dy < 0.735 &&
+    Math.abs(dx) > innerHeight * 0.235 &&
+    Math.abs(dx) < innerHeight * 0.565
+  )
+    select(Math.sign(dx));
+});
+
+function lineup(runner, narrow) {
+  const m = order.indexOf(choice);
+  const scale = runner === ape ? 1.11 : 1.17;
+  runner.scale.setScalar(scale);
+  runner.rotation.y = -0.095 + 0.15 * sin(time * 0.89);
+  platforms[0].scale.setScalar(1.1);
+  for (let j = 1; j <= 2; j++) {
+    const side = j === 1 ? -1 : 1,
+      neighbor = cast[order[(m + side + order.length) % order.length]],
+      pod = platforms[j];
+    pod.visible = !narrow;
+    if (narrow) continue;
+    const dx = side * Math.min(3.58, cam.aspect * 2.41);
+    pod.position.set(dx, 0.02, -1.2);
+    pod.scale.setScalar(0.92);
+    neighbor.visible = true;
+    neighbor.rotation.set(0, -side * 0.33, 0);
+    neighbor.position.copy(pod.position);
+    neighbor.scale.setScalar(neighbor === ape ? 0.72 : 0.806);
+    neighbor.children.at(-1).visible = true;
+    neighbor.pose(time * 2.45 + j, false);
+  }
+}
+
+let hero = makeFigure(1),
   monster = actor("giant", 0x483142, 0xb56b54),
   pilot = actor("pilot", 0x21212d, 0x884529);
 for (let a of [hero, monster]) shade(a, 1.76);
@@ -724,7 +766,7 @@ function cue() {
     label = isHuman() ? "DODGE TITANS" : "COLLECT PEOPLE";
   }
   $("cue").hidden = !label || mode !== "run";
-  $("cue").textContent = label;
+  if ($("cue").textContent !== label) $("cue").textContent = label;
   $("cue").classList.toggle("action", action);
 }
 let mode = "home",
@@ -756,13 +798,6 @@ function clear() {
   objects = [];
   for (let o of effects) o.removeFromParent();
   effects = [];
-}
-function showcase() {
-  add("target", -1, 1.7);
-  if (!isHuman()) add("target", -1, 4.9);
-  add("orb", 1, 2.7);
-  objects.at(-1).o.position.x = 3.53;
-  if (objects.length === 3) objects[1].o.position.x = -3.41;
 }
 function row() {
   const loop = step++,
@@ -1219,15 +1254,16 @@ let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
   ape = beastRunner(),
   attack = actor("attack", 0xc98055, 0xde9066);
 
-const naturalist = actor("hero", 0xd78135, 0x205764),
-  captain = actor("pilot", 0x593b76, 0x37495e);
-for (const c of [naturalist, captain]) shade(c, 1.75);
+const naturalist = makeFigure(0),
+  captain = makeFigure(2),
+  courier = makeFigure(3);
+for (const c of [naturalist, captain, courier]) shade(c, 1.75);
 const rageMask = mask.clone(),
   attackMask = mask.clone();
 for (let orb of [rageMask, attackMask]) orb.children[0].removeFromParent();
 face(group(rageMask, 0, 1.36, 0), "pilot", 0x593b76);
 titanFace(group(attackMask, 0, 1.36, 0), "attack");
-const cast = [colossus, attack, ape, hero, naturalist, captain],
+const cast = [colossus, attack, ape, hero, naturalist, captain, courier],
   names = [
     "Colossal Titan",
     "Attack form",
@@ -1235,12 +1271,42 @@ const cast = [colossus, attack, ape, hero, naturalist, captain],
     "Eren",
     "Rowan",
     "Captain Iris",
+    "Mira",
   ];
-let choice = 4;
+let choice = 3;
 select(0);
 for (let c of cast.slice(0, 3)) shade(c, 1.7);
+for (const c of cast) vinyl(c);
 let army = Array.from({ length: 8 }, () => colossus.clone());
-scene.add(...army);
+// All eight runners share one draw per moving part. The source rigs supply
+// bone transforms without being submitted separately to the renderer.
+function instancedRigs(rigs) {
+  const parts = rigs.map((r) => {
+    const list = [];
+    r.traverse((o) => {
+      if (o.isMesh) list.push(o);
+    });
+    return list;
+  });
+  const draws = parts[0].map((o) => {
+    const m = new T.InstancedMesh(o.geometry, o.material, rigs.length);
+    m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    m.frustumCulled = false;
+    scene.add(m);
+    return m;
+  });
+  return (visible) => {
+    for (const draw of draws) draw.visible = visible;
+    if (!visible) return;
+    for (let i = 0; i < rigs.length; i++) {
+      rigs[i].updateMatrixWorld(true);
+      draws.forEach((draw, j) => draw.setMatrixAt(i, parts[i][j].matrixWorld));
+    }
+    draws.forEach((draw) => (draw.instanceMatrix.needsUpdate = true));
+  };
+}
+const drawArmy = instancedRigs(army);
+
 function select(d) {
   if (mode === "lost") {
     mode = "home";
@@ -1252,9 +1318,9 @@ function select(d) {
     $("count").textContent = "0";
     $("dist").textContent = "0 m";
   }
-  choice = (choice + d + cast.length) % cast.length;
+  choice = order[(order.indexOf(choice) + d + order.length) % order.length];
   clear();
-  showcase();
+
   $("map").textContent = [
     "OUTER WALL",
     "OUTER WALL",
@@ -1262,6 +1328,7 @@ function select(d) {
     "EREN → ATTACK FORM",
     "ROWAN → BEAST TITAN",
     "IRIS → RAGE MODE",
+    "MIRA → COLOSSAL TITAN",
   ][choice];
   $("name").textContent = names[choice];
 }
@@ -1342,8 +1409,9 @@ function tick(dt) {
       effects.splice(effects.indexOf(o), 1);
     }
   }
-  $("count").textContent = saved;
-  $("dist").textContent = Math.floor(distance) + " m";
+  if ($("count").textContent !== String(saved)) $("count").textContent = saved;
+  const metres = Math.floor(distance) + " m";
+  if ($("dist").textContent !== metres) $("dist").textContent = metres;
   $("power").hidden = !boost;
   const text =
     choice === 5
@@ -1353,33 +1421,77 @@ function tick(dt) {
         : choice === 3
           ? "ATTACK FORM"
           : "RUMBLING";
-  $("power").textContent = text + "  •  " + Math.ceil(boost) + "s";
+  if (boost) {
+    const label = text + "  •  " + Math.ceil(boost) + "s";
+    if ($("power").textContent !== label) $("power").textContent = label;
+  }
   cue();
 }
 function resize() {
   cam.aspect = innerWidth / innerHeight;
+  const ratio = Math.min(
+    Math.max(1.35, devicePixelRatio),
+    2,
+    Math.sqrt(3600000 / (innerWidth * innerHeight)),
+  );
+  renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+
   cam.updateProjectionMatrix();
 }
 onresize = resize;
 resize();
-const puffs = Array.from({ length: 32 }, () => {
-  let puff = ball(scene, white, 0, 0, 0, 1, 1, 1);
-  puff.material = new T.MeshBasicMaterial({
-    color: 0xfff6e2,
-    transparent: true,
-    depthWrite: false,
-  });
-  return puff;
+const mistMaterial = new T.MeshBasicMaterial({
+  transparent: true,
+  depthWrite: false,
 });
+mistMaterial.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    "attribute float fade; varying float vFade;\n" +
+    shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\nvFade=fade;",
+    );
+  shader.fragmentShader =
+    "varying float vFade;\n" +
+    shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      "diffuseColor.a *= vFade;\n#include <opaque_fragment>",
+    );
+};
+const mist = new T.InstancedMesh(
+  new T.SphereGeometry(0.5, 10, 8),
+  mistMaterial,
+  32,
+);
+const opacity = new T.InstancedBufferAttribute(new Float32Array(32), 1);
+mist.geometry.setAttribute("fade", opacity);
+mist.frustumCulled = false;
+scene.add(mist);
+const puff = new T.Object3D();
 function followerJump(z) {
   const delta = Math.abs(((distance - z) % period) - 62);
   return Math.max(0, 2.3 * (1 - (delta * delta) / 29));
 }
-let then = performance.now();
+let lastWidth,
+  lastHeight,
+  lastStill,
+  then = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  if (
+    mode !== "run" &&
+    mode !== "home" &&
+    lastStill === mode &&
+    lastWidth === innerWidth &&
+    lastHeight === innerHeight
+  ) {
+    then = now;
+    return;
+  }
+  lastWidth = innerWidth;
+  lastHeight = innerHeight;
+  lastStill = mode;
   const dt = Math.min(0.05, (now - then) / 1000);
   then = now;
   let home = mode === "home";
@@ -1388,7 +1500,13 @@ function frame(now) {
   let rum = boost > 0 && choice !== 5,
     human = isHuman(),
     runner =
-      rum && choice === 4 ? ape : rum && choice === 3 ? attack : cast[choice],
+      rum && choice === 6
+        ? colossus
+        : rum && choice === 4
+          ? ape
+          : rum && choice === 3
+            ? attack
+            : cast[choice],
     t = time * (home ? 3.2 : 12);
   for (let a of [...cast, monster, pilot]) a.visible = false;
   runner.visible = true;
@@ -1414,7 +1532,7 @@ function frame(now) {
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
-    enemy.scale.setScalar(human ? 1.22 : 0.67);
+    enemy.scale.setScalar(human ? 1.04 : 0.67);
     enemy.position.set(
       x * 0.52 + (x > 1 ? -1 : 1) * 1.94,
       human ? followerJump(3.25) : 0.42 + 0.18 * sin(time * 5),
@@ -1437,12 +1555,14 @@ function frame(now) {
       .slice(2, 6)
       .forEach((l, i) => (l.rotation.x = sin(t + j) * [1, -1, -1, 1][i]));
   });
-  puffs.forEach((o, j) => {
-    let steam = home && runner === colossus;
-    const rage = choice === 5 && boost > 0;
-    o.material.color.setHex(rage ? 0xff4518 : 0xfff6e2);
-    o.visible = rage || steam || rum || (!home && !human && j < 14);
-    if (!o.visible) return;
+  drawArmy(rum);
+  const steam = home && runner === colossus,
+    rage = choice === 5 && boost > 0;
+  mist.material.color.setHex(rage ? 0xff4518 : 0xfff6e2);
+  mist.count = rage || steam || rum ? 32 : !home && !human ? 14 : 0;
+  mist.visible = mist.count > 0;
+  for (let j = 0; j < mist.count; j++) {
+    const o = puff;
     let f = (time * (steam ? 0.56 : rum ? 1.8 : 3.65) + j * 0.213) % 1,
       s = j % 2 ? 1 : -1;
     if (rage)
@@ -1473,18 +1593,25 @@ function frame(now) {
     o.scale.setScalar(
       (0.14 + f * 0.69) * (steam ? 1.28 : rum || rage ? 0.85 : 0.43),
     );
-    o.material.opacity = (1 - f) * 0.83;
-  });
-  drawTrack(home);
+    opacity.setX(j, (1 - f) * 0.83);
+    o.updateMatrix();
+    mist.setMatrixAt(j, o.matrix);
+  }
+  if (mist.count) {
+    opacity.needsUpdate = true;
+    mist.instanceMatrix.needsUpdate = true;
+  }
+  lightScene(home);
+  if (!home) drawTrack(false);
   let narrow = cam.aspect < 0.85;
-  if (home) objects.forEach(({ o }) => (o.visible = !narrow));
+  if (home) lineup(runner, cam.aspect < 1.08);
 
   cam.position.set(
     home ? 0 : x * (narrow ? 0.64 : 0.29),
-    home ? 3.09 : (rum ? 9.2 : 4.68) + air * 0.31,
-    home ? 8.45 : rum ? 13 : 8,
+    home ? 2.59 : (rum ? 9.2 : 4.68) + air * 0.31,
+    home ? 8.54 : rum ? 13 : 8,
   );
-  cam.rotation.x = home ? -0.163 : rum ? -0.507 : -0.304;
+  cam.rotation.x = home ? -0.116 : rum ? -0.507 : -0.304;
   cam.fov = home ? 49 : narrow ? 67 : 54;
   cam.updateProjectionMatrix();
   $("picker").hidden = !home && mode !== "lost";
