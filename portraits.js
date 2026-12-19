@@ -1,13 +1,12 @@
 // Paint in frontal coordinates (one unit = 400 px), then project onto
 // the cheek planes. Ink follows the sculpt when seen in three-quarter view.
-function drawPortrait(id, closed, small) {
+function drawPortrait(id, small) {
   const tex = document.createElement("canvas");
-  tex.width = tex.height = 768;
+  tex.width = tex.height = small ? 256 : 768;
   const g = tex.getContext("2d");
-  g.translate(384, 384);
-  g.scale(0.96, 0.96);
-  const ink = "#211724",
-    sepia = "#743933";
+  g.translate(tex.width * 0.5, tex.height * 0.5);
+  g.scale(tex.width / 800, tex.height / 800);
+  const ink = "#211724";
   function path(shape, fill, stroke, w = 2) {
     const p = new Path2D(shape);
     if (fill) {
@@ -43,160 +42,158 @@ function drawPortrait(id, closed, small) {
   g.fillRect(-400, -400, 800, 800);
   g.lineJoin = "round";
   g.lineCap = "round";
-  const palettes = [
-    ["#182641", "#426da1", "#abdff8"],
-    ["#132229", "#117569", "#9dfae1"],
-    ["#241726", "#6a4850", "#d5a382"],
-    ["#231e19", "#514932", "#ad9c63"],
-  ];
-  for (const side of [-1, 1]) {
+  // Soft pigment settles in the cheek hollows. The contours on top stay crisp.
+  function haze(x, y, rx, ry, color) {
     g.save();
-    g.scale(side, 1);
-    const tint = g.createRadialGradient(188, 129, 0, 188, 129, 90);
-    tint.addColorStop(0, id === 2 ? "#f66d7177" : "#f36a5855");
-    tint.addColorStop(1, "#ff776600");
-    oval(188, 129, 99, 81, tint);
-    for (let j = 0; j < 4; j++)
-      path(`M${159 + j * 15} 143l9 -15`, null, "#c7655966", 2.4);
-    g.translate(139, 67);
-    g.rotate([-0.043, -0.23, 0.039, -0.083][id]);
-    g.scale([0.99, 1.06, 1.057, 0.954][id], [1.03, 0.825, 0.832, 0.75][id]);
-    const shape = [
-      "M-88 21 Q-78 -59 1 -69 Q65 -73 87 -15 Q70 49 1 53 Q-55 56 -88 21Z",
-      "M-97 24 Q-63 -46 79 -53 L90 -29 Q63 47 9 49 Q-58 53 -97 24Z",
-      "M-93 21 Q-64 -61 34 -58 Q75 -55 94 -26 Q76 30 30 45 Q-39 64 -93 21Z",
-      "M-89 -18 Q-28 -34 82 -22 Q68 58 -8 55 Q-66 54 -89 -18Z",
-    ][id];
-    const lash = [
-      "M-89 25 Q-78 -58 -1 -62 Q61 -68 83 -7 L99 -25 L84 -25 Q57 -88 -11 -75 Q-86 -65 -89 25",
-      "M-98 25 Q-48 -37 83 -42 L105 -68 L70 -60 Q-62 -55 -98 25",
-      "M-95 25 Q-49 -67 77 -34 L89 -16 L116 -54 Q104 -45 81 -49 Q40 -81 -26 -59 Q-80 -41 -95 25",
-      "M-96 -8 Q-55 -34 85 -14 L104 -34 Q-57 -54 -96 -8",
-    ][id];
-    path("M-98 23 Q-77 -98 98 -73 L100 -18 Q48 -79 -98 23", "#b6615066");
-    if (!closed) {
-      g.save();
-      const clip = path(
-        shape,
-        gradient(-69, 50, "#9b777a", "#fbefdf", "#fffdf7"),
-        sepia,
-        3,
-      );
-      g.clip(clip);
-      const [top, mid, bottom] = palettes[id];
-      const cx = -12,
-        cy = -8,
-        r = id === 1 ? 51 : 59;
-      oval(cx, cy, r, 68, ink);
-      oval(cx, cy, r - 7, 60, gradient(-46, 48, top, mid, bottom));
-      for (let k = -7; k <= 7; k++) {
-        const a = k * 0.165;
-        path(
-          `M${cx + sin(a) * (r - 16)} ${cy + cos(a) * 49}l${sin(a) * 6} ${cos(a) * 8}`,
-          null,
-          bottom,
-          2,
-        );
+    g.translate(x, y);
+    g.scale(rx, ry);
+    const fade = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    fade.addColorStop(0, color);
+    fade.addColorStop(1, color.slice(0, 7) + "00");
+    oval(0, 0, 1, 1, fade);
+    g.restore();
+  }
+  haze(0, 88, 265, 258, "#fff3c984");
+  for (const s of [-1, 1]) {
+    g.save();
+    g.scale(s, 1);
+    haze(232, 117, 134, 141, "#e95b3963");
+    haze(181, 147, 103, 58, id === 2 ? "#f254709e" : "#ef584168");
+    haze(236, 193, 146, 75, "#ff6a471e");
+    haze(144, 28, 123, 66, "#ae413454");
+    if (id === 0 || id === 2) {
+      for (let i = 0; i < 7; i++) {
+        const x = 100 + i * 21 + (s > 0 ? 0 : 7),
+          y = 143 + 17 * sin(i * 4 + s * 0.8);
+        oval(x, y, i % 2 ? 3 : 2.2, 2.9, id === 0 ? "#ac563c9b" : "#cc586269");
       }
-      oval(cx, cy - 4, r * 0.55, 46, "#181421");
-      path("M-100 -90 H100 V-23 Q22 -40 -95 11Z", "#24172e61");
-      oval(cx - side * 24, -32, 13, 15, "white");
-      oval(cx + side * 26, 20, 6, 6, "#fffdeb");
-      oval(cx - side * 4, 34, 14, 4, bottom);
-      g.restore();
-      path(lash, ink);
-      path("M-52 46 Q8 65 62 25 Q13 69 -52 46", ink);
-      if (id === 2)
-        for (let j = 0; j < 4; j++)
-          path(`M${58 + j * 7} -47l16 -20 -7 25`, ink);
-    } else path("M-91 15Q-9 51 99 2 Q17 77 -91 15", ink);
-    path("M-77 -37 Q-37 -90 64 -74", null, "#a6644e", 3);
-    if (id === 2 || id === 3) path("M-53 53 Q-8 79 57 42", null, "#ac6553", 3);
-    if (id === 1)
-      for (let i = 0; i < 3; i++)
-        path(
-          `M${12 + i * 19} ${62 - i * 5}l${-9 + i * 4} 18`,
-          null,
-          "#8c3c37",
-          3,
-        );
-    if (id === 3) {
-      path("M-64 52 Q-26 84 24 66 M-63 64 Q-43 82 -15 81", null, "#754d3f", 4);
+      for (let j = 0; j < 3; j++)
+        path(`M${158 + j * 16} 163l9 -12`, null, "#c4585261", 2.4);
     }
-    g.restore();
-    g.save();
-    g.scale(side, 1);
-    if (id === 3) path("M28 -52 Q22 -21 39 -9", null, "#714837", 4);
-    path(
-      [
-        "M45 -5Q98 -56 236 -28 Q116 -43 60 1Z",
-        "M36 14 Q64 8 152 -48 L237 -55 L169 -39 Q60 37 36 14",
-        "M51 -16Q123 -74 238 -27 Q137 -61 59 -8Z",
-        "M41 -21L74 -14L206 -36L246 -24L154 -20L63 2Z",
-      ][id],
-      ["#98633c", ink, "#463034", "#785136"][id],
-    );
-    g.restore();
-  }
-  if (id === 3) {
-    oval(-9, 150, 4, 3, sepia);
-    oval(9, 150, 4, 3, sepia);
-  } else {
-    path("M-4 117 L-17 157 L5 168 L-4 151Z", "#bc614d91");
-    path("M-15 156 L-5 161", null, sepia, 2.6);
-    path("M3 138L6 147", null, "#ffefd4", 4);
-  }
-  path(
-    [
-      "M-51 211 Q-7 194 49 209",
-      "M-62 219 Q0 195 60 210",
-      "M-64 200 Q-8 219 66 191",
-      "M-52 212 L4 203 L51 210",
-    ][id],
-    null,
-    "#57252a",
-    6,
-  );
-  path("M-20 226 Q-1 232 22 224", null, "#d5826d", 3);
-  if (id === 3) {
-    for (const side of [-1, 1]) {
-      g.save();
-      g.scale(side, 1);
+    if (id === 1) {
+      for (let j = 0; j < 3; j++)
+        path(
+          `M${127 + 24 * j} ${134 - j * 6}l${2 * j - 3} 19 -4 -8Z`,
+          "#9b4f42",
+        );
+      path("M37 6Q70 4 144 -45L208 -59 Q176 -50 148 -31 Q49 34 37 6Z", ink);
+      path("M37 5Q33 -6 35 -17", null, "#964d3c", 3);
+      path("M49 55Q97 3 196 0", null, "#9c5540", 3.1);
+    } else if (id === 2) {
       path(
-        "M-1 159 Q37 154 75 194 L97 224 Q148 228 232 158 L298 75 L305 346 H-1 V241 L36 239 L62 227 Q59 187 -1 185Z",
-        gradient(161, 339, "#af7438", "#c89548", "#83512e"),
+        s < 0
+          ? "M49 -13C84 -57 196 -54 226 -32 Q124 -58 53 -4Z"
+          : "M48 -8C89 -41 176 -53 234 -26Q134 -47 54 0Z",
+        "#4b2c2b",
       );
-      for (let j = 0; j < 11; j++) {
-        const x = 16 + j * 17,
-          y = 267 - 0.00185 * x * x;
-        path(`M${x} ${y} l7 23 4 -29`, "#79462f99");
-        path(`M${x} ${y + 12} l12 29 3 -20`, "#ebbf76");
+      path("M76 27Q129 -10 208 12", null, "#98554d", 3.5);
+      path("M89 125 Q144 146 196 117", null, "#ae5f56", 3);
+      if (s === 1) oval(221, 142, 4.4, 4.4, "#5b2e2d");
+    } else if (id === 0) {
+      path("M48 -21Q93 -57 191 -29 Q114 -45 56 -9Z", "#96603a");
+      path("M61 15Q101 -20 158 -7", null, "#c0845a", 3.5);
+    } else {
+      path("M37 -17L81 -8L197 -39 L233 -25 L193 -27 L74 9L45 0Z", "#79482b");
+      path("M41 19Q28 -1 29 -25M67 33 Q109 9 204 27", null, "#8d513d", 4);
+      path("M69 112Q117 146 194 119Q122 157 69 112", "#ac6348");
+      path("M68 128Q102 150 147 141", null, "#a36c56", 3.5);
+    }
+    g.restore();
+  }
+  // A rounded nose with a reflected pin light and soft nostril shadows.
+  const ny = [155, 158, 153, 154][id];
+  haze(0, ny - 6, 41, 28, "#e2714c76");
+  haze(7, ny + 6, 26, 12, "#a9513e73");
+  haze(-6, ny - 14, 16, 16, "#fff5d6ed");
+  path(`M-19 ${ny}q1 5 12 5M10 ${ny + 4}q5 0 8 -3`, null, "#99523caa", 3.1);
+  oval(-6, ny - 14, 5.4, 3.6, "#fffbe798");
+
+  // Two transparent ink drawings in the unused upper corners of the texture.
+  // The vertex normals give both expressions the same rounded lip volume.
+  for (const running of [false, true]) {
+    g.save();
+    g.translate(running ? 269 : -269, -536);
+    g.clearRect(-120, 157, 240, 124);
+    const lip = "#66242a";
+    if (id === 0 && !running) {
+      path("M-65 199 Q-4 225 64 192Q55 205 40 209Q-25 230 -65 199", lip);
+      path("M-23 229Q0 233 23 224", null, "#cf8463", 3.5);
+    } else if (id === 1 && !running) {
+      path("M-68 207C-14 213 31 210 79 185 Q40 237 -42 217Z", lip, lip, 4);
+      path("M-45 211 Q20 219 69 193 Q24 224 -45 211", "#fff6e5");
+      path("M64 186Q77 180 83 191", null, "#aa5b44", 4);
+    } else if (id === 2 && !running) {
+      path("M-77 193C-42 206 22 207 76 186Q6 263 -77 193", "#7e343a", lip, 4);
+      path("M-61 199Q0 212 63 192 Q12 219 -61 199", "#fffae6");
+      path("M-34 215 Q-2 205 29 216 Q-3 230 -34 215", "#f28375");
+      path("M-25 235Q0 243 19 232", null, "#cf6e64", 4);
+    } else if (id === 3 && !running) {
+      path("M-46 210 Q-9 221 54 200 L42 212 Q-7 228 -46 210", "#491e24");
+    } else if (id === 1) {
+      path(
+        "M-63 224 Q-57 191 -15 192 L38 191 Q53 192 60 215 Q15 210 -63 224Z",
+        lip,
+      );
+      path("M-51 214 Q-32 189 47 198L50 207 Q20 201 -51 214", "#fff9e5");
+    } else if (id === 2) {
+      path("M-64 204 Q-5 213 63 191 Q6 228 -64 204", "#6c2930");
+    } else {
+      path(
+        id === 0
+          ? "M-55 218Q-15 187 53 214 Q-15 203 -55 218"
+          : "M-46 218L-3 201L46 211 L-4 211Z",
+        lip,
+      );
+      path("M-24 230Q-2 234 21 225", null, "#c78169", 3);
+    }
+    g.restore();
+  }
+  if (id === 3) {
+    for (const s of [-1, 1]) {
+      g.save();
+      g.scale(s, 1);
+      path(
+        "M-1 170 C33 158 77 176 99 218 Q188 218 254 133 L298 75 L335 360 H-1V233Q35 242 66 222 Q49 185 -1 187Z",
+        gradient(158, 339, "#aa6936", "#c99754", "#724424"),
+      );
+      for (let j = 0; j < 17; j++) {
+        const x = 7 + j * 14.2,
+          y = 249 - 0.0018 * x * x;
+        path(
+          `M${x} ${y}q${8 - x * 0.07} 22 ${4 - x * 0.11} 40l18 -28`,
+          "#72453466",
+        );
+        path(`M${x - 4} ${y + 3}l${9 - x * 0.065} 20 1 -19`, "#e9bf77aa");
       }
+      for (let j = 1; j < 7; j++)
+        path(`M${3 + j * 9} ${174 + j * 1.3}l16 17`, null, "#ecbd7399", 2);
       g.restore();
     }
   }
+
   const map = new T.CanvasTexture(tex);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
   return map;
 }
 function mangaHead(head, id, small = false) {
-  const jaw = [0.63, 0.58, 0.59, 0.689][id],
-    chin = [0.86, 0.922, 0.91, 0.87][id];
+  const jaw = [0.659, 0.584, 0.639, 0.686][id],
+    chin = [0.831, 0.881, 0.861, 0.897][id];
   const profile = [
     [0.8, 0, 0],
     [0.607, 0.546, 0.551],
     [0.344, 0.754, 0.773],
     [0.033, 0.8, 0.861],
     [-0.176, 0.788, 0.881],
-    [-0.365, 0.733, 0.849],
+    [-0.365, [0.773, 0.73, 0.759, 0.757][id], 0.859],
     [-0.543, jaw, 0.805],
-    [-0.713, jaw * 0.619, 0.746],
-    [-chin + 0.058, 0.165, 0.643],
-    [-chin, 0.031, 0.526],
-    [-chin + 0.005, 0, 0.479],
+    [-0.685, jaw * [0.73, 0.657, 0.67, 0.722][id], 0.776],
+    [-chin + 0.063, [0.284, 0.216, 0.232, 0.273][id], 0.711],
+    [-chin + 0.014, 0.153, 0.62],
+    [-chin, 0.071, 0.538],
+    [-chin + 0.005, 0, 0.48],
   ];
-  const geo = new T.SphereGeometry(1, small ? 24 : 80, small ? 20 : 60);
+  const geo = new T.SphereGeometry(1, small ? 30 : 112, small ? 24 : 80);
   const { position: v, uv } = geo.attributes;
   for (let i = 0; i < v.count; i++) {
     const t =
@@ -204,54 +201,64 @@ function mangaHead(head, id, small = false) {
       (profile.length - 1);
     const k = Math.min(profile.length - 2, Math.floor(t)),
       u = t - k;
-    const [y, width, depth] = profile[k].map(
-      (a, m) => a + (profile[k + 1][m] - a) * u,
-    );
+    const [y, width, depth] = profile[k].map((a, m) => {
+      const b = profile[k + 1][m],
+        prev = profile[Math.max(0, k - 1)][m],
+        after = profile[Math.min(profile.length - 1, k + 2)][m];
+      return (
+        a +
+        0.5 *
+          u *
+          (b -
+            prev +
+            u *
+              (2 * prev -
+                5 * a +
+                4 * b -
+                after +
+                u * (3 * (a - b) + after - prev)))
+      );
+    });
     const a = Math.atan2(v.getX(i), v.getZ(i)),
       c = cos(a),
       x = width * sin(a);
     const gauss = (d, w) => Math.exp(-((d / w) ** 2));
     const edge = 1 - Math.abs(c),
       rear = y < -0.36 ? Math.max(0, (-y - 0.36) * 1.46) : 0;
-    const socket =
-      0.039 * gauss(Math.abs(x) - 0.341, 0.17) * gauss(y + 0.159, 0.109);
+    const absX = Math.abs(x);
+    const socket = gauss(absX - 0.35, 0.264) * gauss(y + 0.177, 0.19);
+    const cornea = gauss(absX - 0.339, 0.177) * gauss(y + 0.19, 0.153);
+    const cheek = gauss(absX - 0.441, 0.219) * gauss(y + 0.396, 0.15);
     const nose =
-      gauss(x, 0.074) *
-      (0.066 * gauss(y + 0.377, 0.081) + 0.043 * gauss(y + 0.273, 0.141));
+      gauss(x, [0.09, 0.076, 0.081, 0.097][id]) *
+        ([0.072, 0.091, 0.075, 0.091][id] * gauss(y + 0.353, 0.081) +
+          0.053 * gauss(y + 0.217, 0.15)) +
+      0.022 * gauss(absX - 0.05, 0.042) * gauss(y + 0.379, 0.037);
+    const lips = 0.018 * gauss(x, 0.152) * gauss(y + 0.551, 0.035);
+    const brow = 0.027 * gauss(absX - 0.32, 0.197) * gauss(y - 0.025, 0.098);
+    const temple = (0.53 - 0.226 * rear) * edge + 0.11 * edge * edge;
     const z =
       c > 0
         ? depth -
-          (0.493 - 0.226 * rear) * edge -
-          0.137 * edge * edge +
-          (nose - socket) * c
-        : depth - 0.63 + 0.226 * rear + 0.525 * c * (1 - rear) * width;
+          temple +
+          c *
+            (nose +
+              cheek * 0.057 +
+              brow +
+              cornea * 0.083 -
+              socket * 0.062 +
+              lips)
+        : depth - 0.64 + 0.226 * rear + 0.525 * c * (1 - rear) * width;
     v.setXYZ(i, x, y, z);
     uv.setXY(i, c > 0.01 ? 0.5 + 0.5 * x : 0.01, 0.5 + 0.5 * y);
   }
   geo.computeVertexNormals();
-  const maps = [
-    drawPortrait(id, false, small),
-    small ? null : drawPortrait(id, true, small),
-  ];
-  const mat = new T.MeshStandardMaterial({ map: maps[0], roughness: 0.93 });
-  mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <opaque_fragment>",
-      `
-      float light=dot(normal,normalize(vec3(-.61,.51,.63)));
-      vec3 bal=mix(vec3(.716,.536,.592),vec3(1.07,1.02,.994),smoothstep(-.05,.202,light));
-      outgoingLight=mix(outgoingLight,diffuseColor.rgb*bal,.76);
-      #include <opaque_fragment>
-      gl_FragColor.a=.25;
-    `,
-    );
-  };
+  const mat = new T.MeshStandardMaterial({
+    map: drawPortrait(id, small),
+    roughness: 0.84,
+  });
   head.add(new T.Mesh(geo, mat));
-  if (small) return;
-  return () => {
-    const clock = (time + id * 0.759) % (3.53 + 0.15 * id);
-    mat.map = maps[clock > 3.37 && clock < 3.464 ? 1 : 0];
-  };
+  return facePerformance(mat, id, small);
 }
 
 // Apply one continuous taper to all baked surfaces so teeth, temples,

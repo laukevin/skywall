@@ -117,11 +117,11 @@ function ribMantle(p, style) {
 }
 // Rounded vinyl figures. Each articulated piece is merged once at creation.
 function makeFigure(id) {
-  const [base, lock, coat, trim, iris, skinTone] = [
-    [0xc38d3d, 0xeaca75, 0x79412c, 0xe5d3b4, 0x6585aa, 0xffdbb8],
-    [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0x46c3b2, 0xffc595],
-    [0x211b21, 0x38292c, 0xe2cfbf, 0xffffff, 0x69463f, 0xffcdaa],
-    [0x927345, 0xc6a565, 0xefe2cf, 0xfff8ec, 0x70a0b2, 0xf2bd8d],
+  const [base, lock, coat, trim, skinTone] = [
+    [0xc38d3d, 0xeaca75, 0x79412c, 0xe5d3b4, 0xffdbb8],
+    [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0xffc595],
+    [0x211b21, 0x38292c, 0xe2cfbf, 0xffffff, 0xffcdaa],
+    [0x927345, 0xc6a565, 0xefe2cf, 0xfff8ec, 0xf2bd8d],
   ][id];
   const brass = 0xffb737,
     ink = 0x25172a,
@@ -307,9 +307,9 @@ function makeFigure(id) {
     for (let j = -6; j <= 6; j++)
       bob(
         j * 0.102,
-        0.136,
-        1.495 + 0.035 * sin(j * 2.51),
-        0.025 * cos(j * 1.92),
+        0.13 + 0.027 * cos(j * 1.1),
+        1.495 + 0.046 * sin(j * 2.31) + 0.018 * cos(j),
+        0.036 * cos(j * 1.92) - 0.028,
         j % 3 ? lock : 0xe6bd63,
       );
     for (const side of [-1, 1])
@@ -401,10 +401,10 @@ function makeFigure(id) {
         );
       mesh(
         head,
-        new T.TorusGeometry(0.246, 0.015, 10, 40),
+        new T.TorusGeometry(0.237, 0.013, 10, 52),
         metal,
         s * 0.337,
-        -0.17,
+        -0.181,
         0.95,
         1,
         1,
@@ -440,18 +440,6 @@ function makeFigure(id) {
           18,
         );
       }
-      orb(
-        head,
-        beard,
-        s * 0.101,
-        -0.31,
-        0.848,
-        0.266,
-        0.092,
-        0.096,
-        20,
-      ).rotation.z = -s * 0.338;
-      orb(head, beard, s * 0.184, -0.425, 0.773, 0.078, 0.251, 0.102);
     }
     line(
       head,
@@ -461,7 +449,7 @@ function makeFigure(id) {
       [0, -0.084, 0.972],
       [0.105, -0.121, 0.964],
     );
-    orb(head, beard, 0, -0.53, 0.739, 0.114, 0.158, 0.087);
+
     box(trunk, 0x18212f, 0, 0.786, 0.339, 0.096, 0.393, 0.049);
     for (let s of [-1, 1])
       box(
@@ -874,8 +862,8 @@ function makeFigure(id) {
             [s * (0.301 + h), 0.368, 0.829 - h * 0.4],
             [s * (0.256 + 1.42 * h), 0.068 + 0.069 * j, 0.872 - h * 0.69],
           ],
-          0.16,
-          0.112,
+          0.149,
+          0.122,
           0xe0c183,
         );
       }
@@ -886,10 +874,10 @@ function makeFigure(id) {
         head,
         i % 2 ? 0xb07939 : 0xc28e49,
         [
-          [u, -0.665 + 0.241 * Math.abs(u), 0.738 - u * u * 0.582],
-          [u, -0.767 + 0.325 * Math.abs(u), 0.704 - u * u * 0.54],
-          [u * 0.92, -0.86 + 0.378 * Math.abs(u), 0.657 - u * u * 0.44],
-          [u * 0.83, -0.982 + 0.474 * Math.abs(u), 0.573 - u * u * 0.27],
+          [u, -0.665 + 0.241 * Math.abs(u), 0.827 - u * u * 0.63],
+          [u, -0.767 + 0.325 * Math.abs(u), 0.8 - u * u * 0.555],
+          [u * 0.92, -0.86 + 0.378 * Math.abs(u), 0.716 - u * u * 0.51],
+          [u * 0.83, -0.982 + 0.474 * Math.abs(u), 0.64 - u * u * 0.33],
         ],
         0.081,
         0.073,
@@ -981,7 +969,8 @@ function makeFigure(id) {
   bake(head);
   bake(trunk);
   head.add(bake(flyaways));
-  const blink = mangaHead(head, id);
+  const perform = mangaHead(head, id);
+  if (id === 3) addSpectacles(head);
   const panels = coatPanels(trunk, id);
   // Carve the cap around the cheekbones and jaw instead of continuing
   // the sphere down to the chin. Keep long outer locks off the temples.
@@ -999,9 +988,9 @@ function makeFigure(id) {
     geo.computeVertexNormals();
   }
   root.pose = (t, run, lift = 0, bank = 0) => {
-    blink();
     panels(t, run, lift, bank);
     runnerPose(body, head, trunk, legs, arms, id, t, run, lift, bank);
+    perform(run, lift, bank, head.rotation.y + (run ? 0 : root.rotation.y));
     flyaways.rotation.set(
       (run ? 0.052 : 0.013) * sin(t * 1.83 - 0.7) + 0.105 * lift,
       0.039 * cos(t - 0.82),
