@@ -2,6 +2,8 @@
 
 Open **Skywall-Rush.html** in a WebGL browser. It includes all assets and runs offline.
 
+The color manga renderer uses depth outlines, screentone shading and animated speed lines.
+
 Use left/right arrows to select a figure, move between lanes and follow turns. Jump with Up or Space. Enter starts a run and Escape pauses. Follow the wall before each bend or the run ends. Lane changes still work throughout the turn. Touch controls use horizontal swipes and an upward swipe.
 
 Humans dodge giants. Titan forms collect people. The first power-up appears at 38 metres. Later pickups are 700 or 840 metres apart. Gaps and turns still matter during a power-up.

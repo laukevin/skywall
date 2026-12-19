@@ -45,6 +45,17 @@ function grinningTitan() {
       "M-2 -196 C55 -255 173 -268 218 -186 C245 -136 226 -23 261 42 L277 -4 Q327 13 343 88 Q417 160 654 155 L654 -332 L-2 -332Z",
       "#31201c",
     );
+    // Combed hair, drawn in tapered groups down to the nape.
+    for (let j = 0; j < 47; j++) {
+      let x = 281 + j * 8.15,
+        y = 40 + 92 * Math.min(1, (x - 281) / 147);
+      c.beginPath();
+      c.moveTo(x - 74, -233);
+      c.bezierCurveTo(x - 82, -98, x + 18, -58, x, y - 17 * cos(j * 0.4));
+      c.lineWidth = j % 4 === 0 ? 4.4 : 2.2;
+      c.strokeStyle = j % 4 === 0 ? "#21171a" : j % 2 ? "#4e3026" : "#392520";
+      c.stroke();
+    }
     path(
       "M18 -53 Q8 -25 25 4 Q55 48 115 16 Q135 11 154 23 Q124 -29 94 -38Z",
       "#9f5835",
@@ -127,6 +138,27 @@ function grinningTitan() {
     ball(details, 0x74361f, s * 0.081, -0.295, 1, 0.055, 0.029, 0.022);
     ball(bust, tan, s * 0.225, 0.978, 0.142, 0.631, 0.448, 0.487);
     ball(bust, tan, s * 0.385, 1.018, -0.081, 0.514, 0.505, 0.501);
+    ball(
+      bust,
+      0xe09a60,
+      s * 0.234,
+      0.984,
+      -0.205,
+      0.583,
+      0.411,
+      0.345,
+    ).rotation.z = s * 0.32;
+    ball(
+      bust,
+      0xf4b572,
+      s * 0.206,
+      0.959,
+      -0.373,
+      0.194,
+      0.044,
+      0.028,
+    ).rotation.z = s * 0.42;
+    ball(bust, 0xcf8656, s * 0.149, 0.785, -0.269, 0.317, 0.287, 0.191);
     const arm = group(body, s * 0.55, 1.07, 0.02),
       leg = group(body, s * 0.217, 0.505, 0);
     ball(arm, tan, 0, -0.218, 0, 0.35, 0.762, 0.391);

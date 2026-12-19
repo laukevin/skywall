@@ -2,8 +2,12 @@
 const T = THREE,
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(49, 1, 0.1, 160),
-  renderer = new T.WebGLRenderer({ antialias: true });
+  renderer = new T.WebGLRenderer({ antialias: false });
 document.body.append(renderer.domElement);
+const printFrame = inkRenderer(renderer, scene, cam);
+let impact = 0,
+  landing = 0,
+  wideShot = 0;
 const $ = (id) => document.getElementById(id),
   pi = Math.PI,
   sin = Math.sin,
@@ -271,6 +275,29 @@ function actor(type, hair, coat) {
           0.316,
         ).rotation.z = s * 0.34;
     }
+    for (let side of [-1, 1]) {
+      ball(
+        trunk,
+        col ? 0x932632 : 0xb76649,
+        side * 0.266,
+        1.113,
+        -0.307,
+        0.551,
+        0.236,
+        0.193,
+      ).rotation.z = side * 0.5;
+      for (let j = 0; j < 3; j++)
+        ball(
+          trunk,
+          col ? 0xffc38b : 0xb86a44,
+          side * 0.355,
+          0.757 + j * 0.093,
+          -0.32,
+          0.25,
+          0.032,
+          0.044,
+        ).rotation.z = side * 0.51;
+    }
     if (col)
       for (let z of [-0.406, 0.44])
         box(trunk, white, 0, 0.94, z, 0.067, 0.731, 0.051);
@@ -352,7 +379,7 @@ function actor(type, hair, coat) {
   root.pose = (t, run) => {
     let f = sin(t);
     body.position.y = 0.05 + Math.abs(f) * (run ? 0.136 : 0.041);
-    body.rotation.z = 0.037 * f;
+    body.rotation.z = (run ? 0.073 : 0.037) * f;
     head.rotation.y = 0.064 * f;
     scarf.rotation.x = 0.28 * sin(t * 2);
     scarf.rotation.z = 0.13 * sin(t);
@@ -448,7 +475,8 @@ function drawTrack(home) {
       if (item.extra && danger) o.visible = false;
       o.children[0].visible = !danger;
       o.children[1].visible = danger;
-      if (danger && o.visible) o.children[1].pose(time * 3 + s, false);
+      if (danger && o.visible)
+        o.children[1].pose(Math.floor(time * 18) / 6 + s, false);
       o.children[0].position.y = 0.08 + 0.072 * sin(3 * time + s);
       if (home) o.rotation.y = 0;
       o.rotation.y += 0.12 * sin(time * 2 + s);
@@ -636,7 +664,7 @@ renderer.domElement.addEventListener("click", (e) => {
 
 function lineup(runner, narrow) {
   const m = order.indexOf(choice);
-  const scale = runner === ape ? 1.11 : 1.17;
+  const scale = runner === attack ? 1.24 : 1.17;
   runner.scale.setScalar(scale);
   runner.rotation.y = -0.095 + 0.15 * sin(time * 0.89);
   platforms[0].scale.setScalar(1.1);
@@ -652,7 +680,7 @@ function lineup(runner, narrow) {
     neighbor.visible = true;
     neighbor.rotation.set(0, -side * 0.33, 0);
     neighbor.position.copy(pod.position);
-    neighbor.scale.setScalar(neighbor === ape ? 0.72 : 0.806);
+    neighbor.scale.setScalar(neighbor === attack ? 0.89 : 0.806);
     neighbor.children.at(-1).visible = true;
     neighbor.pose(time * 2.45 + j, false);
   }
@@ -675,8 +703,8 @@ for (let a of people) {
 let mask = group();
 titanFace(group(mask, 0, 1.36, 0), "colossal");
 let ring = new T.Mesh(
-  new T.TorusGeometry(1.14, 0.069, 8, 48),
-  new T.MeshBasicMaterial({ color: 0xffdc30 }),
+  new T.TorusGeometry(1.14, 0.099, 8, 48),
+  new T.MeshBasicMaterial({ color: 0xffba14 }),
 );
 ring.position.set(0, 1.4, -0.2);
 mask.add(ring);
@@ -709,7 +737,7 @@ function add(kind, l, s, pickup = orbs[choice]) {
     let kid = people[Math.floor(rnd() * 3)].clone(),
       foe = monster.clone();
     kid.scale.setScalar(0.54);
-    foe.scale.setScalar(0.92);
+    foe.scale.setScalar(1.08);
     foe.visible = true;
     foe.position.set(0, 0, 0);
     foe.rotation.set(0, 0, 0);
@@ -810,6 +838,7 @@ function start() {
       orbLoop =
         0;
     committed = false;
+    wideShot = landing = impact = 0;
     activeForm = null;
     next = 11;
     while (next < 78) row();
@@ -938,7 +967,29 @@ function titanFace(p, type) {
         0.53,
         0.23,
       ).rotation.z = pi - 0.45 + x;
-      ball(p, hair, x, -0.1, -0.482 + x * x * 0.41, 0.46, 1.38, 0.63);
+      const shade = j % 2 ? hair : 0x372633;
+      const z = -0.61 + x * x * 0.55;
+      ball(
+        p,
+        shade,
+        x,
+        -0.036,
+        z,
+        0.396,
+        1.48 + 0.134 * cos(j),
+        0.529,
+      ).rotation.z = 0.08 * sin(j);
+      spike(p, shade, x, -0.67, z, 0.324, 0.59, 0.309).rotation.z = pi + 0.237;
+      ball(
+        p,
+        0x614554,
+        x,
+        0.254 + 0.066 * cos(j),
+        z - 0.236,
+        0.089,
+        0.154,
+        0.023,
+      ).rotation.z = 0.51;
     }
   }
   for (let s of [-1, 1]) {
@@ -1159,37 +1210,79 @@ function beastRunner() {
     }
     let arm = group(body, s * 0.943, 1.773, 0),
       leg = group(body, s * 0.424, 0.69, 0);
-    arms.push(arm);
+    const upper = group(arm),
+      elbow = group(arm, 0, -0.72, 0),
+      forearm = group(elbow),
+      wrist = group(elbow, 0, -0.647, 0);
+    arms.push({ arm, elbow, wrist, side: s });
     legs.push(leg);
-    ball(arm, fur, s * 0.202, -0.309, 0, 0.524, 1.121, 0.596).rotation.z =
-      s * 0.524;
-    ball(arm, brown, s * 0.335, -0.907, 0.129, 0.385, 0.929, 0.432).rotation.z =
-      -s * 0.147;
-    for (let j = 0; j < 6; j++) {
-      let u = j / 6;
+    ball(upper, fur, 0, -0.268, 0, 0.535, 1.083, 0.616);
+    ball(upper, brown, 0, -0.648, 0, 0.391, 0.425, 0.428);
+    for (let j = 0; j < 8; j++) {
+      const a = (pi * j) / 4;
       spike(
-        arm,
-        j % 2 ? brown : fur,
-        s * (0.073 + u * 0.364),
-        -0.152 - u * 0.292,
-        0.198,
-        0.244,
-        0.712,
-        0.244,
-      ).rotation.z = pi + s * 0.453;
+        upper,
+        [brown, fur, 0x744942, fur][j % 4],
+        0.173 * cos(a),
+        -0.357,
+        0.197 * sin(a),
+        0.225,
+        0.688,
+        0.253,
+      ).rotation.z = pi + 0.23 * cos(a);
     }
-    ball(arm, tan, s * 0.23, -1.323, 0.193, 0.346, 0.395, 0.334);
-    for (let j = 0; j < 4; j++)
+    ball(forearm, brown, 0, -0.281, 0, 0.399, 0.865, 0.429);
+    for (let j = 0; j < 6; j++) {
+      let a = (pi * j) / 3;
+      spike(
+        forearm,
+        j % 2 ? fur : brown,
+        0.115 * cos(a),
+        -0.298,
+        0.143 * sin(a),
+        0.14,
+        0.609,
+        0.153,
+      ).rotation.z = pi + 0.134 * cos(a);
+    }
+    ball(wrist, tan, 0, -0.108, 0, 0.382, 0.389, 0.238);
+    for (let j = 0; j < 4; j++) {
+      const u = j - 1.5;
       ball(
-        arm,
+        wrist,
         tan,
-        s * (0.098 + j * 0.082),
-        -1.461,
-        0.267,
-        0.101,
-        0.278,
-        0.161,
+        u * 0.087,
+        -0.278 + 0.015 * Math.abs(u),
+        0.016,
+        0.1,
+        0.29 - 0.029 * Math.abs(u),
+        0.149,
+      ).rotation.z = u * 0.091;
+      ball(
+        wrist,
+        0xfad099,
+        u * 0.098,
+        -0.345 + 0.022 * Math.abs(u),
+        -0.046,
+        0.066,
+        0.094,
+        0.027,
       );
+    }
+    ball(
+      wrist,
+      tan,
+      -s * 0.182,
+      -0.122,
+      0.056,
+      0.148,
+      0.252,
+      0.155,
+    ).rotation.z = -s * 0.68;
+    bake(upper);
+    bake(forearm);
+    bake(wrist);
+    wrist.scale.setScalar(1.19);
     ball(leg, fur, s * 0.155, -0.154, 0, 0.488, 0.704, 0.542).rotation.z =
       s * 0.976;
     ball(leg, brown, s * 0.244, -0.4, 0.048, 0.337, 0.538, 0.368).rotation.z =
@@ -1197,21 +1290,45 @@ function beastRunner() {
     ball(leg, tan, s * 0.212, -0.607, 0.128, 0.434, 0.235, 0.628);
     for (let j = 0; j < 4; j++)
       ball(leg, tan, s * (0.07 + j * 0.089), -0.624, 0.38, 0.111, 0.155, 0.184);
-    bake(arm);
     bake(leg);
   }
   bake(torso);
   root.pose = (t, run) => {
-    let f = sin(t);
-    body.position.y = 0.045 + Math.abs(f) * (run ? 0.145 : 0.032);
-    body.rotation.y = f * (run ? 0.19 : 0.048);
-    head.rotation.y = -body.rotation.y;
-    head.rotation.x = 0.051 * cos(t);
-    arms.forEach((arm, j) => {
-      let v = f * (j ? 1 : -1);
-      arm.rotation.x = v * (run ? 0.918 : 0.116) - 0.164;
-      arm.rotation.z = (j ? 1 : -1) * (0.072 + 0.078 * cos(t));
-      legs[j].rotation.x = -v * (run ? 1.1 : 0.088);
+    // One swing per pair of strides. Each joint trails the one above it.
+    // Yaw angles the forward sweep across the chest and flings the return outward.
+    const cycle = 0.5 * t,
+      rock = sin(cycle),
+      step = sin(t);
+    body.position.y = 0.068 + 0.158 * Math.abs(step);
+    body.rotation.y = 0.29 * rock;
+    body.rotation.z = 0.102 * cos(cycle);
+    torso.rotation.x = -0.088;
+    head.rotation.y = -body.rotation.y * 0.83;
+    head.rotation.z = -body.rotation.z * 0.85;
+    head.rotation.x = -0.095 + 0.058 * cos(t);
+    arms.forEach(({ arm, elbow, wrist, side }, j) => {
+      const phase = cycle + (side < 0 ? pi : 0);
+      const swing = sin(phase),
+        lag = sin(phase - 0.77),
+        flick = sin(phase - 1.63);
+      arm.rotation.set(
+        -1.417 * swing - 0.053,
+        -side * (0.787 - 0.079 * swing),
+        side * (0.405 - 0.216 * swing + 0.132 * cos(2 * phase)),
+        "YXZ",
+      );
+      elbow.rotation.set(
+        -0.185 + 0.49 * (swing - lag),
+        -side * 0.21,
+        side * (0.32 * cos(phase - 0.7) + 0.054),
+      );
+      wrist.rotation.set(
+        1.37 * (lag - flick),
+        side * 0.52 * cos(phase - 0.78),
+        side * 0.94 * sin(phase - 1.48),
+        "ZXY",
+      );
+      legs[j].rotation.x = -side * step * 1.1;
     });
   };
   return root;
@@ -1316,6 +1433,8 @@ function burst(o, c, n = 10) {
   }
 }
 function tick(dt) {
+  impact = Math.max(0, impact - dt * 3.6);
+  landing = Math.max(0, landing - dt * 4.5);
   speed = Math.min(31, 20 + distance * 0.014);
   distance += dt * speed;
   if (boost > 0 && boost <= dt) {
@@ -1323,6 +1442,10 @@ function tick(dt) {
       if (item.s - distance < speed * 0.75) item.hit = true;
   }
   boost = Math.max(0, boost - dt);
+  if (jumpTime > 0 && jumpTime <= dt / 0.83) {
+    impact = Math.max(impact, 0.48);
+    landing = 1;
+  }
   jumpTime = Math.max(0, jumpTime - dt / 0.83);
   air = 10.8 * jumpTime * (1 - jumpTime);
   x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 23));
@@ -1344,6 +1467,7 @@ function tick(dt) {
       if (kind === "block") {
         if (!boost && air < 1.24) return stop(true, "CAUGHT!");
         if (boost) {
+          impact = 0.68;
           burst(o, red);
           item.hit = true;
         }
@@ -1361,6 +1485,7 @@ function tick(dt) {
           // An optional second ball on the straight after the next corner.
           add("orb", Math.floor(rnd() * 3) - 1, s + 107, founderMask);
         }
+        impact = 1;
         boost = 10;
         tone(225, 0.61);
         burst(o, 0xff5522, 32);
@@ -1383,6 +1508,7 @@ function tick(dt) {
   for (let o of [...effects]) {
     o.position.addScaledVector(o.v, dt);
     o.v.y -= 12 * dt;
+    o.scale.multiplyScalar(Math.max(0, 1 - dt * 2));
     o.rotation.z += dt * 7;
     if ((o.life -= dt) < 0) {
       o.removeFromParent();
@@ -1402,7 +1528,7 @@ function tick(dt) {
 function resize() {
   cam.aspect = innerWidth / innerHeight;
   const ratio = Math.min(
-    Math.max(1.35, devicePixelRatio),
+    Math.max(1.5, devicePixelRatio),
     2,
     Math.sqrt(3600000 / (innerWidth * innerHeight)),
   );
@@ -1434,12 +1560,13 @@ mistMaterial.onBeforeCompile = (shader) => {
 const mist = new T.InstancedMesh(
   new T.SphereGeometry(0.5, 10, 8),
   mistMaterial,
-  32,
+  42,
 );
-const opacity = new T.InstancedBufferAttribute(new Float32Array(32), 1);
+const opacity = new T.InstancedBufferAttribute(new Float32Array(42), 1);
 mist.geometry.setAttribute("fade", opacity);
 mist.frustumCulled = false;
 scene.add(mist);
+const airShadow = shade(scene, 1.8);
 const puff = new T.Object3D();
 function followerJump(z) {
   const delta = Math.abs(((distance - z) % period) - 62);
@@ -1464,7 +1591,7 @@ function frame(now) {
   lastWidth = innerWidth;
   lastHeight = innerHeight;
   lastStill = mode;
-  const dt = Math.min(0.05, (now - then) / 1000);
+  const dt = Math.min(0.09, (now - then) / 1000);
   then = now;
   let home = mode === "home";
   if (mode === "run" || home) time += dt;
@@ -1476,13 +1603,25 @@ function frame(now) {
   const runner = boost ? activeForm : cast[choice],
     rum = runner === founder,
     human = isHuman(),
-    t = home ? time * 3.2 : time * 11 + distance * 0.24;
+    // Hold character poses between drawings. Steering, camera and physics
+    // continue at display rate, including during lane changes and jumps.
+    drawing = Math.floor(time * 24) / 24,
+    t = home
+      ? drawing * 3.2
+      : drawing * 11 + (distance - (time - drawing) * speed) * 0.24;
   for (let a of [...models, monster, pilot]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
   const shadow = runner.children.at(-1);
   shadow.visible = air === 0;
-  runner.rotation.x = -air * 0.084;
+  airShadow.visible =
+    !home && air > 0 && Math.abs((distance % period) - 62) > 2;
+  airShadow.position.x = x;
+  airShadow.scale.set(2.24 - air * 0.22, 1.6 - air * 0.17, 1);
+  const lean = home ? 0 : Math.max(-1, Math.min(1, lane * 2.68 - x));
+  runner.rotation.z = lean * 0.17;
+  runner.rotation.x = home ? 0 : 0.065 + air * 0.13 * (jumpTime - 0.53);
+
   runner.rotation.y = home ? -0.1 : pi + (lane * 2.68 - x) * 0.17;
   runner.scale.setScalar(
     home
@@ -1490,24 +1629,41 @@ function frame(now) {
         ? 1.09
         : 1.16
       : rum
-        ? 1.25
+        ? 1.42
         : runner === ape
-          ? 0.75
-          : 0.89,
+          ? 0.91
+          : human
+            ? 0.89
+            : runner === cart
+              ? 1.12
+              : 1.06,
   );
-  runner.pose(t, !home);
+  if (!home) {
+    const squash = 0.095 * landing * sin(pi * landing);
+    runner.scale.y *= 1 - squash;
+    runner.scale.x *= 1 + squash * 0.55;
+  }
+  runner.pose(runner === ape ? time * 11 + distance * 0.24 : t, !home);
+  if (!home && human && air > 0) {
+    const body = runner.children[0],
+      tuck = air / 2.7;
+    body.children[2].rotation.x = -1.7 * tuck;
+    body.children[3].rotation.x = -1.23 * tuck;
+    body.children[4].rotation.x = 1.07 * tuck;
+    body.children[5].rotation.x = 0.83 * tuck;
+  }
   if (!rum && !home) {
     let enemy = human ? monster : pilot;
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
-    enemy.scale.setScalar(human ? 1.04 : 0.67);
+    enemy.scale.setScalar(human ? 1.17 : 0.67);
     enemy.position.set(
       x * 0.52 + (x > 1 ? -1 : 1) * 1.94,
       human ? followerJump(3.25) : 0.42 + 0.18 * sin(time * 5),
       human ? 3.25 : 3.05,
     );
-    enemy.rotation.x = human ? 0 : -0.51;
+    enemy.rotation.x = human ? 0.04 : -0.51;
   }
   army.forEach((a, j) => {
     a.visible = rum;
@@ -1519,18 +1675,34 @@ function frame(now) {
       1.87 + row * 1.48,
     );
     a.rotation.y = pi;
-    a.scale.setScalar(0.85);
+    a.scale.setScalar(0.98);
     a.children[0].children
       .slice(2, 6)
       .forEach((l, i) => (l.rotation.x = sin(t + j) * [1, -1, -1, 1][i]));
   });
   drawArmy(rum);
   mist.count = rum ? 32 : !home && !human ? 14 : 0;
+  const cloudStart = mist.count;
+  if (!home && landing > 0) mist.count += 10;
   mist.visible = mist.count > 0;
   for (let j = 0; j < mist.count; j++) {
     const o = puff;
     let f = (time * (rum ? 1.8 : 3.65) + j * 0.213) % 1,
       s = j % 2 ? 1 : -1;
+    if (j >= cloudStart) {
+      const u = 1 - landing,
+        angle = (2 * pi * (j - cloudStart)) / 10;
+      o.position.set(
+        x + cos(angle) * (0.32 + 1.32 * u),
+        0.066 + u * 0.22,
+        sin(angle) * (0.36 + u * 0.67) + u * 0.99,
+      );
+      o.scale.setScalar(0.16 + u * 0.41);
+      opacity.setX(j, landing * 0.82);
+      o.updateMatrix();
+      mist.setMatrixAt(j, o.matrix);
+      continue;
+    }
     if (rum) {
       let a = army[j % 8];
       o.position.set(
@@ -1558,15 +1730,21 @@ function frame(now) {
   let narrow = cam.aspect < 0.85;
   if (home) lineup(runner, cam.aspect < 1.08);
 
+  if (mode === "run")
+    wideShot += ((rum ? 1 : 0) - wideShot) * (1 - Math.exp(-dt * 10));
   cam.position.set(
     home ? 0 : x * (narrow ? 0.64 : 0.29),
-    home ? 2.59 : (rum ? 11.7 : 6.94) + air * 0.31,
-    home ? 8.54 : rum ? 14.25 : 9.45,
+    home ? 2.59 : 6.94 + 4.76 * wideShot + air * 0.31,
+    home ? 8.54 : 9.45 + 4.8 * wideShot,
   );
-  cam.rotation.x = home ? -0.116 : rum ? -0.589 : -0.428;
+  cam.rotation.x = home ? -0.116 : -0.428 - 0.161 * wideShot;
   cam.fov = home ? 49 : narrow ? 67 : 54;
   cam.updateProjectionMatrix();
   $("picker").hidden = !home && mode !== "lost";
-  renderer.render(scene, cam);
+  printFrame(
+    time,
+    home ? 0.22 : Math.min(1, speed / 32 + air * 0.12),
+    home ? 0 : impact,
+  );
 }
 requestAnimationFrame(frame);

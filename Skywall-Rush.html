@@ -320,6 +320,45 @@
         bottom: 4%;
       }
     }
+
+    body {
+      --ink: #121116;
+      --gold: #ffdd88;
+      background: #faf7ed;
+    }
+    body #go {
+      background: linear-gradient(#ffe367, #ffb430);
+      color: #211928;
+      box-shadow:
+        inset 0 -5px #e27921,
+        0 4px #181526;
+      border-radius: 14px;
+    }
+    body h1 span {
+      color: #ffcf36;
+      text-shadow:
+        0 0.065em #eb672a,
+        0 0.13em var(--ink),
+        0 0.16em var(--ink);
+    }
+    body :is(#picker button, #name, #map, .stat, nav button, #power) {
+      border-radius: 14px;
+      background: #1d2236;
+    }
+    body .stat svg {
+      filter: none;
+    }
+    @media (max-width: 620px) {
+      nav {
+        flex-direction: column;
+      }
+      .studio nav {
+        flex-direction: row;
+      }
+      .studio h1 {
+        top: 9%;
+      }
+    }
   </style>
   <header>
     <div class="stat">
@@ -533,7 +572,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     // Hazard markings line only the two real edges of the gap.
     function gap(tile) {
-      for (let z of [-4, -16]) box(tile, 0x805148, 0, -6.12, z, 10, 12, 8);
+      for (let z of [-4, -16]) box(tile, 0x241b20, 0, -6.12, z, 10, 12, 8);
       for (let z of [-7.78, -12.22]) {
         box(tile, 0x4a3136, 0, 0, z, 9, 0.078, 0.48);
         for (let i = -6; i <= 6; i++)
@@ -694,8 +733,8 @@ function makeFigure(id) {
     orb(eye, ink, 0, 0, 0, 0.296, 0.339, 0.104, 28);
     orb(eye, iris, 0, -0.043, 0.022, 0.237, 0.211, 0.082, 22);
     orb(eye, 0x281827, 0, 0.008, 0.042, 0.209, 0.217, 0.066, 20);
-    orb(eye, 0xffffff, -0.047, 0.057, 0.073, 0.081, 0.084, 0.032);
-    orb(eye, 0xfffaf6, 0.053, 0.026, 0.075, 0.04, 0.04, 0.014);
+    orb(eye, 0xffffff, -0.047, 0.057, 0.073, 0.095, 0.097, 0.038);
+    orb(eye, 0xfffaf6, 0.053, 0.026, 0.075, 0.052, 0.052, 0.02);
     orb(
       eye,
       0xff786e,
@@ -718,6 +757,27 @@ function makeFigure(id) {
       0.047,
       20,
     ).rotation.z = s * (id === 1 ? 0.39 : id === 2 ? -0.11 : 0.18);
+    line(
+      eye,
+      ink,
+      0.016,
+      [-s * 0.126, 0.076, 0.025],
+      [0, 0.164, 0.012],
+      [s * 0.128, 0.098, 0.024],
+      [s * 0.161, 0.072, 0.009],
+    );
+    for (let j = 0; j < 3; j++)
+      orb(
+        eye,
+        0xe66359,
+        s * (0.109 + j * 0.041),
+        -0.175,
+        0.017,
+        0.012,
+        0.043,
+        0.011,
+        8,
+      ).rotation.z = -0.31;
     if (id === 2)
       line(
         eye,
@@ -750,6 +810,66 @@ function makeFigure(id) {
         20,
       ).rotation.z = -s * 0.16;
     }
+  }
+  // Layered locks follow the back of the skull. Short highlights break up
+  // the silhouette without adding separate draw calls to the chase view.
+  const glint = [0xffed9c, 0x534050, 0x59404a, 0xf3d68e][id];
+  for (let i = -4; i <= 4; i++) {
+    const a = i * 0.267,
+      X = sin(a),
+      Z = -cos(a);
+    const lockGroup = group(head, X * 0.755, 0.1, Z * 0.72 - 0.13);
+    lockGroup.rotation.y = -a;
+    const len = [1.39, 1.25, 1.92, 1.17][id] + cos(i * 2.2) * 0.075;
+    const y = id === 2 ? -0.31 : 0.022;
+    const tuft = orb(
+      lockGroup,
+      i % 2 ? base : lock,
+      0,
+      y,
+      0,
+      0.388,
+      len,
+      0.37,
+      18,
+    );
+    tuft.rotation.z = 0.11 * sin(i * 0.7 + id);
+    if (id === 1 || id === 3) {
+      spike(
+        lockGroup,
+        i % 2 ? base : lock,
+        0.038,
+        y - len * 0.38,
+        -0.006,
+        0.283,
+        0.419,
+        0.289,
+      ).rotation.z = pi + 0.19;
+    }
+    const start = id === 2 ? 0.22 : 0.31;
+    orb(
+      lockGroup,
+      glint,
+      0.006,
+      start + cos(i) * 0.044,
+      -0.163,
+      0.067,
+      0.144,
+      0.028,
+      10,
+    ).rotation.z = 0.44;
+    if (i % 2 === 0)
+      orb(
+        lockGroup,
+        glint,
+        0.072,
+        start - 0.022,
+        -0.165,
+        0.037,
+        0.082,
+        0.021,
+        10,
+      ).rotation.z = 0.42;
   }
   const smile = id === 1 || id >= 2 ? -0.017 : 0.047;
   line(
@@ -960,6 +1080,55 @@ function makeFigure(id) {
   );
   orb(trunk, trim, 0, 0.883, -0.429, 0.479, 0.196, 0.11);
   orb(trunk, brass, 0, 0.825, -0.484, 0.09, 0.09, 0.039);
+  for (const s of [-1, 1]) {
+    const strap = 0x4d3030;
+    line(
+      trunk,
+      strap,
+      0.034,
+      [s * 0.229, 1.064, -0.231],
+      [s * 0.283, 0.983, 0.165],
+      [s * 0.154, 0.705, 0.318],
+      [s * 0.17, 0.504, 0.247],
+    );
+    box(trunk, brass, s * 0.192, 0.792, 0.314, 0.095, 0.086, 0.025).rotation.z =
+      -s * 0.39;
+    box(trunk, strap, s * 0.192, 0.792, 0.333, 0.056, 0.038, 0.017).rotation.z =
+      -s * 0.39;
+    box(trunk, strap, s * 0.186, 0.761, -0.439, 0.049, 0.379, 0.069);
+    box(trunk, brass, s * 0.186, 0.693, -0.479, 0.079, 0.066, 0.022);
+    if (id < 2) {
+      const pod = group(trunk, s * 0.415, 0.486, -0.188);
+      pod.rotation.x = -0.3;
+      box(pod, 0x323448, 0, 0, 0, 0.214, 0.264, 0.594);
+      box(pod, 0x99aabc, 0, 0.045, 0, 0.22, 0.098, 0.62);
+      for (let y of [-0.06, 0.037])
+        box(pod, 0xcddbe1, 0, y, -0.307, 0.137, 0.039, 0.024);
+      line(
+        trunk,
+        ink,
+        0.019,
+        [s * 0.365, 0.572, -0.371],
+        [s * 0.343, 0.389, -0.422],
+        [s * 0.217, 0.523, -0.296],
+      );
+    }
+  }
+  if (id < 2) {
+    box(trunk, 0x253247, 0, 0.795, -0.494, 0.256, 0.276, 0.022);
+    for (let s of [-1, 1])
+      for (let j = 0; j < 3; j++)
+        box(
+          trunk,
+          s > 0 ? 0xfff7ed : 0x72bbff,
+          s * 0.053,
+          0.866 - j * 0.062,
+          -0.516,
+          0.12 - j * 0.012,
+          0.032,
+          0.019,
+        ).rotation.z = s * 0.55;
+  }
   let legs = [],
     arms = [];
   for (let s of [-1, 1]) {
@@ -971,6 +1140,11 @@ function makeFigure(id) {
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
     orb(arm, trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
     orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
+    orb(leg, ink, 0, -0.436, 0.064, 0.336, 0.086, 0.454, 14);
+    box(leg, brass, s * 0.139, -0.24, 0.087, 0.056, 0.068, 0.089);
+    orb(arm, boots, 0, -0.368, 0.022, 0.284, 0.074, 0.294);
+    orb(arm, 0x3b3943, s * 0.132, -0.139, 0.046, 0.057, 0.192, 0.181);
+    orb(arm, brass, s * 0.163, -0.139, 0.046, 0.032, 0.08, 0.08);
     arm.rotation.z = s * 0.325;
     legs.push(bake(leg));
     arms.push(bake(arm));
@@ -980,13 +1154,14 @@ function makeFigure(id) {
   root.pose = (t, run) => {
     const f = sin(t);
     body.position.y = run ? 0.137 * Math.abs(f) : 0.016 * (1 + f);
-    body.rotation.z = 0.026 * f;
+    body.rotation.z = (run ? 0.073 : 0.026) * f;
+    body.rotation.y = run ? 0.13 * f : 0;
     head.rotation.y = 0.082 * f;
     head.rotation.x = run ? 0.042 * cos(t * 2) : 0.044 * sin(t * 0.51);
     arms.forEach((arm, j) => {
       const swing = (j ? 1 : -1) * f;
-      arm.rotation.x = -0.313 - swing * (run ? 0.971 : 0.15);
-      legs[j].rotation.x = swing * (run ? 0.955 : 0.052);
+      arm.rotation.x = -0.313 - swing * (run ? 1.19 : 0.15);
+      legs[j].rotation.x = swing * (run ? 1.07 : 0.052);
     });
   };
   return root;
@@ -1030,7 +1205,7 @@ function cartRunner() {
   const root = group(),
     body = group(root),
     torso = group(body),
-    head = cartHead(group(body, 0, 1.29, 0.858)),
+    head = cartHead(group(body, 0, 1.455, 1.065)),
     legs = [];
   ball(torso, 0xd99668, 0, 0.895, 0, 1.131, 0.937, 2.08);
   ball(torso, 0xba794e, 0, 0.93, -0.557, 1.241, 0.905, 1.137);
@@ -1059,12 +1234,70 @@ function cartRunner() {
     }
   }
   box(torso, 0x80402c, 0, 1.392, -0.151, 1.22, 0.209, 1.174);
-  ball(torso, 0x507a73, 0, 1.604, -0.317, 1.422, 0.439, 0.506);
+  // Cart Titan's harness and gun carriage. It pitches with each stride.
+  const carriage = group(body, 0, 1.47, -0.18);
+  const steel = 0x50505a,
+    plate = 0x777880,
+    edge = 0x242129;
+  function barrel(z, r, length, color) {
+    mesh(
+      carriage,
+      new T.CylinderGeometry(r, r, length, 16),
+      color,
+      0,
+      0.654,
+      z,
+      1,
+      1,
+      1,
+    ).rotation.x = pi / 2;
+  }
+  box(carriage, edge, 0, 0.092, 0, 1.414, 0.174, 1.28);
+  box(carriage, plate, 0, 0.408, 0, 1.182, 0.606, 0.98);
+  box(carriage, steel, 0, 0.771, 0.031, 0.892, 0.382, 1.122);
+  for (const s of [-1, 1]) {
+    box(carriage, steel, s * 0.629, 0.493, -0.06, 0.342, 0.688, 0.899);
+    box(carriage, plate, s * 0.629, 0.871, -0.082, 0.388, 0.122, 0.918);
+    box(carriage, edge, s * 0.629, 0.648, -0.516, 0.226, 0.101, 0.035);
+    for (let k of [-1, 1]) {
+      box(
+        carriage,
+        edge,
+        s * 0.836,
+        0.538,
+        k * 0.292 - 0.07,
+        0.043,
+        0.688,
+        0.048,
+      );
+      ball(
+        carriage,
+        0xb4b0a3,
+        s * 0.629,
+        0.294,
+        k * 0.467 - 0.058,
+        0.07,
+        0.07,
+        0.07,
+      );
+    }
+    box(carriage, edge, s * 0.341, 0.44, -0.512, 0.071, 0.46, 0.066);
+  }
+  barrel(0.723, 0.236, 0.664, edge);
+  barrel(1.672, 0.123, 1.648, steel);
+  for (const z of [1.09, 1.21, 2.177, 2.42]) barrel(z, 0.154, 0.076, edge);
+  barrel(2.513, 0.179, 0.172, plate);
+  barrel(2.605, 0.125, 0.02, 0x14151b);
+  bake(carriage);
+  carriage.scale.setScalar(0.84);
+
   bake(torso);
   root.pose = (t, run) => {
     const f = sin(t);
     body.position.y = 0.03 + Math.abs(f) * (run ? 0.153 : 0.034);
-    head.rotation.x = 0.07 * cos(t);
+    head.rotation.x = 0.12 * cos(t);
+    carriage.rotation.x = 0.061 * cos(2 * t);
+    carriage.rotation.z = 0.053 * f;
     head.rotation.y = 0.087 * f;
     for (const [leg, phase] of legs)
       leg.rotation.x = phase * f * (run ? 0.801 : 0.103);
@@ -1258,6 +1491,17 @@ function grinningTitan() {
       "M-2 -196 C55 -255 173 -268 218 -186 C245 -136 226 -23 261 42 L277 -4 Q327 13 343 88 Q417 160 654 155 L654 -332 L-2 -332Z",
       "#31201c",
     );
+    // Combed hair, drawn in tapered groups down to the nape.
+    for (let j = 0; j < 47; j++) {
+      let x = 281 + j * 8.15,
+        y = 40 + 92 * Math.min(1, (x - 281) / 147);
+      c.beginPath();
+      c.moveTo(x - 74, -233);
+      c.bezierCurveTo(x - 82, -98, x + 18, -58, x, y - 17 * cos(j * 0.4));
+      c.lineWidth = j % 4 === 0 ? 4.4 : 2.2;
+      c.strokeStyle = j % 4 === 0 ? "#21171a" : j % 2 ? "#4e3026" : "#392520";
+      c.stroke();
+    }
     path(
       "M18 -53 Q8 -25 25 4 Q55 48 115 16 Q135 11 154 23 Q124 -29 94 -38Z",
       "#9f5835",
@@ -1340,6 +1584,27 @@ function grinningTitan() {
     ball(details, 0x74361f, s * 0.081, -0.295, 1, 0.055, 0.029, 0.022);
     ball(bust, tan, s * 0.225, 0.978, 0.142, 0.631, 0.448, 0.487);
     ball(bust, tan, s * 0.385, 1.018, -0.081, 0.514, 0.505, 0.501);
+    ball(
+      bust,
+      0xe09a60,
+      s * 0.234,
+      0.984,
+      -0.205,
+      0.583,
+      0.411,
+      0.345,
+    ).rotation.z = s * 0.32;
+    ball(
+      bust,
+      0xf4b572,
+      s * 0.206,
+      0.959,
+      -0.373,
+      0.194,
+      0.044,
+      0.028,
+    ).rotation.z = s * 0.42;
+    ball(bust, 0xcf8656, s * 0.149, 0.785, -0.269, 0.317, 0.287, 0.191);
     const arm = group(body, s * 0.55, 1.07, 0.02),
       leg = group(body, s * 0.217, 0.505, 0);
     ball(arm, tan, 0, -0.218, 0, 0.35, 0.762, 0.391);
@@ -1426,12 +1691,112 @@ const bendWall = (() => {
   return bend;
 })();
 </script>
+  <script>// Print the animated scene in one screen-space pass. Sample depth as well
+// as light so an ivory rib still gets a contour over a sunlit wall.
+function inkRenderer(renderer, scene, camera) {
+  const page = new T.Scene(),
+    lens = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
+  const size = new T.Vector2();
+  const target = new T.WebGLRenderTarget(1, 1, {
+    depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
+    minFilter: T.LinearFilter,
+    magFilter: T.LinearFilter,
+  });
+  const uniforms = {
+    colorMap: { value: target.texture },
+    depthMap: { value: target.depthTexture },
+    resolution: { value: size },
+    scale: { value: 1 },
+    clock: { value: 0 },
+    rush: { value: 0 },
+    impact: { value: 0 },
+  };
+  const material = new T.ShaderMaterial({
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: `
+      varying vec2 coord;
+      void main(){ coord=uv; gl_Position=vec4(position.xy,0.,1.); }
+    `,
+    fragmentShader: `
+      varying vec2 coord;
+      uniform sampler2D colorMap,depthMap;
+      uniform vec2 resolution;
+      uniform float scale,clock,rush,impact;
+      float luma(vec2 p) {
+        return sqrt(dot(texture2D(colorMap,p).rgb,vec3(.25,.64,.11)));
+      }
+      float invZ(vec2 p) {return 1.0006254-texture2D(depthMap,p).x;}
+      float hash(float n){return fract(sin(n*53.17)*17137.419);}
+      void main(){
+        vec2 p=coord,px=gl_FragCoord.xy/scale;
+        vec2 dx=vec2(1.03*scale/resolution.x,0.);
+        vec2 dy=vec2(0.,1.03*scale/resolution.y);
+        float z=invZ(p),v=luma(p);
+        float depthEdge=max(abs(invZ(p-dx)+invZ(p+dx)-2.*z),
+                            abs(invZ(p-dy)+invZ(p+dy)-2.*z))/max(z,.002);
+        float darkLine=max(abs(luma(p-dx)-luma(p+dx)),abs(luma(p-dy)-luma(p+dy)));
+        float contour=max(smoothstep(.016,.062,depthEdge),smoothstep(.13,.38,darkLine)*.77*(1.-smoothstep(.77,.99,v)));
+        float value=smoothstep(.135,.96,v);
+        // Oblique dot grid with a second family of strokes in deep shadow.
+        vec2 sheet=mat2(.866,.5,-.5,.866)*px;
+        vec2 cell=fract(sheet/3.48)-.5;
+        float dotInk=1.-smoothstep(.48-.44*value,.65-.44*value,length(cell));
+        float hatch=smoothstep(.5,.95,cos(sheet.x*1.54+sheet.y*.38));
+        float gray=mix(.085,.99,value);
+        float tone=mix(gray,1.-dotInk,.55*smoothstep(.055,.28,value)*(1.-smoothstep(.72,.97,value)));
+        tone*=1.-.61*hatch*(1.-smoothstep(.18,.52,value));
+        float outline=contour*mix(.19,1.,smoothstep(.0015,.006,z));
+        vec3 color=pow(texture2D(colorMap,p).rgb,vec3(.4545));
+        // Soft cel bands with a lightly printed shadow, retaining cheek and eye colours.
+        float level=floor(value*5.)/5.;
+        color=mix(color,vec3(.985,.956,.934),.025);
+        color+=.18*(level-value+.09)+.24*(tone-gray);
+        vec3 finalInk=color;
+        finalInk=mix(finalInk,vec3(.04,.031,.054),outline);
+        // Tapered lines point at the vanishing point and lengthen on impacts.
+        vec2 q=p-vec2(.5,.68);
+        float angle=atan(q.y,q.x)*41.;
+        float seed=floor(angle);
+        float lengthJitter=hash(seed*8.+floor(clock*7.));
+        float border=max(abs(q.x)*2.,abs(q.y+.18)*2.);
+        float k=smoothstep(.68+.29*lengthJitter-.39*impact,1.11,border);
+        float line=1.-smoothstep(.012,.072,abs(fract(angle)-(.15+.7*hash(seed))));
+        finalInk=mix(finalInk,vec3(hash(seed+4.)>.52?1.:0.),k*line*min(1.,rush+impact)*.58);
+        float paper=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+        gl_FragColor=vec4(finalInk+.02*(paper-.5),1.);
+      }
+    `,
+  });
+  const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
+  plane.frustumCulled = false;
+  page.add(plane);
+  return (time, rush, impact) => {
+    renderer.getDrawingBufferSize(size);
+    if (target.width !== size.x || target.height !== size.y)
+      target.setSize(size.x, size.y);
+    uniforms.scale.value = renderer.getPixelRatio();
+    uniforms.clock.value = time;
+    uniforms.rush.value = rush;
+    uniforms.impact.value = impact;
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(page, lens);
+  };
+}
+</script>
   <script>"use strict";
 const T = THREE,
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(49, 1, 0.1, 160),
-  renderer = new T.WebGLRenderer({ antialias: true });
+  renderer = new T.WebGLRenderer({ antialias: false });
 document.body.append(renderer.domElement);
+const printFrame = inkRenderer(renderer, scene, cam);
+let impact = 0,
+  landing = 0,
+  wideShot = 0;
 const $ = (id) => document.getElementById(id),
   pi = Math.PI,
   sin = Math.sin,
@@ -1699,6 +2064,29 @@ function actor(type, hair, coat) {
           0.316,
         ).rotation.z = s * 0.34;
     }
+    for (let side of [-1, 1]) {
+      ball(
+        trunk,
+        col ? 0x932632 : 0xb76649,
+        side * 0.266,
+        1.113,
+        -0.307,
+        0.551,
+        0.236,
+        0.193,
+      ).rotation.z = side * 0.5;
+      for (let j = 0; j < 3; j++)
+        ball(
+          trunk,
+          col ? 0xffc38b : 0xb86a44,
+          side * 0.355,
+          0.757 + j * 0.093,
+          -0.32,
+          0.25,
+          0.032,
+          0.044,
+        ).rotation.z = side * 0.51;
+    }
     if (col)
       for (let z of [-0.406, 0.44])
         box(trunk, white, 0, 0.94, z, 0.067, 0.731, 0.051);
@@ -1780,7 +2168,7 @@ function actor(type, hair, coat) {
   root.pose = (t, run) => {
     let f = sin(t);
     body.position.y = 0.05 + Math.abs(f) * (run ? 0.136 : 0.041);
-    body.rotation.z = 0.037 * f;
+    body.rotation.z = (run ? 0.073 : 0.037) * f;
     head.rotation.y = 0.064 * f;
     scarf.rotation.x = 0.28 * sin(t * 2);
     scarf.rotation.z = 0.13 * sin(t);
@@ -1876,7 +2264,8 @@ function drawTrack(home) {
       if (item.extra && danger) o.visible = false;
       o.children[0].visible = !danger;
       o.children[1].visible = danger;
-      if (danger && o.visible) o.children[1].pose(time * 3 + s, false);
+      if (danger && o.visible)
+        o.children[1].pose(Math.floor(time * 18) / 6 + s, false);
       o.children[0].position.y = 0.08 + 0.072 * sin(3 * time + s);
       if (home) o.rotation.y = 0;
       o.rotation.y += 0.12 * sin(time * 2 + s);
@@ -2064,7 +2453,7 @@ renderer.domElement.addEventListener("click", (e) => {
 
 function lineup(runner, narrow) {
   const m = order.indexOf(choice);
-  const scale = runner === ape ? 1.11 : 1.17;
+  const scale = runner === attack ? 1.24 : 1.17;
   runner.scale.setScalar(scale);
   runner.rotation.y = -0.095 + 0.15 * sin(time * 0.89);
   platforms[0].scale.setScalar(1.1);
@@ -2080,7 +2469,7 @@ function lineup(runner, narrow) {
     neighbor.visible = true;
     neighbor.rotation.set(0, -side * 0.33, 0);
     neighbor.position.copy(pod.position);
-    neighbor.scale.setScalar(neighbor === ape ? 0.72 : 0.806);
+    neighbor.scale.setScalar(neighbor === attack ? 0.89 : 0.806);
     neighbor.children.at(-1).visible = true;
     neighbor.pose(time * 2.45 + j, false);
   }
@@ -2103,8 +2492,8 @@ for (let a of people) {
 let mask = group();
 titanFace(group(mask, 0, 1.36, 0), "colossal");
 let ring = new T.Mesh(
-  new T.TorusGeometry(1.14, 0.069, 8, 48),
-  new T.MeshBasicMaterial({ color: 0xffdc30 }),
+  new T.TorusGeometry(1.14, 0.099, 8, 48),
+  new T.MeshBasicMaterial({ color: 0xffba14 }),
 );
 ring.position.set(0, 1.4, -0.2);
 mask.add(ring);
@@ -2137,7 +2526,7 @@ function add(kind, l, s, pickup = orbs[choice]) {
     let kid = people[Math.floor(rnd() * 3)].clone(),
       foe = monster.clone();
     kid.scale.setScalar(0.54);
-    foe.scale.setScalar(0.92);
+    foe.scale.setScalar(1.08);
     foe.visible = true;
     foe.position.set(0, 0, 0);
     foe.rotation.set(0, 0, 0);
@@ -2238,6 +2627,7 @@ function start() {
       orbLoop =
         0;
     committed = false;
+    wideShot = landing = impact = 0;
     activeForm = null;
     next = 11;
     while (next < 78) row();
@@ -2366,7 +2756,29 @@ function titanFace(p, type) {
         0.53,
         0.23,
       ).rotation.z = pi - 0.45 + x;
-      ball(p, hair, x, -0.1, -0.482 + x * x * 0.41, 0.46, 1.38, 0.63);
+      const shade = j % 2 ? hair : 0x372633;
+      const z = -0.61 + x * x * 0.55;
+      ball(
+        p,
+        shade,
+        x,
+        -0.036,
+        z,
+        0.396,
+        1.48 + 0.134 * cos(j),
+        0.529,
+      ).rotation.z = 0.08 * sin(j);
+      spike(p, shade, x, -0.67, z, 0.324, 0.59, 0.309).rotation.z = pi + 0.237;
+      ball(
+        p,
+        0x614554,
+        x,
+        0.254 + 0.066 * cos(j),
+        z - 0.236,
+        0.089,
+        0.154,
+        0.023,
+      ).rotation.z = 0.51;
     }
   }
   for (let s of [-1, 1]) {
@@ -2587,37 +2999,79 @@ function beastRunner() {
     }
     let arm = group(body, s * 0.943, 1.773, 0),
       leg = group(body, s * 0.424, 0.69, 0);
-    arms.push(arm);
+    const upper = group(arm),
+      elbow = group(arm, 0, -0.72, 0),
+      forearm = group(elbow),
+      wrist = group(elbow, 0, -0.647, 0);
+    arms.push({ arm, elbow, wrist, side: s });
     legs.push(leg);
-    ball(arm, fur, s * 0.202, -0.309, 0, 0.524, 1.121, 0.596).rotation.z =
-      s * 0.524;
-    ball(arm, brown, s * 0.335, -0.907, 0.129, 0.385, 0.929, 0.432).rotation.z =
-      -s * 0.147;
-    for (let j = 0; j < 6; j++) {
-      let u = j / 6;
+    ball(upper, fur, 0, -0.268, 0, 0.535, 1.083, 0.616);
+    ball(upper, brown, 0, -0.648, 0, 0.391, 0.425, 0.428);
+    for (let j = 0; j < 8; j++) {
+      const a = (pi * j) / 4;
       spike(
-        arm,
-        j % 2 ? brown : fur,
-        s * (0.073 + u * 0.364),
-        -0.152 - u * 0.292,
-        0.198,
-        0.244,
-        0.712,
-        0.244,
-      ).rotation.z = pi + s * 0.453;
+        upper,
+        [brown, fur, 0x744942, fur][j % 4],
+        0.173 * cos(a),
+        -0.357,
+        0.197 * sin(a),
+        0.225,
+        0.688,
+        0.253,
+      ).rotation.z = pi + 0.23 * cos(a);
     }
-    ball(arm, tan, s * 0.23, -1.323, 0.193, 0.346, 0.395, 0.334);
-    for (let j = 0; j < 4; j++)
+    ball(forearm, brown, 0, -0.281, 0, 0.399, 0.865, 0.429);
+    for (let j = 0; j < 6; j++) {
+      let a = (pi * j) / 3;
+      spike(
+        forearm,
+        j % 2 ? fur : brown,
+        0.115 * cos(a),
+        -0.298,
+        0.143 * sin(a),
+        0.14,
+        0.609,
+        0.153,
+      ).rotation.z = pi + 0.134 * cos(a);
+    }
+    ball(wrist, tan, 0, -0.108, 0, 0.382, 0.389, 0.238);
+    for (let j = 0; j < 4; j++) {
+      const u = j - 1.5;
       ball(
-        arm,
+        wrist,
         tan,
-        s * (0.098 + j * 0.082),
-        -1.461,
-        0.267,
-        0.101,
-        0.278,
-        0.161,
+        u * 0.087,
+        -0.278 + 0.015 * Math.abs(u),
+        0.016,
+        0.1,
+        0.29 - 0.029 * Math.abs(u),
+        0.149,
+      ).rotation.z = u * 0.091;
+      ball(
+        wrist,
+        0xfad099,
+        u * 0.098,
+        -0.345 + 0.022 * Math.abs(u),
+        -0.046,
+        0.066,
+        0.094,
+        0.027,
       );
+    }
+    ball(
+      wrist,
+      tan,
+      -s * 0.182,
+      -0.122,
+      0.056,
+      0.148,
+      0.252,
+      0.155,
+    ).rotation.z = -s * 0.68;
+    bake(upper);
+    bake(forearm);
+    bake(wrist);
+    wrist.scale.setScalar(1.19);
     ball(leg, fur, s * 0.155, -0.154, 0, 0.488, 0.704, 0.542).rotation.z =
       s * 0.976;
     ball(leg, brown, s * 0.244, -0.4, 0.048, 0.337, 0.538, 0.368).rotation.z =
@@ -2625,21 +3079,45 @@ function beastRunner() {
     ball(leg, tan, s * 0.212, -0.607, 0.128, 0.434, 0.235, 0.628);
     for (let j = 0; j < 4; j++)
       ball(leg, tan, s * (0.07 + j * 0.089), -0.624, 0.38, 0.111, 0.155, 0.184);
-    bake(arm);
     bake(leg);
   }
   bake(torso);
   root.pose = (t, run) => {
-    let f = sin(t);
-    body.position.y = 0.045 + Math.abs(f) * (run ? 0.145 : 0.032);
-    body.rotation.y = f * (run ? 0.19 : 0.048);
-    head.rotation.y = -body.rotation.y;
-    head.rotation.x = 0.051 * cos(t);
-    arms.forEach((arm, j) => {
-      let v = f * (j ? 1 : -1);
-      arm.rotation.x = v * (run ? 0.918 : 0.116) - 0.164;
-      arm.rotation.z = (j ? 1 : -1) * (0.072 + 0.078 * cos(t));
-      legs[j].rotation.x = -v * (run ? 1.1 : 0.088);
+    // One swing per pair of strides. Each joint trails the one above it.
+    // Yaw angles the forward sweep across the chest and flings the return outward.
+    const cycle = 0.5 * t,
+      rock = sin(cycle),
+      step = sin(t);
+    body.position.y = 0.068 + 0.158 * Math.abs(step);
+    body.rotation.y = 0.29 * rock;
+    body.rotation.z = 0.102 * cos(cycle);
+    torso.rotation.x = -0.088;
+    head.rotation.y = -body.rotation.y * 0.83;
+    head.rotation.z = -body.rotation.z * 0.85;
+    head.rotation.x = -0.095 + 0.058 * cos(t);
+    arms.forEach(({ arm, elbow, wrist, side }, j) => {
+      const phase = cycle + (side < 0 ? pi : 0);
+      const swing = sin(phase),
+        lag = sin(phase - 0.77),
+        flick = sin(phase - 1.63);
+      arm.rotation.set(
+        -1.417 * swing - 0.053,
+        -side * (0.787 - 0.079 * swing),
+        side * (0.405 - 0.216 * swing + 0.132 * cos(2 * phase)),
+        "YXZ",
+      );
+      elbow.rotation.set(
+        -0.185 + 0.49 * (swing - lag),
+        -side * 0.21,
+        side * (0.32 * cos(phase - 0.7) + 0.054),
+      );
+      wrist.rotation.set(
+        1.37 * (lag - flick),
+        side * 0.52 * cos(phase - 0.78),
+        side * 0.94 * sin(phase - 1.48),
+        "ZXY",
+      );
+      legs[j].rotation.x = -side * step * 1.1;
     });
   };
   return root;
@@ -2744,6 +3222,8 @@ function burst(o, c, n = 10) {
   }
 }
 function tick(dt) {
+  impact = Math.max(0, impact - dt * 3.6);
+  landing = Math.max(0, landing - dt * 4.5);
   speed = Math.min(31, 20 + distance * 0.014);
   distance += dt * speed;
   if (boost > 0 && boost <= dt) {
@@ -2751,6 +3231,10 @@ function tick(dt) {
       if (item.s - distance < speed * 0.75) item.hit = true;
   }
   boost = Math.max(0, boost - dt);
+  if (jumpTime > 0 && jumpTime <= dt / 0.83) {
+    impact = Math.max(impact, 0.48);
+    landing = 1;
+  }
   jumpTime = Math.max(0, jumpTime - dt / 0.83);
   air = 10.8 * jumpTime * (1 - jumpTime);
   x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 23));
@@ -2772,6 +3256,7 @@ function tick(dt) {
       if (kind === "block") {
         if (!boost && air < 1.24) return stop(true, "CAUGHT!");
         if (boost) {
+          impact = 0.68;
           burst(o, red);
           item.hit = true;
         }
@@ -2789,6 +3274,7 @@ function tick(dt) {
           // An optional second ball on the straight after the next corner.
           add("orb", Math.floor(rnd() * 3) - 1, s + 107, founderMask);
         }
+        impact = 1;
         boost = 10;
         tone(225, 0.61);
         burst(o, 0xff5522, 32);
@@ -2811,6 +3297,7 @@ function tick(dt) {
   for (let o of [...effects]) {
     o.position.addScaledVector(o.v, dt);
     o.v.y -= 12 * dt;
+    o.scale.multiplyScalar(Math.max(0, 1 - dt * 2));
     o.rotation.z += dt * 7;
     if ((o.life -= dt) < 0) {
       o.removeFromParent();
@@ -2830,7 +3317,7 @@ function tick(dt) {
 function resize() {
   cam.aspect = innerWidth / innerHeight;
   const ratio = Math.min(
-    Math.max(1.35, devicePixelRatio),
+    Math.max(1.5, devicePixelRatio),
     2,
     Math.sqrt(3600000 / (innerWidth * innerHeight)),
   );
@@ -2862,12 +3349,13 @@ mistMaterial.onBeforeCompile = (shader) => {
 const mist = new T.InstancedMesh(
   new T.SphereGeometry(0.5, 10, 8),
   mistMaterial,
-  32,
+  42,
 );
-const opacity = new T.InstancedBufferAttribute(new Float32Array(32), 1);
+const opacity = new T.InstancedBufferAttribute(new Float32Array(42), 1);
 mist.geometry.setAttribute("fade", opacity);
 mist.frustumCulled = false;
 scene.add(mist);
+const airShadow = shade(scene, 1.8);
 const puff = new T.Object3D();
 function followerJump(z) {
   const delta = Math.abs(((distance - z) % period) - 62);
@@ -2892,7 +3380,7 @@ function frame(now) {
   lastWidth = innerWidth;
   lastHeight = innerHeight;
   lastStill = mode;
-  const dt = Math.min(0.05, (now - then) / 1000);
+  const dt = Math.min(0.09, (now - then) / 1000);
   then = now;
   let home = mode === "home";
   if (mode === "run" || home) time += dt;
@@ -2904,13 +3392,25 @@ function frame(now) {
   const runner = boost ? activeForm : cast[choice],
     rum = runner === founder,
     human = isHuman(),
-    t = home ? time * 3.2 : time * 11 + distance * 0.24;
+    // Hold character poses between drawings. Steering, camera and physics
+    // continue at display rate, including during lane changes and jumps.
+    drawing = Math.floor(time * 24) / 24,
+    t = home
+      ? drawing * 3.2
+      : drawing * 11 + (distance - (time - drawing) * speed) * 0.24;
   for (let a of [...models, monster, pilot]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
   const shadow = runner.children.at(-1);
   shadow.visible = air === 0;
-  runner.rotation.x = -air * 0.084;
+  airShadow.visible =
+    !home && air > 0 && Math.abs((distance % period) - 62) > 2;
+  airShadow.position.x = x;
+  airShadow.scale.set(2.24 - air * 0.22, 1.6 - air * 0.17, 1);
+  const lean = home ? 0 : Math.max(-1, Math.min(1, lane * 2.68 - x));
+  runner.rotation.z = lean * 0.17;
+  runner.rotation.x = home ? 0 : 0.065 + air * 0.13 * (jumpTime - 0.53);
+
   runner.rotation.y = home ? -0.1 : pi + (lane * 2.68 - x) * 0.17;
   runner.scale.setScalar(
     home
@@ -2918,24 +3418,41 @@ function frame(now) {
         ? 1.09
         : 1.16
       : rum
-        ? 1.25
+        ? 1.42
         : runner === ape
-          ? 0.75
-          : 0.89,
+          ? 0.91
+          : human
+            ? 0.89
+            : runner === cart
+              ? 1.12
+              : 1.06,
   );
-  runner.pose(t, !home);
+  if (!home) {
+    const squash = 0.095 * landing * sin(pi * landing);
+    runner.scale.y *= 1 - squash;
+    runner.scale.x *= 1 + squash * 0.55;
+  }
+  runner.pose(runner === ape ? time * 11 + distance * 0.24 : t, !home);
+  if (!home && human && air > 0) {
+    const body = runner.children[0],
+      tuck = air / 2.7;
+    body.children[2].rotation.x = -1.7 * tuck;
+    body.children[3].rotation.x = -1.23 * tuck;
+    body.children[4].rotation.x = 1.07 * tuck;
+    body.children[5].rotation.x = 0.83 * tuck;
+  }
   if (!rum && !home) {
     let enemy = human ? monster : pilot;
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
-    enemy.scale.setScalar(human ? 1.04 : 0.67);
+    enemy.scale.setScalar(human ? 1.17 : 0.67);
     enemy.position.set(
       x * 0.52 + (x > 1 ? -1 : 1) * 1.94,
       human ? followerJump(3.25) : 0.42 + 0.18 * sin(time * 5),
       human ? 3.25 : 3.05,
     );
-    enemy.rotation.x = human ? 0 : -0.51;
+    enemy.rotation.x = human ? 0.04 : -0.51;
   }
   army.forEach((a, j) => {
     a.visible = rum;
@@ -2947,18 +3464,34 @@ function frame(now) {
       1.87 + row * 1.48,
     );
     a.rotation.y = pi;
-    a.scale.setScalar(0.85);
+    a.scale.setScalar(0.98);
     a.children[0].children
       .slice(2, 6)
       .forEach((l, i) => (l.rotation.x = sin(t + j) * [1, -1, -1, 1][i]));
   });
   drawArmy(rum);
   mist.count = rum ? 32 : !home && !human ? 14 : 0;
+  const cloudStart = mist.count;
+  if (!home && landing > 0) mist.count += 10;
   mist.visible = mist.count > 0;
   for (let j = 0; j < mist.count; j++) {
     const o = puff;
     let f = (time * (rum ? 1.8 : 3.65) + j * 0.213) % 1,
       s = j % 2 ? 1 : -1;
+    if (j >= cloudStart) {
+      const u = 1 - landing,
+        angle = (2 * pi * (j - cloudStart)) / 10;
+      o.position.set(
+        x + cos(angle) * (0.32 + 1.32 * u),
+        0.066 + u * 0.22,
+        sin(angle) * (0.36 + u * 0.67) + u * 0.99,
+      );
+      o.scale.setScalar(0.16 + u * 0.41);
+      opacity.setX(j, landing * 0.82);
+      o.updateMatrix();
+      mist.setMatrixAt(j, o.matrix);
+      continue;
+    }
     if (rum) {
       let a = army[j % 8];
       o.position.set(
@@ -2986,16 +3519,22 @@ function frame(now) {
   let narrow = cam.aspect < 0.85;
   if (home) lineup(runner, cam.aspect < 1.08);
 
+  if (mode === "run")
+    wideShot += ((rum ? 1 : 0) - wideShot) * (1 - Math.exp(-dt * 10));
   cam.position.set(
     home ? 0 : x * (narrow ? 0.64 : 0.29),
-    home ? 2.59 : (rum ? 11.7 : 6.94) + air * 0.31,
-    home ? 8.54 : rum ? 14.25 : 9.45,
+    home ? 2.59 : 6.94 + 4.76 * wideShot + air * 0.31,
+    home ? 8.54 : 9.45 + 4.8 * wideShot,
   );
-  cam.rotation.x = home ? -0.116 : rum ? -0.589 : -0.428;
+  cam.rotation.x = home ? -0.116 : -0.428 - 0.161 * wideShot;
   cam.fov = home ? 49 : narrow ? 67 : 54;
   cam.updateProjectionMatrix();
   $("picker").hidden = !home && mode !== "lost";
-  renderer.render(scene, cam);
+  printFrame(
+    time,
+    home ? 0.22 : Math.min(1, speed / 32 + air * 0.12),
+    home ? 0 : impact,
+  );
 }
 requestAnimationFrame(frame);
 </script>

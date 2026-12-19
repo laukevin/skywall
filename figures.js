@@ -68,8 +68,8 @@ function makeFigure(id) {
     orb(eye, ink, 0, 0, 0, 0.296, 0.339, 0.104, 28);
     orb(eye, iris, 0, -0.043, 0.022, 0.237, 0.211, 0.082, 22);
     orb(eye, 0x281827, 0, 0.008, 0.042, 0.209, 0.217, 0.066, 20);
-    orb(eye, 0xffffff, -0.047, 0.057, 0.073, 0.081, 0.084, 0.032);
-    orb(eye, 0xfffaf6, 0.053, 0.026, 0.075, 0.04, 0.04, 0.014);
+    orb(eye, 0xffffff, -0.047, 0.057, 0.073, 0.095, 0.097, 0.038);
+    orb(eye, 0xfffaf6, 0.053, 0.026, 0.075, 0.052, 0.052, 0.02);
     orb(
       eye,
       0xff786e,
@@ -92,6 +92,27 @@ function makeFigure(id) {
       0.047,
       20,
     ).rotation.z = s * (id === 1 ? 0.39 : id === 2 ? -0.11 : 0.18);
+    line(
+      eye,
+      ink,
+      0.016,
+      [-s * 0.126, 0.076, 0.025],
+      [0, 0.164, 0.012],
+      [s * 0.128, 0.098, 0.024],
+      [s * 0.161, 0.072, 0.009],
+    );
+    for (let j = 0; j < 3; j++)
+      orb(
+        eye,
+        0xe66359,
+        s * (0.109 + j * 0.041),
+        -0.175,
+        0.017,
+        0.012,
+        0.043,
+        0.011,
+        8,
+      ).rotation.z = -0.31;
     if (id === 2)
       line(
         eye,
@@ -124,6 +145,66 @@ function makeFigure(id) {
         20,
       ).rotation.z = -s * 0.16;
     }
+  }
+  // Layered locks follow the back of the skull. Short highlights break up
+  // the silhouette without adding separate draw calls to the chase view.
+  const glint = [0xffed9c, 0x534050, 0x59404a, 0xf3d68e][id];
+  for (let i = -4; i <= 4; i++) {
+    const a = i * 0.267,
+      X = sin(a),
+      Z = -cos(a);
+    const lockGroup = group(head, X * 0.755, 0.1, Z * 0.72 - 0.13);
+    lockGroup.rotation.y = -a;
+    const len = [1.39, 1.25, 1.92, 1.17][id] + cos(i * 2.2) * 0.075;
+    const y = id === 2 ? -0.31 : 0.022;
+    const tuft = orb(
+      lockGroup,
+      i % 2 ? base : lock,
+      0,
+      y,
+      0,
+      0.388,
+      len,
+      0.37,
+      18,
+    );
+    tuft.rotation.z = 0.11 * sin(i * 0.7 + id);
+    if (id === 1 || id === 3) {
+      spike(
+        lockGroup,
+        i % 2 ? base : lock,
+        0.038,
+        y - len * 0.38,
+        -0.006,
+        0.283,
+        0.419,
+        0.289,
+      ).rotation.z = pi + 0.19;
+    }
+    const start = id === 2 ? 0.22 : 0.31;
+    orb(
+      lockGroup,
+      glint,
+      0.006,
+      start + cos(i) * 0.044,
+      -0.163,
+      0.067,
+      0.144,
+      0.028,
+      10,
+    ).rotation.z = 0.44;
+    if (i % 2 === 0)
+      orb(
+        lockGroup,
+        glint,
+        0.072,
+        start - 0.022,
+        -0.165,
+        0.037,
+        0.082,
+        0.021,
+        10,
+      ).rotation.z = 0.42;
   }
   const smile = id === 1 || id >= 2 ? -0.017 : 0.047;
   line(
@@ -334,6 +415,55 @@ function makeFigure(id) {
   );
   orb(trunk, trim, 0, 0.883, -0.429, 0.479, 0.196, 0.11);
   orb(trunk, brass, 0, 0.825, -0.484, 0.09, 0.09, 0.039);
+  for (const s of [-1, 1]) {
+    const strap = 0x4d3030;
+    line(
+      trunk,
+      strap,
+      0.034,
+      [s * 0.229, 1.064, -0.231],
+      [s * 0.283, 0.983, 0.165],
+      [s * 0.154, 0.705, 0.318],
+      [s * 0.17, 0.504, 0.247],
+    );
+    box(trunk, brass, s * 0.192, 0.792, 0.314, 0.095, 0.086, 0.025).rotation.z =
+      -s * 0.39;
+    box(trunk, strap, s * 0.192, 0.792, 0.333, 0.056, 0.038, 0.017).rotation.z =
+      -s * 0.39;
+    box(trunk, strap, s * 0.186, 0.761, -0.439, 0.049, 0.379, 0.069);
+    box(trunk, brass, s * 0.186, 0.693, -0.479, 0.079, 0.066, 0.022);
+    if (id < 2) {
+      const pod = group(trunk, s * 0.415, 0.486, -0.188);
+      pod.rotation.x = -0.3;
+      box(pod, 0x323448, 0, 0, 0, 0.214, 0.264, 0.594);
+      box(pod, 0x99aabc, 0, 0.045, 0, 0.22, 0.098, 0.62);
+      for (let y of [-0.06, 0.037])
+        box(pod, 0xcddbe1, 0, y, -0.307, 0.137, 0.039, 0.024);
+      line(
+        trunk,
+        ink,
+        0.019,
+        [s * 0.365, 0.572, -0.371],
+        [s * 0.343, 0.389, -0.422],
+        [s * 0.217, 0.523, -0.296],
+      );
+    }
+  }
+  if (id < 2) {
+    box(trunk, 0x253247, 0, 0.795, -0.494, 0.256, 0.276, 0.022);
+    for (let s of [-1, 1])
+      for (let j = 0; j < 3; j++)
+        box(
+          trunk,
+          s > 0 ? 0xfff7ed : 0x72bbff,
+          s * 0.053,
+          0.866 - j * 0.062,
+          -0.516,
+          0.12 - j * 0.012,
+          0.032,
+          0.019,
+        ).rotation.z = s * 0.55;
+  }
   let legs = [],
     arms = [];
   for (let s of [-1, 1]) {
@@ -345,6 +475,11 @@ function makeFigure(id) {
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
     orb(arm, trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
     orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
+    orb(leg, ink, 0, -0.436, 0.064, 0.336, 0.086, 0.454, 14);
+    box(leg, brass, s * 0.139, -0.24, 0.087, 0.056, 0.068, 0.089);
+    orb(arm, boots, 0, -0.368, 0.022, 0.284, 0.074, 0.294);
+    orb(arm, 0x3b3943, s * 0.132, -0.139, 0.046, 0.057, 0.192, 0.181);
+    orb(arm, brass, s * 0.163, -0.139, 0.046, 0.032, 0.08, 0.08);
     arm.rotation.z = s * 0.325;
     legs.push(bake(leg));
     arms.push(bake(arm));
@@ -354,13 +489,14 @@ function makeFigure(id) {
   root.pose = (t, run) => {
     const f = sin(t);
     body.position.y = run ? 0.137 * Math.abs(f) : 0.016 * (1 + f);
-    body.rotation.z = 0.026 * f;
+    body.rotation.z = (run ? 0.073 : 0.026) * f;
+    body.rotation.y = run ? 0.13 * f : 0;
     head.rotation.y = 0.082 * f;
     head.rotation.x = run ? 0.042 * cos(t * 2) : 0.044 * sin(t * 0.51);
     arms.forEach((arm, j) => {
       const swing = (j ? 1 : -1) * f;
-      arm.rotation.x = -0.313 - swing * (run ? 0.971 : 0.15);
-      legs[j].rotation.x = swing * (run ? 0.955 : 0.052);
+      arm.rotation.x = -0.313 - swing * (run ? 1.19 : 0.15);
+      legs[j].rotation.x = swing * (run ? 1.07 : 0.052);
     });
   };
   return root;
@@ -404,7 +540,7 @@ function cartRunner() {
   const root = group(),
     body = group(root),
     torso = group(body),
-    head = cartHead(group(body, 0, 1.29, 0.858)),
+    head = cartHead(group(body, 0, 1.455, 1.065)),
     legs = [];
   ball(torso, 0xd99668, 0, 0.895, 0, 1.131, 0.937, 2.08);
   ball(torso, 0xba794e, 0, 0.93, -0.557, 1.241, 0.905, 1.137);
@@ -433,12 +569,70 @@ function cartRunner() {
     }
   }
   box(torso, 0x80402c, 0, 1.392, -0.151, 1.22, 0.209, 1.174);
-  ball(torso, 0x507a73, 0, 1.604, -0.317, 1.422, 0.439, 0.506);
+  // Cart Titan's harness and gun carriage. It pitches with each stride.
+  const carriage = group(body, 0, 1.47, -0.18);
+  const steel = 0x50505a,
+    plate = 0x777880,
+    edge = 0x242129;
+  function barrel(z, r, length, color) {
+    mesh(
+      carriage,
+      new T.CylinderGeometry(r, r, length, 16),
+      color,
+      0,
+      0.654,
+      z,
+      1,
+      1,
+      1,
+    ).rotation.x = pi / 2;
+  }
+  box(carriage, edge, 0, 0.092, 0, 1.414, 0.174, 1.28);
+  box(carriage, plate, 0, 0.408, 0, 1.182, 0.606, 0.98);
+  box(carriage, steel, 0, 0.771, 0.031, 0.892, 0.382, 1.122);
+  for (const s of [-1, 1]) {
+    box(carriage, steel, s * 0.629, 0.493, -0.06, 0.342, 0.688, 0.899);
+    box(carriage, plate, s * 0.629, 0.871, -0.082, 0.388, 0.122, 0.918);
+    box(carriage, edge, s * 0.629, 0.648, -0.516, 0.226, 0.101, 0.035);
+    for (let k of [-1, 1]) {
+      box(
+        carriage,
+        edge,
+        s * 0.836,
+        0.538,
+        k * 0.292 - 0.07,
+        0.043,
+        0.688,
+        0.048,
+      );
+      ball(
+        carriage,
+        0xb4b0a3,
+        s * 0.629,
+        0.294,
+        k * 0.467 - 0.058,
+        0.07,
+        0.07,
+        0.07,
+      );
+    }
+    box(carriage, edge, s * 0.341, 0.44, -0.512, 0.071, 0.46, 0.066);
+  }
+  barrel(0.723, 0.236, 0.664, edge);
+  barrel(1.672, 0.123, 1.648, steel);
+  for (const z of [1.09, 1.21, 2.177, 2.42]) barrel(z, 0.154, 0.076, edge);
+  barrel(2.513, 0.179, 0.172, plate);
+  barrel(2.605, 0.125, 0.02, 0x14151b);
+  bake(carriage);
+  carriage.scale.setScalar(0.84);
+
   bake(torso);
   root.pose = (t, run) => {
     const f = sin(t);
     body.position.y = 0.03 + Math.abs(f) * (run ? 0.153 : 0.034);
-    head.rotation.x = 0.07 * cos(t);
+    head.rotation.x = 0.12 * cos(t);
+    carriage.rotation.x = 0.061 * cos(2 * t);
+    carriage.rotation.z = 0.053 * f;
     head.rotation.y = 0.087 * f;
     for (const [leg, phase] of legs)
       leg.rotation.x = phase * f * (run ? 0.801 : 0.103);

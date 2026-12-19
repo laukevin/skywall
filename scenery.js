@@ -142,7 +142,7 @@ function makeScenery() {
     }
     // Hazard markings line only the two real edges of the gap.
     function gap(tile) {
-      for (let z of [-4, -16]) box(tile, 0x805148, 0, -6.12, z, 10, 12, 8);
+      for (let z of [-4, -16]) box(tile, 0x241b20, 0, -6.12, z, 10, 12, 8);
       for (let z of [-7.78, -12.22]) {
         box(tile, 0x4a3136, 0, 0, z, 9, 0.078, 0.48);
         for (let i = -6; i <= 6; i++)

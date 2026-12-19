@@ -320,6 +320,45 @@
         bottom: 4%;
       }
     }
+
+    body {
+      --ink: #121116;
+      --gold: #ffdd88;
+      background: #faf7ed;
+    }
+    body #go {
+      background: linear-gradient(#ffe367, #ffb430);
+      color: #211928;
+      box-shadow:
+        inset 0 -5px #e27921,
+        0 4px #181526;
+      border-radius: 14px;
+    }
+    body h1 span {
+      color: #ffcf36;
+      text-shadow:
+        0 0.065em #eb672a,
+        0 0.13em var(--ink),
+        0 0.16em var(--ink);
+    }
+    body :is(#picker button, #name, #map, .stat, nav button, #power) {
+      border-radius: 14px;
+      background: #1d2236;
+    }
+    body .stat svg {
+      filter: none;
+    }
+    @media (max-width: 620px) {
+      nav {
+        flex-direction: column;
+      }
+      .studio nav {
+        flex-direction: row;
+      }
+      .studio h1 {
+        top: 9%;
+      }
+    }
   </style>
   <header>
     <div class="stat">
@@ -386,5 +425,6 @@
   <script src="figures.js"></script>
   <script src="grin.js"></script>
   <script src="bend.js"></script>
+  <script src="ink.js"></script>
   <script src="game.js"></script>
 </html>
