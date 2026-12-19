@@ -173,23 +173,6 @@
       margin-left: 0.6em;
       vertical-align: 0.08em;
     }
-    #hint {
-      margin-top: 2.2vh;
-      text-shadow:
-        0 2px 3px #132032,
-        0 0 6px #132032;
-      font-size: clamp(14px, 2vh, 22px);
-    }
-    kbd {
-      background: #fffae7;
-      border: 2px solid var(--ink);
-      box-shadow: 0 2px var(--ink);
-      border-radius: 7px;
-      color: var(--ink);
-      text-shadow: none;
-      padding: 0 6px;
-      font: bold 1.15em sans-serif;
-    }
     #power {
       position: absolute;
       top: 11%;
@@ -224,16 +207,6 @@
         top: 23%;
       }
     }
-    @media (pointer: coarse) {
-      #hint {
-        font-size: 0;
-      }
-      #hint:after {
-        content: "Swipe to steer · Swipe up to jump";
-        font-size: 17px;
-      }
-    }
-
     #picker {
       display: flex;
       justify-content: center;
@@ -262,28 +235,9 @@
       color: #ffd147;
     }
     footer {
-      bottom: 2.5%;
+      bottom: 6%;
     }
 
-    #cue {
-      position: absolute;
-      top: 21%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #142238ed;
-      border-radius: 12px;
-      color: white;
-      padding: 0.4em 0.9em;
-      font-size: clamp(15px, 2.6vh, 28px);
-      white-space: nowrap;
-      box-shadow: 0 3px #101b2d;
-      letter-spacing: 0.05em;
-    }
-    #cue.action {
-      background: #ffca39;
-      color: #192438;
-      border: 3px solid #192438;
-    }
     @media (max-width: 600px) {
       #power {
         top: 15%;
@@ -328,9 +282,6 @@
         0 2px #162358;
       text-shadow: 0 1px 2px #15214c99;
     }
-    .studio #hint {
-      text-shadow: 0 1px 2px #19274988;
-    }
     .studio #picker {
       margin-bottom: 1.6vh;
     }
@@ -359,9 +310,6 @@
       }
     }
     @media (max-height: 560px) {
-      #hint {
-        display: none;
-      }
       .studio #map {
         top: 19%;
       }
@@ -429,12 +377,9 @@
         <button id="next" aria-label="Next runner">❯</button>
       </div>
       <button id="go">START RUN</button>
-      <div id="hint">
-        <kbd>←</kbd> <kbd>→</kbd> Move / turn &nbsp; <kbd>↑</kbd> Jump
-      </div>
     </footer>
   </section>
-  <div id="cue" hidden></div>
+
   <div id="power" hidden></div>
   <script src="three.min.js"></script>
   <script src="scenery.js"></script>

@@ -620,7 +620,7 @@ function lightScene(home) {
   edge.intensity = home ? 2.75 : 1.12;
   hemi.intensity = home ? 1.38 : 1.78;
 }
-const order = [3, 4, 7, 6, 5, 0, 1, 2];
+const order = [0, 1, 2, 3, 4];
 renderer.domElement.addEventListener("click", (e) => {
   if (mode !== "home" || cam.aspect < 1.08) return;
   const dx = e.clientX - innerWidth * 0.5,
@@ -700,9 +700,9 @@ let objects = [],
   committed = false,
   orbLoop = 0;
 function isHuman() {
-  return choice >= 3 && (!boost || choice === 5);
+  return !boost && cast[choice] !== attack;
 }
-function add(kind, l, s) {
+function add(kind, l, s, pickup = orbs[choice]) {
   let o;
   if (kind === "target") {
     o = group();
@@ -717,7 +717,7 @@ function add(kind, l, s) {
     foe.pose(0, false);
     o.add(kid, foe);
   } else {
-    o = (kind === "block" ? block : orbs[choice]).clone();
+    o = (kind === "block" ? block : pickup).clone();
     scene.add(o);
   }
   o.position.set(l * 2.68, 0, -s);
@@ -734,29 +734,6 @@ function turnDue() {
 function inTurnWindow() {
   const remaining = turnDue();
   return remaining > 0 && remaining <= 23;
-}
-function cue() {
-  const local = distance % period,
-    gap = 62 - local,
-    bar = 23 - local;
-  let label = "",
-    action = false;
-  if (inTurnWindow()) {
-    const right = direction(turnIndex) > 0;
-    label = committed ? "✓ TURN" : right ? "TURN RIGHT  →" : "←  TURN LEFT";
-    action = !committed;
-  } else if (gap > 0 && gap < speed * 1.05) {
-    label = gap < speed * 0.61 ? "↑  JUMP NOW" : "GAP AHEAD";
-    action = true;
-  } else if (bar > 0 && bar < speed * 0.94 && !boost) {
-    label = bar < speed * 0.62 ? "↑  JUMP NOW" : "BARRICADE";
-    action = true;
-  } else if (distance < 9 || local < 9) {
-    label = isHuman() ? "DODGE TITANS" : "COLLECT PEOPLE";
-  }
-  $("cue").hidden = !label || mode !== "run";
-  if ($("cue").textContent !== label) $("cue").textContent = label;
-  $("cue").classList.toggle("action", action);
 }
 let mode = "home",
   lane = 0,
@@ -833,6 +810,7 @@ function start() {
       orbLoop =
         0;
     committed = false;
+    activeForm = null;
     next = 11;
     while (next < 78) row();
   }
@@ -842,7 +820,6 @@ function start() {
   tone(520);
 }
 function stop(lost, reason = "CAUGHT!") {
-  $("cue").hidden = true;
   mode = lost ? "lost" : "paused";
   $("pause").hidden = true;
   $("menu").hidden = false;
@@ -1244,57 +1221,43 @@ let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
   attack = actor("attack", 0xc98055, 0xde9066);
 
 const armin = makeFigure(0),
-  captain = makeFigure(2),
-  pieck = makeFigure(3),
-  zeke = makeFigure(4),
-  cart = cartRunner();
-for (const c of [armin, captain, pieck, zeke]) shade(c, 1.75);
+  pieck = makeFigure(2),
+  zeke = makeFigure(3),
+  cart = cartRunner(),
+  founder = makeFounder();
+for (const c of [armin, pieck, zeke, colossus, attack, ape]) shade(c, 1.75);
 const cartMask = mask.clone(),
   beastMask = mask.clone(),
-  rageMask = mask.clone(),
-  attackMask = mask.clone();
-for (let orb of [rageMask, attackMask, cartMask, beastMask])
+  attackMask = mask.clone(),
+  founderMask = mask.clone();
+for (let orb of [cartMask, beastMask, attackMask, founderMask])
   orb.children[0].removeFromParent();
 cartHead(group(cartMask, 0, 1.36, 0));
 beastHead(group(beastMask, 0, 1.36, 0));
-face(group(rageMask, 0, 1.36, 0), "pilot", 0x593b76);
 titanFace(group(attackMask, 0, 1.36, 0), "attack");
-const cast = [colossus, attack, ape, hero, armin, captain, pieck, zeke],
-  names = [
-    "Colossal Titan",
-    "Attack form",
-    "Beast Titan",
-    "Eren",
-    "Armin",
-    "Captain Iris",
-    "Pieck",
-    "Zeke",
-  ];
-const orbs = [
-  mask,
-  mask,
-  mask,
-  attackMask,
-  mask,
-  rageMask,
-  cartMask,
-  beastMask,
-];
-const forms = [colossus, attack, ape, attack, colossus, captain, cart, ape];
+const relic = founder.clone();
+relic.scale.setScalar(0.438);
+relic.position.y = 0.61;
+relic.rotation.y = -0.93;
+relic.children.at(-1).visible = false;
+founderMask.add(relic);
+founderMask.children[0].material = new T.MeshBasicMaterial({ color: 0xff521f });
+const cast = [hero, armin, zeke, pieck, attack];
+const names = ["Eren", "Armin", "Zeke", "Pieck", "Attack Titan"];
+const orbs = [attackMask, mask, beastMask, cartMask, founderMask];
+const forms = [attack, colossus, ape, cart, founder];
 const powers = [
-  "RUMBLING",
-  "RUMBLING",
-  "RUMBLING",
-  "ATTACK FORM",
+  "ATTACK TITAN",
   "COLOSSAL TITAN",
-  "RAGE",
-  "CART TITAN",
   "BEAST TITAN",
+  "CART TITAN",
+  "FOUNDING TITAN",
 ];
-let choice = 7;
+const models = [...new Set([...cast, ...forms])];
+for (const c of models) vinyl(c);
+let choice = 4,
+  activeForm = null;
 select(0);
-for (let c of cast.slice(0, 3)) shade(c, 1.7);
-for (const c of cast) vinyl(c);
 let army = Array.from({ length: 8 }, () => colossus.clone());
 // All eight runners share one draw per moving part. The source rigs supply
 // bone transforms without being submitted separately to the renderer.
@@ -1339,16 +1302,7 @@ function select(d) {
   choice = order[(order.indexOf(choice) + d + order.length) % order.length];
   clear();
 
-  $("map").textContent = [
-    "OUTER WALL",
-    "OUTER WALL",
-    "OUTER WALL",
-    "EREN → ATTACK FORM",
-    "ARMIN → COLOSSAL TITAN",
-    "IRIS → RAGE MODE",
-    "PIECK → CART TITAN",
-    "ZEKE → BEAST TITAN",
-  ][choice];
+  $("map").textContent = names[choice].toUpperCase() + " → " + powers[choice];
   $("name").textContent = names[choice];
 }
 $("next").onclick = () => select(1);
@@ -1394,12 +1348,19 @@ function tick(dt) {
           item.hit = true;
         }
       } else if (kind === "target") {
-        if (isHuman() && !boost) return stop(true, "CAUGHT!");
+        if (isHuman()) return stop(true, "CAUGHT!");
         saved++;
         tone(760 + (saved % 5) * 97);
-        burst(o, boost && isHuman() ? red : gold);
+        burst(o, gold);
         item.hit = true;
       } else {
+        // Only the Attack Titan can take the second step into the Rumbling.
+        const current = boost ? activeForm : cast[choice];
+        activeForm = current === attack ? founder : forms[choice];
+        if (activeForm === attack) {
+          // An optional second ball on the straight after the next corner.
+          add("orb", Math.floor(rnd() * 3) - 1, s + 107, founderMask);
+        }
         boost = 10;
         tone(225, 0.61);
         burst(o, 0xff5522, 32);
@@ -1432,12 +1393,11 @@ function tick(dt) {
   const metres = Math.floor(distance) + " m";
   if ($("dist").textContent !== metres) $("dist").textContent = metres;
   $("power").hidden = !boost;
-  const text = powers[choice];
+  const text = activeForm === founder ? "FOUNDING TITAN" : powers[choice];
   if (boost) {
     const label = text + "  •  " + Math.ceil(boost) + "s";
     if ($("power").textContent !== label) $("power").textContent = label;
   }
-  cue();
 }
 function resize() {
   cam.aspect = innerWidth / innerHeight;
@@ -1513,11 +1473,11 @@ function frame(now) {
     const steps = Math.ceil(dt * 60);
     for (let i = 0; i < steps && mode === "run"; i++) tick(dt / steps);
   }
-  let rum = boost > 0 && choice !== 5,
+  const runner = boost ? activeForm : cast[choice],
+    rum = runner === founder,
     human = isHuman(),
-    runner = rum ? forms[choice] : cast[choice],
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
-  for (let a of [...cast, monster, pilot, cart]) a.visible = false;
+  for (let a of [...models, monster, pilot]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
   const shadow = runner.children.at(-1);
@@ -1530,7 +1490,7 @@ function frame(now) {
         ? 1.09
         : 1.16
       : rum
-        ? 1.18
+        ? 1.25
         : runner === ape
           ? 0.75
           : 0.89,
@@ -1565,28 +1525,13 @@ function frame(now) {
       .forEach((l, i) => (l.rotation.x = sin(t + j) * [1, -1, -1, 1][i]));
   });
   drawArmy(rum);
-  const steam = home && runner === colossus,
-    rage = choice === 5 && boost > 0;
-  mist.material.color.setHex(rage ? 0xff4518 : 0xfff6e2);
-  mist.count = rage || steam || rum ? 32 : !home && !human ? 14 : 0;
+  mist.count = rum ? 32 : !home && !human ? 14 : 0;
   mist.visible = mist.count > 0;
   for (let j = 0; j < mist.count; j++) {
     const o = puff;
-    let f = (time * (steam ? 0.56 : rum ? 1.8 : 3.65) + j * 0.213) % 1,
+    let f = (time * (rum ? 1.8 : 3.65) + j * 0.213) % 1,
       s = j % 2 ? 1 : -1;
-    if (rage)
-      o.position.set(
-        x + s * (0.44 + 0.41 * f),
-        air + f * 2.51,
-        0.28 + 0.57 * cos(j),
-      );
-    else if (steam)
-      o.position.set(
-        s * (0.72 + f * 1.24 + 0.21 * sin(j)),
-        0.88 + f * 2.49 + 0.19 * sin(j * 17),
-        -0.4 + cos(j) * 0.4,
-      );
-    else if (rum) {
+    if (rum) {
       let a = army[j % 8];
       o.position.set(
         a.position.x + 0.47 * sin(j * 23),
@@ -1599,9 +1544,7 @@ function frame(now) {
         pilot.position.y - 0.04 - f * 0.61,
         pilot.position.z + 0.52 + f * 1.52,
       );
-    o.scale.setScalar(
-      (0.14 + f * 0.69) * (steam ? 1.28 : rum || rage ? 0.85 : 0.43),
-    );
+    o.scale.setScalar((0.14 + f * 0.69) * (rum ? 0.85 : 0.43));
     opacity.setX(j, (1 - f) * 0.83);
     o.updateMatrix();
     mist.setMatrixAt(j, o.matrix);

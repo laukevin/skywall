@@ -3,7 +3,6 @@ function makeFigure(id) {
   const [base, lock, coat, trim, iris, skinTone] = [
     [0xe19f33, 0xffd45c, 0x975329, 0xf2e2ba, 0x50baff, 0xffd4aa],
     [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0x46c3b2, 0xffc595],
-    [0x777eac, 0xd3d8ed, 0x2e3458, 0x4bcbec, 0x5aa9f8, 0xd9875e],
     [0x211b21, 0x38292c, 0xe2cfbf, 0xffffff, 0x69463f, 0xffcdaa],
     [0xb48a49, 0xe3bf72, 0xdfd3c0, 0xfff8ec, 0x70a0b2, 0xf2bd8d],
   ][id];
@@ -63,8 +62,6 @@ function makeFigure(id) {
   for (let s of [-1, 1]) {
     orb(head, skinTone, s * 0.862, -0.182, 0.042, 0.327, 0.418, 0.279, 20);
     orb(head, 0xe97a69, s * 0.916, -0.182, 0.141, 0.164, 0.23, 0.077);
-    if (id === 2)
-      orb(head, brass, s * 0.928, -0.351, 0.134, 0.106, 0.106, 0.106);
     let eye = group(head, s * 0.337, -0.151, 0.826);
     eye.rotation.y = s * 0.353;
     eye.rotation.x = 0.092;
@@ -86,7 +83,7 @@ function makeFigure(id) {
     ).rotation.y = s * 0.231;
     orb(
       eye,
-      id === 2 ? base : ink,
+      ink,
       s * 0.013,
       0.221,
       -0.004,
@@ -94,8 +91,8 @@ function makeFigure(id) {
       0.054,
       0.047,
       20,
-    ).rotation.z = s * (id === 1 ? 0.39 : id === 3 ? -0.11 : 0.18);
-    if (id === 3)
+    ).rotation.z = s * (id === 1 ? 0.39 : id === 2 ? -0.11 : 0.18);
+    if (id === 2)
       line(
         eye,
         ink,
@@ -109,7 +106,7 @@ function makeFigure(id) {
       0.224,
       0.324,
       0.331,
-      id === 3 ? 1.414 : 0.917,
+      id === 2 ? 1.414 : 0.917,
       0.381,
       s * 0.045,
     );
@@ -128,7 +125,7 @@ function makeFigure(id) {
       ).rotation.z = -s * 0.16;
     }
   }
-  const smile = id === 1 || id >= 3 ? -0.017 : 0.047;
+  const smile = id === 1 || id >= 2 ? -0.017 : 0.047;
   line(
     head,
     0x602734,
@@ -170,20 +167,6 @@ function makeFigure(id) {
         );
     strand(-0.056, 0.541, 0.696, 0.336, 1.063, 0.36, 0.18);
   } else if (id === 2) {
-    for (let i = -2; i <= 2; i++)
-      strand(
-        i * 0.228,
-        0.521 - 0.026 * i * i,
-        0.57 - 0.046 * i * i,
-        0.447,
-        0.853 - i * 0.056,
-        0.472,
-        -0.347,
-        i % 2 ? lock : 0xbac4e4,
-      );
-    orb(head, lock, 0.453, 0.749, -0.489, 0.811, 0.772, 0.811, 24);
-    orb(head, trim, 0.358, 0.632, -0.417, 0.768, 0.327, 0.78, 24);
-  } else if (id === 3) {
     // Long center-parted waves framing Pieck's cheeks.
     for (const s of [-1, 1]) {
       for (let j = 0; j < 3; j++) {
@@ -361,22 +344,8 @@ function makeFigure(id) {
     orb(leg, 0x9d5c39, 0, -0.24, 0, 0.342, 0.086, 0.346);
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
     orb(arm, trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
-    orb(
-      arm,
-      id === 2 ? boots : skinTone,
-      0,
-      -0.414,
-      0.039,
-      0.277,
-      0.286,
-      0.284,
-      18,
-    );
+    orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
     arm.rotation.z = s * 0.325;
-    if (id === 2) {
-      box(arm, brass, 0, -0.421, -0.151, 0.281, 0.086, 0.066);
-      box(arm, 0xbbeafe, 0, -0.421, -0.62, 0.134, 0.05, 0.919);
-    }
     legs.push(bake(leg));
     arms.push(bake(arm));
   }
@@ -475,6 +444,143 @@ function cartRunner() {
       leg.rotation.x = phase * f * (run ? 0.801 : 0.103);
   };
   shade(root, 2.1);
+  vinyl(root);
+  return root;
+}
+
+// The Founding Titan's alternating rib banks walk along an arched spine.
+function makeFounder() {
+  const root = group(),
+    spine = group(root),
+    ribs = [group(root), group(root)],
+    arms = [],
+    skull = group(root, 0, 1.49, 1.47);
+  const bone = 0xffefcf,
+    shadowBone = 0xbb8969,
+    hair = 0x251c2c;
+  function curve(p, c, r, points, segments = 12) {
+    const axis = new T.CatmullRomCurve3(points.map((v) => new T.Vector3(...v)));
+    const shape = new T.TubeGeometry(axis, segments, r, 8, false);
+    mesh(p, shape, c, 0, 0, 0, 1, 1, 1);
+  }
+  for (let j = 0; j < 14; j++) {
+    const u = j / 13,
+      z = 2.95 * u - 1.58,
+      y = 2.17 + 0.87 * sin(pi * (u + 0.055)) - 0.31 * u;
+    ball(spine, shadowBone, 0, y - 0.055, z, 0.296, 0.35, 0.387);
+    ball(spine, bone, 0, y + 0.031, z, 0.407, 0.27, 0.329);
+    spike(spine, bone, 0, y + 0.207, z, 0.172, 0.466, 0.207).rotation.x = -0.32;
+    for (const s of [-1, 1]) {
+      const w = s * (1.19 + 0.26 * sin(pi * u) - 0.3 * u);
+      if (j < 10) {
+        const bank = ribs[(j + (s > 0 ? 1 : 0)) % 2];
+        curve(bank, j % 2 ? 0xf8ddb9 : bone, 0.059, [
+          [0, y, z],
+          [w * 0.51, y - 0.124, z - 0.07],
+          [w * 0.87, y - 0.511, z - 0.092],
+          [w, 1.12, z - 0.061],
+          [w * 0.95, 0.093, z + 0.084],
+        ]);
+        spike(
+          bank,
+          bone,
+          w * 0.95,
+          0.097,
+          z + 0.084,
+          0.116,
+          0.194,
+          0.116,
+        ).rotation.z = pi;
+      } else {
+        curve(spine, bone, 0.05, [
+          [0, y, z],
+          [w * 0.49, y - 0.142, z],
+          [w * 0.61, y - 0.496, z],
+          [w * 0.34, y - 0.77, z],
+        ]);
+      }
+    }
+  }
+  for (let s of [-1, 1]) {
+    const arm = group(root, s * 0.57, 2.02, 1.021);
+    arms.push(arm);
+    ball(arm, bone, 0, 0, 0, 0.352, 0.422, 0.367);
+    curve(arm, bone, 0.066, [
+      [0, 0, 0],
+      [s * 0.521, -0.207, -0.128],
+      [s * 1.19, -0.327, -0.241],
+    ]);
+    curve(arm, shadowBone, 0.019, [
+      [0, 0.057, 0],
+      [s * 0.33, 0.067, -0.096],
+      [s * 1.19, -0.327, -0.241],
+    ]);
+    ball(arm, bone, s * 1.19, -0.327, -0.241, 0.19, 0.207, 0.202);
+    for (let k of [-1, 1])
+      curve(arm, bone, 0.037, [
+        [s * 1.19, -0.327, -0.241],
+        [s * (1.172 + k * 0.05), -0.934, -0.006],
+        [s * 1.062, -1.408, 0.253],
+      ]);
+    ball(arm, bone, s * 1.062, -1.452, 0.253, 0.206, 0.212, 0.137);
+    for (let j = -2; j <= 2; j++)
+      curve(
+        arm,
+        bone,
+        0.023,
+        [
+          [s * 1.062 + j * 0.041, -1.482, 0.253],
+          [s * 1.05 + j * 0.058, -1.674, 0.294],
+          [s * 1.013 + j * 0.05, -1.718, 0.367],
+        ],
+        5,
+      );
+    bake(arm);
+  }
+  const face = group(skull);
+  titanFace(face, "attack");
+  face.scale.setScalar(0.733);
+  const locks = group(skull);
+  for (let j = -5; j <= 5; j++) {
+    let a = j * 0.108;
+    curve(locks, j % 2 ? hair : 0x372939, 0.078, [
+      [a * 0.86, 0.34, -0.089],
+      [a, 0.044, -0.287],
+      [a, -0.645, -0.229],
+      [a * 1.077, -1.267 + 0.078 * cos(j), -0.465],
+    ]);
+  }
+  bake(locks);
+  bake(spine);
+  ribs.forEach(bake);
+  root.pose = (t) => {
+    const f = sin(t * 0.61);
+    spine.position.y = 0.036 * f;
+    skull.rotation.x = 0.14 + 0.124 * f;
+    skull.rotation.z = 0.063 * cos(0.47 * t);
+    ribs.forEach((r, i) => {
+      let phase = i * pi + t * 0.71;
+      r.position.z = 0.104 * sin(phase);
+      r.position.y = 0.143 * Math.max(0, cos(phase));
+      arms[i].rotation.x = 0.31 * sin(phase * 0.65 + i);
+    });
+  };
+  // A fine contour keeps the ivory ribs readable on sunlit stone.
+  const rim = new T.MeshBasicMaterial({ color: 0x593136, side: T.BackSide });
+  for (const section of [spine, ...ribs]) {
+    const shell = section.children[0].geometry.clone();
+    const { position, normal } = shell.attributes;
+    for (let i = 0; i < position.count; i++) {
+      position.setXYZ(
+        i,
+        position.getX(i) + 0.018 * normal.getX(i),
+        position.getY(i) + 0.018 * normal.getY(i),
+        position.getZ(i) + 0.018 * normal.getZ(i),
+      );
+    }
+    section.add(new T.Mesh(shell, rim));
+  }
+  shade(root, 3.15);
   vinyl(root);
   return root;
 }

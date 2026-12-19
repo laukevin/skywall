@@ -21,7 +21,13 @@ const { chromium } = require("playwright"),
       await p.evaluate(() => {
         muted = true;
         const results = [];
-        for (let c of [4, 5, 3, 2, 1, 0, 6, 7]) {
+        if (
+          document.querySelector("#cue,#hint") ||
+          names.join(",") !== "Eren,Armin,Zeke,Pieck,Attack Titan"
+        )
+          throw Error("unexpected UI");
+        const expected = [attack, colossus, ape, cart, founder];
+        for (let c of order) {
           choice = c;
           mode = "home";
           start();
@@ -47,19 +53,25 @@ const { chromium } = require("playwright"),
             if (boost > last) {
               picks.push(Math.floor(distance));
               frame(then);
-              if (
-                (c === 4 && !colossus.visible) ||
-                (c === 5 && !captain.visible) ||
-                (c === 3 && !attack.visible) ||
-                (c === 6 && !cart.visible) ||
-                (c === 7 && !ape.visible)
-              )
-                throw Error("wrong form");
+              const form = c === 0 && last > 0 ? founder : expected[c];
+              if (!form.visible || models.some((m) => m !== form && m.visible))
+                throw Error("wrong transformation " + c);
+              if (!army.every((a) => a.visible === (form === founder)))
+                throw Error("wrong army " + c);
+            }
+            if (!boost && last > 0) {
+              frame(then);
+              if (!cast[c].visible || army.some((a) => a.visible))
+                throw Error("unexpired power");
             }
             last = boost;
           }
           results.push([c, distance, saved, turnIndex, picks]);
-          if (mode !== "run" || turnIndex < 12 || picks.length < 3)
+          if (
+            mode !== "run" ||
+            turnIndex < 12 ||
+            picks.length < (c === 0 ? 6 : 3)
+          )
             throw Error(JSON.stringify(results));
         }
         for (const index of [0, 1]) {
@@ -92,7 +104,7 @@ const { chromium } = require("playwright"),
         }
         for (const d of [10, 23, 62, 102]) {
           mode = "home";
-          choice = 4;
+          choice = 1;
           start();
           distance = d - 0.2;
           if (d === 10) {

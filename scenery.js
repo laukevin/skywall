@@ -149,19 +149,6 @@ function makeScenery() {
           box(tile, gold, i * 0.69, 0.05, z, 0.36, 0.05, 0.46).rotation.y =
             0.29;
       }
-      for (let l of [-1, 0, 1])
-        for (let h of [0, 1])
-          for (let side of [-1, 1])
-            box(
-              tile,
-              0xffcb22,
-              l * 2.68 + side * 0.29,
-              0.018,
-              -6.74 + h * 0.85,
-              0.78,
-              0.036,
-              0.225,
-            ).rotation.y = -side * 0.61;
     }
     const palette = [0xe8c7aa, 0xe1bfa3, 0xf2d3af, 0xe8c3a2, 0xe8c8a8];
     for (let k = 0; k < 7; k++) {

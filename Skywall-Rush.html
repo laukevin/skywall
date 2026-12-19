@@ -173,23 +173,6 @@
       margin-left: 0.6em;
       vertical-align: 0.08em;
     }
-    #hint {
-      margin-top: 2.2vh;
-      text-shadow:
-        0 2px 3px #132032,
-        0 0 6px #132032;
-      font-size: clamp(14px, 2vh, 22px);
-    }
-    kbd {
-      background: #fffae7;
-      border: 2px solid var(--ink);
-      box-shadow: 0 2px var(--ink);
-      border-radius: 7px;
-      color: var(--ink);
-      text-shadow: none;
-      padding: 0 6px;
-      font: bold 1.15em sans-serif;
-    }
     #power {
       position: absolute;
       top: 11%;
@@ -224,16 +207,6 @@
         top: 23%;
       }
     }
-    @media (pointer: coarse) {
-      #hint {
-        font-size: 0;
-      }
-      #hint:after {
-        content: "Swipe to steer · Swipe up to jump";
-        font-size: 17px;
-      }
-    }
-
     #picker {
       display: flex;
       justify-content: center;
@@ -262,28 +235,9 @@
       color: #ffd147;
     }
     footer {
-      bottom: 2.5%;
+      bottom: 6%;
     }
 
-    #cue {
-      position: absolute;
-      top: 21%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #142238ed;
-      border-radius: 12px;
-      color: white;
-      padding: 0.4em 0.9em;
-      font-size: clamp(15px, 2.6vh, 28px);
-      white-space: nowrap;
-      box-shadow: 0 3px #101b2d;
-      letter-spacing: 0.05em;
-    }
-    #cue.action {
-      background: #ffca39;
-      color: #192438;
-      border: 3px solid #192438;
-    }
     @media (max-width: 600px) {
       #power {
         top: 15%;
@@ -328,9 +282,6 @@
         0 2px #162358;
       text-shadow: 0 1px 2px #15214c99;
     }
-    .studio #hint {
-      text-shadow: 0 1px 2px #19274988;
-    }
     .studio #picker {
       margin-bottom: 1.6vh;
     }
@@ -359,9 +310,6 @@
       }
     }
     @media (max-height: 560px) {
-      #hint {
-        display: none;
-      }
       .studio #map {
         top: 19%;
       }
@@ -429,12 +377,9 @@
         <button id="next" aria-label="Next runner">❯</button>
       </div>
       <button id="go">START RUN</button>
-      <div id="hint">
-        <kbd>←</kbd> <kbd>→</kbd> Move / turn &nbsp; <kbd>↑</kbd> Jump
-      </div>
     </footer>
   </section>
-  <div id="cue" hidden></div>
+
   <div id="power" hidden></div>
   <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -595,19 +540,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           box(tile, gold, i * 0.69, 0.05, z, 0.36, 0.05, 0.46).rotation.y =
             0.29;
       }
-      for (let l of [-1, 0, 1])
-        for (let h of [0, 1])
-          for (let side of [-1, 1])
-            box(
-              tile,
-              0xffcb22,
-              l * 2.68 + side * 0.29,
-              0.018,
-              -6.74 + h * 0.85,
-              0.78,
-              0.036,
-              0.225,
-            ).rotation.y = -side * 0.61;
     }
     const palette = [0xe8c7aa, 0xe1bfa3, 0xf2d3af, 0xe8c3a2, 0xe8c8a8];
     for (let k = 0; k < 7; k++) {
@@ -697,7 +629,6 @@ function makeFigure(id) {
   const [base, lock, coat, trim, iris, skinTone] = [
     [0xe19f33, 0xffd45c, 0x975329, 0xf2e2ba, 0x50baff, 0xffd4aa],
     [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0x46c3b2, 0xffc595],
-    [0x777eac, 0xd3d8ed, 0x2e3458, 0x4bcbec, 0x5aa9f8, 0xd9875e],
     [0x211b21, 0x38292c, 0xe2cfbf, 0xffffff, 0x69463f, 0xffcdaa],
     [0xb48a49, 0xe3bf72, 0xdfd3c0, 0xfff8ec, 0x70a0b2, 0xf2bd8d],
   ][id];
@@ -757,8 +688,6 @@ function makeFigure(id) {
   for (let s of [-1, 1]) {
     orb(head, skinTone, s * 0.862, -0.182, 0.042, 0.327, 0.418, 0.279, 20);
     orb(head, 0xe97a69, s * 0.916, -0.182, 0.141, 0.164, 0.23, 0.077);
-    if (id === 2)
-      orb(head, brass, s * 0.928, -0.351, 0.134, 0.106, 0.106, 0.106);
     let eye = group(head, s * 0.337, -0.151, 0.826);
     eye.rotation.y = s * 0.353;
     eye.rotation.x = 0.092;
@@ -780,7 +709,7 @@ function makeFigure(id) {
     ).rotation.y = s * 0.231;
     orb(
       eye,
-      id === 2 ? base : ink,
+      ink,
       s * 0.013,
       0.221,
       -0.004,
@@ -788,8 +717,8 @@ function makeFigure(id) {
       0.054,
       0.047,
       20,
-    ).rotation.z = s * (id === 1 ? 0.39 : id === 3 ? -0.11 : 0.18);
-    if (id === 3)
+    ).rotation.z = s * (id === 1 ? 0.39 : id === 2 ? -0.11 : 0.18);
+    if (id === 2)
       line(
         eye,
         ink,
@@ -803,7 +732,7 @@ function makeFigure(id) {
       0.224,
       0.324,
       0.331,
-      id === 3 ? 1.414 : 0.917,
+      id === 2 ? 1.414 : 0.917,
       0.381,
       s * 0.045,
     );
@@ -822,7 +751,7 @@ function makeFigure(id) {
       ).rotation.z = -s * 0.16;
     }
   }
-  const smile = id === 1 || id >= 3 ? -0.017 : 0.047;
+  const smile = id === 1 || id >= 2 ? -0.017 : 0.047;
   line(
     head,
     0x602734,
@@ -864,20 +793,6 @@ function makeFigure(id) {
         );
     strand(-0.056, 0.541, 0.696, 0.336, 1.063, 0.36, 0.18);
   } else if (id === 2) {
-    for (let i = -2; i <= 2; i++)
-      strand(
-        i * 0.228,
-        0.521 - 0.026 * i * i,
-        0.57 - 0.046 * i * i,
-        0.447,
-        0.853 - i * 0.056,
-        0.472,
-        -0.347,
-        i % 2 ? lock : 0xbac4e4,
-      );
-    orb(head, lock, 0.453, 0.749, -0.489, 0.811, 0.772, 0.811, 24);
-    orb(head, trim, 0.358, 0.632, -0.417, 0.768, 0.327, 0.78, 24);
-  } else if (id === 3) {
     // Long center-parted waves framing Pieck's cheeks.
     for (const s of [-1, 1]) {
       for (let j = 0; j < 3; j++) {
@@ -1055,22 +970,8 @@ function makeFigure(id) {
     orb(leg, 0x9d5c39, 0, -0.24, 0, 0.342, 0.086, 0.346);
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
     orb(arm, trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
-    orb(
-      arm,
-      id === 2 ? boots : skinTone,
-      0,
-      -0.414,
-      0.039,
-      0.277,
-      0.286,
-      0.284,
-      18,
-    );
+    orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
     arm.rotation.z = s * 0.325;
-    if (id === 2) {
-      box(arm, brass, 0, -0.421, -0.151, 0.281, 0.086, 0.066);
-      box(arm, 0xbbeafe, 0, -0.421, -0.62, 0.134, 0.05, 0.919);
-    }
     legs.push(bake(leg));
     arms.push(bake(arm));
   }
@@ -1169,6 +1070,143 @@ function cartRunner() {
       leg.rotation.x = phase * f * (run ? 0.801 : 0.103);
   };
   shade(root, 2.1);
+  vinyl(root);
+  return root;
+}
+
+// The Founding Titan's alternating rib banks walk along an arched spine.
+function makeFounder() {
+  const root = group(),
+    spine = group(root),
+    ribs = [group(root), group(root)],
+    arms = [],
+    skull = group(root, 0, 1.49, 1.47);
+  const bone = 0xffefcf,
+    shadowBone = 0xbb8969,
+    hair = 0x251c2c;
+  function curve(p, c, r, points, segments = 12) {
+    const axis = new T.CatmullRomCurve3(points.map((v) => new T.Vector3(...v)));
+    const shape = new T.TubeGeometry(axis, segments, r, 8, false);
+    mesh(p, shape, c, 0, 0, 0, 1, 1, 1);
+  }
+  for (let j = 0; j < 14; j++) {
+    const u = j / 13,
+      z = 2.95 * u - 1.58,
+      y = 2.17 + 0.87 * sin(pi * (u + 0.055)) - 0.31 * u;
+    ball(spine, shadowBone, 0, y - 0.055, z, 0.296, 0.35, 0.387);
+    ball(spine, bone, 0, y + 0.031, z, 0.407, 0.27, 0.329);
+    spike(spine, bone, 0, y + 0.207, z, 0.172, 0.466, 0.207).rotation.x = -0.32;
+    for (const s of [-1, 1]) {
+      const w = s * (1.19 + 0.26 * sin(pi * u) - 0.3 * u);
+      if (j < 10) {
+        const bank = ribs[(j + (s > 0 ? 1 : 0)) % 2];
+        curve(bank, j % 2 ? 0xf8ddb9 : bone, 0.059, [
+          [0, y, z],
+          [w * 0.51, y - 0.124, z - 0.07],
+          [w * 0.87, y - 0.511, z - 0.092],
+          [w, 1.12, z - 0.061],
+          [w * 0.95, 0.093, z + 0.084],
+        ]);
+        spike(
+          bank,
+          bone,
+          w * 0.95,
+          0.097,
+          z + 0.084,
+          0.116,
+          0.194,
+          0.116,
+        ).rotation.z = pi;
+      } else {
+        curve(spine, bone, 0.05, [
+          [0, y, z],
+          [w * 0.49, y - 0.142, z],
+          [w * 0.61, y - 0.496, z],
+          [w * 0.34, y - 0.77, z],
+        ]);
+      }
+    }
+  }
+  for (let s of [-1, 1]) {
+    const arm = group(root, s * 0.57, 2.02, 1.021);
+    arms.push(arm);
+    ball(arm, bone, 0, 0, 0, 0.352, 0.422, 0.367);
+    curve(arm, bone, 0.066, [
+      [0, 0, 0],
+      [s * 0.521, -0.207, -0.128],
+      [s * 1.19, -0.327, -0.241],
+    ]);
+    curve(arm, shadowBone, 0.019, [
+      [0, 0.057, 0],
+      [s * 0.33, 0.067, -0.096],
+      [s * 1.19, -0.327, -0.241],
+    ]);
+    ball(arm, bone, s * 1.19, -0.327, -0.241, 0.19, 0.207, 0.202);
+    for (let k of [-1, 1])
+      curve(arm, bone, 0.037, [
+        [s * 1.19, -0.327, -0.241],
+        [s * (1.172 + k * 0.05), -0.934, -0.006],
+        [s * 1.062, -1.408, 0.253],
+      ]);
+    ball(arm, bone, s * 1.062, -1.452, 0.253, 0.206, 0.212, 0.137);
+    for (let j = -2; j <= 2; j++)
+      curve(
+        arm,
+        bone,
+        0.023,
+        [
+          [s * 1.062 + j * 0.041, -1.482, 0.253],
+          [s * 1.05 + j * 0.058, -1.674, 0.294],
+          [s * 1.013 + j * 0.05, -1.718, 0.367],
+        ],
+        5,
+      );
+    bake(arm);
+  }
+  const face = group(skull);
+  titanFace(face, "attack");
+  face.scale.setScalar(0.733);
+  const locks = group(skull);
+  for (let j = -5; j <= 5; j++) {
+    let a = j * 0.108;
+    curve(locks, j % 2 ? hair : 0x372939, 0.078, [
+      [a * 0.86, 0.34, -0.089],
+      [a, 0.044, -0.287],
+      [a, -0.645, -0.229],
+      [a * 1.077, -1.267 + 0.078 * cos(j), -0.465],
+    ]);
+  }
+  bake(locks);
+  bake(spine);
+  ribs.forEach(bake);
+  root.pose = (t) => {
+    const f = sin(t * 0.61);
+    spine.position.y = 0.036 * f;
+    skull.rotation.x = 0.14 + 0.124 * f;
+    skull.rotation.z = 0.063 * cos(0.47 * t);
+    ribs.forEach((r, i) => {
+      let phase = i * pi + t * 0.71;
+      r.position.z = 0.104 * sin(phase);
+      r.position.y = 0.143 * Math.max(0, cos(phase));
+      arms[i].rotation.x = 0.31 * sin(phase * 0.65 + i);
+    });
+  };
+  // A fine contour keeps the ivory ribs readable on sunlit stone.
+  const rim = new T.MeshBasicMaterial({ color: 0x593136, side: T.BackSide });
+  for (const section of [spine, ...ribs]) {
+    const shell = section.children[0].geometry.clone();
+    const { position, normal } = shell.attributes;
+    for (let i = 0; i < position.count; i++) {
+      position.setXYZ(
+        i,
+        position.getX(i) + 0.018 * normal.getX(i),
+        position.getY(i) + 0.018 * normal.getY(i),
+        position.getZ(i) + 0.018 * normal.getZ(i),
+      );
+    }
+    section.add(new T.Mesh(shell, rim));
+  }
+  shade(root, 3.15);
   vinyl(root);
   return root;
 }
@@ -2010,7 +2048,7 @@ function lightScene(home) {
   edge.intensity = home ? 2.75 : 1.12;
   hemi.intensity = home ? 1.38 : 1.78;
 }
-const order = [3, 4, 7, 6, 5, 0, 1, 2];
+const order = [0, 1, 2, 3, 4];
 renderer.domElement.addEventListener("click", (e) => {
   if (mode !== "home" || cam.aspect < 1.08) return;
   const dx = e.clientX - innerWidth * 0.5,
@@ -2090,9 +2128,9 @@ let objects = [],
   committed = false,
   orbLoop = 0;
 function isHuman() {
-  return choice >= 3 && (!boost || choice === 5);
+  return !boost && cast[choice] !== attack;
 }
-function add(kind, l, s) {
+function add(kind, l, s, pickup = orbs[choice]) {
   let o;
   if (kind === "target") {
     o = group();
@@ -2107,7 +2145,7 @@ function add(kind, l, s) {
     foe.pose(0, false);
     o.add(kid, foe);
   } else {
-    o = (kind === "block" ? block : orbs[choice]).clone();
+    o = (kind === "block" ? block : pickup).clone();
     scene.add(o);
   }
   o.position.set(l * 2.68, 0, -s);
@@ -2124,29 +2162,6 @@ function turnDue() {
 function inTurnWindow() {
   const remaining = turnDue();
   return remaining > 0 && remaining <= 23;
-}
-function cue() {
-  const local = distance % period,
-    gap = 62 - local,
-    bar = 23 - local;
-  let label = "",
-    action = false;
-  if (inTurnWindow()) {
-    const right = direction(turnIndex) > 0;
-    label = committed ? "✓ TURN" : right ? "TURN RIGHT  →" : "←  TURN LEFT";
-    action = !committed;
-  } else if (gap > 0 && gap < speed * 1.05) {
-    label = gap < speed * 0.61 ? "↑  JUMP NOW" : "GAP AHEAD";
-    action = true;
-  } else if (bar > 0 && bar < speed * 0.94 && !boost) {
-    label = bar < speed * 0.62 ? "↑  JUMP NOW" : "BARRICADE";
-    action = true;
-  } else if (distance < 9 || local < 9) {
-    label = isHuman() ? "DODGE TITANS" : "COLLECT PEOPLE";
-  }
-  $("cue").hidden = !label || mode !== "run";
-  if ($("cue").textContent !== label) $("cue").textContent = label;
-  $("cue").classList.toggle("action", action);
 }
 let mode = "home",
   lane = 0,
@@ -2223,6 +2238,7 @@ function start() {
       orbLoop =
         0;
     committed = false;
+    activeForm = null;
     next = 11;
     while (next < 78) row();
   }
@@ -2232,7 +2248,6 @@ function start() {
   tone(520);
 }
 function stop(lost, reason = "CAUGHT!") {
-  $("cue").hidden = true;
   mode = lost ? "lost" : "paused";
   $("pause").hidden = true;
   $("menu").hidden = false;
@@ -2634,57 +2649,43 @@ let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
   attack = actor("attack", 0xc98055, 0xde9066);
 
 const armin = makeFigure(0),
-  captain = makeFigure(2),
-  pieck = makeFigure(3),
-  zeke = makeFigure(4),
-  cart = cartRunner();
-for (const c of [armin, captain, pieck, zeke]) shade(c, 1.75);
+  pieck = makeFigure(2),
+  zeke = makeFigure(3),
+  cart = cartRunner(),
+  founder = makeFounder();
+for (const c of [armin, pieck, zeke, colossus, attack, ape]) shade(c, 1.75);
 const cartMask = mask.clone(),
   beastMask = mask.clone(),
-  rageMask = mask.clone(),
-  attackMask = mask.clone();
-for (let orb of [rageMask, attackMask, cartMask, beastMask])
+  attackMask = mask.clone(),
+  founderMask = mask.clone();
+for (let orb of [cartMask, beastMask, attackMask, founderMask])
   orb.children[0].removeFromParent();
 cartHead(group(cartMask, 0, 1.36, 0));
 beastHead(group(beastMask, 0, 1.36, 0));
-face(group(rageMask, 0, 1.36, 0), "pilot", 0x593b76);
 titanFace(group(attackMask, 0, 1.36, 0), "attack");
-const cast = [colossus, attack, ape, hero, armin, captain, pieck, zeke],
-  names = [
-    "Colossal Titan",
-    "Attack form",
-    "Beast Titan",
-    "Eren",
-    "Armin",
-    "Captain Iris",
-    "Pieck",
-    "Zeke",
-  ];
-const orbs = [
-  mask,
-  mask,
-  mask,
-  attackMask,
-  mask,
-  rageMask,
-  cartMask,
-  beastMask,
-];
-const forms = [colossus, attack, ape, attack, colossus, captain, cart, ape];
+const relic = founder.clone();
+relic.scale.setScalar(0.438);
+relic.position.y = 0.61;
+relic.rotation.y = -0.93;
+relic.children.at(-1).visible = false;
+founderMask.add(relic);
+founderMask.children[0].material = new T.MeshBasicMaterial({ color: 0xff521f });
+const cast = [hero, armin, zeke, pieck, attack];
+const names = ["Eren", "Armin", "Zeke", "Pieck", "Attack Titan"];
+const orbs = [attackMask, mask, beastMask, cartMask, founderMask];
+const forms = [attack, colossus, ape, cart, founder];
 const powers = [
-  "RUMBLING",
-  "RUMBLING",
-  "RUMBLING",
-  "ATTACK FORM",
+  "ATTACK TITAN",
   "COLOSSAL TITAN",
-  "RAGE",
-  "CART TITAN",
   "BEAST TITAN",
+  "CART TITAN",
+  "FOUNDING TITAN",
 ];
-let choice = 7;
+const models = [...new Set([...cast, ...forms])];
+for (const c of models) vinyl(c);
+let choice = 4,
+  activeForm = null;
 select(0);
-for (let c of cast.slice(0, 3)) shade(c, 1.7);
-for (const c of cast) vinyl(c);
 let army = Array.from({ length: 8 }, () => colossus.clone());
 // All eight runners share one draw per moving part. The source rigs supply
 // bone transforms without being submitted separately to the renderer.
@@ -2729,16 +2730,7 @@ function select(d) {
   choice = order[(order.indexOf(choice) + d + order.length) % order.length];
   clear();
 
-  $("map").textContent = [
-    "OUTER WALL",
-    "OUTER WALL",
-    "OUTER WALL",
-    "EREN → ATTACK FORM",
-    "ARMIN → COLOSSAL TITAN",
-    "IRIS → RAGE MODE",
-    "PIECK → CART TITAN",
-    "ZEKE → BEAST TITAN",
-  ][choice];
+  $("map").textContent = names[choice].toUpperCase() + " → " + powers[choice];
   $("name").textContent = names[choice];
 }
 $("next").onclick = () => select(1);
@@ -2784,12 +2776,19 @@ function tick(dt) {
           item.hit = true;
         }
       } else if (kind === "target") {
-        if (isHuman() && !boost) return stop(true, "CAUGHT!");
+        if (isHuman()) return stop(true, "CAUGHT!");
         saved++;
         tone(760 + (saved % 5) * 97);
-        burst(o, boost && isHuman() ? red : gold);
+        burst(o, gold);
         item.hit = true;
       } else {
+        // Only the Attack Titan can take the second step into the Rumbling.
+        const current = boost ? activeForm : cast[choice];
+        activeForm = current === attack ? founder : forms[choice];
+        if (activeForm === attack) {
+          // An optional second ball on the straight after the next corner.
+          add("orb", Math.floor(rnd() * 3) - 1, s + 107, founderMask);
+        }
         boost = 10;
         tone(225, 0.61);
         burst(o, 0xff5522, 32);
@@ -2822,12 +2821,11 @@ function tick(dt) {
   const metres = Math.floor(distance) + " m";
   if ($("dist").textContent !== metres) $("dist").textContent = metres;
   $("power").hidden = !boost;
-  const text = powers[choice];
+  const text = activeForm === founder ? "FOUNDING TITAN" : powers[choice];
   if (boost) {
     const label = text + "  •  " + Math.ceil(boost) + "s";
     if ($("power").textContent !== label) $("power").textContent = label;
   }
-  cue();
 }
 function resize() {
   cam.aspect = innerWidth / innerHeight;
@@ -2903,11 +2901,11 @@ function frame(now) {
     const steps = Math.ceil(dt * 60);
     for (let i = 0; i < steps && mode === "run"; i++) tick(dt / steps);
   }
-  let rum = boost > 0 && choice !== 5,
+  const runner = boost ? activeForm : cast[choice],
+    rum = runner === founder,
     human = isHuman(),
-    runner = rum ? forms[choice] : cast[choice],
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
-  for (let a of [...cast, monster, pilot, cart]) a.visible = false;
+  for (let a of [...models, monster, pilot]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
   const shadow = runner.children.at(-1);
@@ -2920,7 +2918,7 @@ function frame(now) {
         ? 1.09
         : 1.16
       : rum
-        ? 1.18
+        ? 1.25
         : runner === ape
           ? 0.75
           : 0.89,
@@ -2955,28 +2953,13 @@ function frame(now) {
       .forEach((l, i) => (l.rotation.x = sin(t + j) * [1, -1, -1, 1][i]));
   });
   drawArmy(rum);
-  const steam = home && runner === colossus,
-    rage = choice === 5 && boost > 0;
-  mist.material.color.setHex(rage ? 0xff4518 : 0xfff6e2);
-  mist.count = rage || steam || rum ? 32 : !home && !human ? 14 : 0;
+  mist.count = rum ? 32 : !home && !human ? 14 : 0;
   mist.visible = mist.count > 0;
   for (let j = 0; j < mist.count; j++) {
     const o = puff;
-    let f = (time * (steam ? 0.56 : rum ? 1.8 : 3.65) + j * 0.213) % 1,
+    let f = (time * (rum ? 1.8 : 3.65) + j * 0.213) % 1,
       s = j % 2 ? 1 : -1;
-    if (rage)
-      o.position.set(
-        x + s * (0.44 + 0.41 * f),
-        air + f * 2.51,
-        0.28 + 0.57 * cos(j),
-      );
-    else if (steam)
-      o.position.set(
-        s * (0.72 + f * 1.24 + 0.21 * sin(j)),
-        0.88 + f * 2.49 + 0.19 * sin(j * 17),
-        -0.4 + cos(j) * 0.4,
-      );
-    else if (rum) {
+    if (rum) {
       let a = army[j % 8];
       o.position.set(
         a.position.x + 0.47 * sin(j * 23),
@@ -2989,9 +2972,7 @@ function frame(now) {
         pilot.position.y - 0.04 - f * 0.61,
         pilot.position.z + 0.52 + f * 1.52,
       );
-    o.scale.setScalar(
-      (0.14 + f * 0.69) * (steam ? 1.28 : rum || rage ? 0.85 : 0.43),
-    );
+    o.scale.setScalar((0.14 + f * 0.69) * (rum ? 0.85 : 0.43));
     opacity.setX(j, (1 - f) * 0.83);
     o.updateMatrix();
     mist.setMatrixAt(j, o.matrix);
