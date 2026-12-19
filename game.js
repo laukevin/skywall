@@ -620,7 +620,7 @@ function lightScene(home) {
   edge.intensity = home ? 2.75 : 1.12;
   hemi.intensity = home ? 1.38 : 1.78;
 }
-const order = [3, 4, 2, 5, 6, 0, 1];
+const order = [3, 4, 7, 6, 5, 0, 1, 2];
 renderer.domElement.addEventListener("click", (e) => {
   if (mode !== "home" || cam.aspect < 1.08) return;
   const dx = e.clientX - innerWidth * 0.5,
@@ -717,15 +717,7 @@ function add(kind, l, s) {
     foe.pose(0, false);
     o.add(kid, foe);
   } else {
-    o = (
-      kind === "block"
-        ? block
-        : choice === 5
-          ? rageMask
-          : choice === 3
-            ? attackMask
-            : mask
-    ).clone();
+    o = (kind === "block" ? block : orbs[choice]).clone();
     scene.add(o);
   }
   o.position.set(l * 2.68, 0, -s);
@@ -1253,24 +1245,53 @@ let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
 
 const armin = makeFigure(0),
   captain = makeFigure(2),
-  courier = makeFigure(3);
-for (const c of [armin, captain, courier]) shade(c, 1.75);
-const rageMask = mask.clone(),
+  pieck = makeFigure(3),
+  zeke = makeFigure(4),
+  cart = cartRunner();
+for (const c of [armin, captain, pieck, zeke]) shade(c, 1.75);
+const cartMask = mask.clone(),
+  beastMask = mask.clone(),
+  rageMask = mask.clone(),
   attackMask = mask.clone();
-for (let orb of [rageMask, attackMask]) orb.children[0].removeFromParent();
+for (let orb of [rageMask, attackMask, cartMask, beastMask])
+  orb.children[0].removeFromParent();
+cartHead(group(cartMask, 0, 1.36, 0));
+beastHead(group(beastMask, 0, 1.36, 0));
 face(group(rageMask, 0, 1.36, 0), "pilot", 0x593b76);
 titanFace(group(attackMask, 0, 1.36, 0), "attack");
-const cast = [colossus, attack, ape, hero, armin, captain, courier],
+const cast = [colossus, attack, ape, hero, armin, captain, pieck, zeke],
   names = [
     "Colossal Titan",
     "Attack form",
-    "Zeke · Beast Titan",
+    "Beast Titan",
     "Eren",
     "Armin",
     "Captain Iris",
-    "Mira",
+    "Pieck",
+    "Zeke",
   ];
-let choice = 4;
+const orbs = [
+  mask,
+  mask,
+  mask,
+  attackMask,
+  mask,
+  rageMask,
+  cartMask,
+  beastMask,
+];
+const forms = [colossus, attack, ape, attack, colossus, captain, cart, ape];
+const powers = [
+  "RUMBLING",
+  "RUMBLING",
+  "RUMBLING",
+  "ATTACK FORM",
+  "COLOSSAL TITAN",
+  "RAGE",
+  "CART TITAN",
+  "BEAST TITAN",
+];
+let choice = 7;
 select(0);
 for (let c of cast.slice(0, 3)) shade(c, 1.7);
 for (const c of cast) vinyl(c);
@@ -1325,7 +1346,8 @@ function select(d) {
     "EREN → ATTACK FORM",
     "ARMIN → COLOSSAL TITAN",
     "IRIS → RAGE MODE",
-    "MIRA → COLOSSAL TITAN",
+    "PIECK → CART TITAN",
+    "ZEKE → BEAST TITAN",
   ][choice];
   $("name").textContent = names[choice];
 }
@@ -1410,14 +1432,7 @@ function tick(dt) {
   const metres = Math.floor(distance) + " m";
   if ($("dist").textContent !== metres) $("dist").textContent = metres;
   $("power").hidden = !boost;
-  const text =
-    choice === 5
-      ? "RAGE"
-      : choice === 4 || choice === 6
-        ? "COLOSSAL TITAN"
-        : choice === 3
-          ? "ATTACK FORM"
-          : "RUMBLING";
+  const text = powers[choice];
   if (boost) {
     const label = text + "  •  " + Math.ceil(boost) + "s";
     if ($("power").textContent !== label) $("power").textContent = label;
@@ -1500,14 +1515,9 @@ function frame(now) {
   }
   let rum = boost > 0 && choice !== 5,
     human = isHuman(),
-    runner =
-      rum && (choice === 6 || choice === 4)
-        ? colossus
-        : rum && choice === 3
-          ? attack
-          : cast[choice],
+    runner = rum ? forms[choice] : cast[choice],
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
-  for (let a of [...cast, monster, pilot]) a.visible = false;
+  for (let a of [...cast, monster, pilot, cart]) a.visible = false;
   runner.visible = true;
   runner.position.set(x, air, 0);
   const shadow = runner.children.at(-1);
@@ -1607,10 +1617,10 @@ function frame(now) {
 
   cam.position.set(
     home ? 0 : x * (narrow ? 0.64 : 0.29),
-    home ? 2.59 : (rum ? 9.2 : 4.68) + air * 0.31,
-    home ? 8.54 : rum ? 13 : 8,
+    home ? 2.59 : (rum ? 11.7 : 6.94) + air * 0.31,
+    home ? 8.54 : rum ? 14.25 : 9.45,
   );
-  cam.rotation.x = home ? -0.116 : rum ? -0.507 : -0.304;
+  cam.rotation.x = home ? -0.116 : rum ? -0.589 : -0.428;
   cam.fov = home ? 49 : narrow ? 67 : 54;
   cam.updateProjectionMatrix();
   $("picker").hidden = !home && mode !== "lost";

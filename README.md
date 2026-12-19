@@ -20,4 +20,4 @@ npm install --prefix "$deps" playwright
 NODE_PATH="$deps/node_modules" node smoke.cjs
 ```
 
-The test advances each of seven runners through 1,800 metres using simulated inputs and checks transformations and failures.
+The test advances each of eight runners through 1,800 metres using simulated inputs and checks transformations and failures.

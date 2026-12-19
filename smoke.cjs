@@ -21,7 +21,7 @@ const { chromium } = require("playwright"),
       await p.evaluate(() => {
         muted = true;
         const results = [];
-        for (let c of [4, 5, 3, 2, 1, 0, 6]) {
+        for (let c of [4, 5, 3, 2, 1, 0, 6, 7]) {
           choice = c;
           mode = "home";
           start();
@@ -51,7 +51,8 @@ const { chromium } = require("playwright"),
                 (c === 4 && !colossus.visible) ||
                 (c === 5 && !captain.visible) ||
                 (c === 3 && !attack.visible) ||
-                (c === 6 && !colossus.visible)
+                (c === 6 && !cart.visible) ||
+                (c === 7 && !ape.visible)
               )
                 throw Error("wrong form");
             }
