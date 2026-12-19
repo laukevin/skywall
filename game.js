@@ -79,15 +79,9 @@ sun.position.set(-6, 10, 5);
 scene.add(sun);
 scene.fog = new T.FogExp2(0xfff1d9, 0.023);
 let sky = document.createElement("canvas");
-sky.width = 4;
+sky.width = 1024;
 sky.height = 512;
-let ctx = sky.getContext("2d"),
-  grad = ctx.createLinearGradient(0, 0, 0, 512);
-grad.addColorStop(0, "#328dea");
-grad.addColorStop(0.48, "#98e4ff");
-grad.addColorStop(0.72, "#fff2cd");
-ctx.fillStyle = grad;
-ctx.fillRect(0, 0, 4, 512);
+let ctx = sky.getContext("2d");
 scene.background = new T.CanvasTexture(sky);
 scene.background.colorSpace = T.SRGBColorSpace;
 const dark = 0x202039,
@@ -533,6 +527,8 @@ function drawTrack(home) {
       o.rotation.y += 0.12 * sin(time * 2 + s);
     }
     if (kind === "orb") {
+      o.children.at(-1).rotation.z = time * 2;
+      o.children.at(-2).scale.setScalar(1 + 0.12 * sin(6 * time));
       o.position.y = 0.14 + 0.12 * sin(time * 3);
       o.rotation.y += 0.12 * sin(time * 2);
     }
@@ -555,6 +551,9 @@ for (let i = 0; i < 19; i++) {
   $("glints").append(glint);
 }
 const outdoor = scene.background;
+outdoor.generateMipmaps = false;
+outdoor.minFilter = T.LinearFilter;
+const journey = makeJourney();
 const shadowTex = document.createElement("canvas");
 shadowTex.width = shadowTex.height = 128;
 const sc = shadowTex.getContext("2d"),
@@ -701,6 +700,7 @@ function lightScene(home) {
   lastHome = home;
   document.body.classList.toggle("studio", home);
   scene.background = home ? null : outdoor;
+  if (home) journey.reset();
   studio.visible = home;
   renderer.shadowMap.enabled = home;
   land.visible = !home;
@@ -788,6 +788,17 @@ for (let h of [0.465, 1.05]) {
     box(block, white, j * 0.445, h, 0.33, 0.21, 0.5, 0.04).rotation.z = -0.4;
 }
 bake(block);
+const stripes = painted.clone();
+stripes.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <opaque_fragment>",
+    `
+    outgoingLight+=diffuseColor.rgb*vec3(.51,.43,.43);
+    #include <opaque_fragment>
+  `,
+  );
+};
+block.children[0].material = stripes;
 shade(block, 2.5);
 block.removeFromParent();
 let objects = [],
@@ -1549,6 +1560,46 @@ const cast = [hero, armin, zeke, pieck, attack];
 const names = ["Eren", "Armin", "Zeke", "Pieck", "Attack Titan"];
 const orbs = [attackMask, mask, beastMask, cartMask, founderMask];
 const forms = [attack, colossus, ape, cart, founder];
+// The aura stays behind the masked portrait. It has no depth edge of its own.
+const aura = new T.PlaneGeometry(4.9, 4.9);
+for (const item of orbs) {
+  const halo = new T.Mesh(
+    aura,
+    new T.MeshBasicMaterial({
+      map: softShadow.map,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+      color: item === founderMask ? 0xff6624 : 0xffce23,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  halo.position.set(0, 1.4, -0.46);
+  item.add(halo);
+  const ring = item.children.find((c) => c.geometry?.type === "TorusGeometry");
+  ring.material.fog = false;
+  const sparks = group(item, 0, 1.4, -0.08);
+  for (let i = 0; i < 4; i++) {
+    const a = (pi * i) / 2;
+    const spark = mesh(
+      sparks,
+      new T.SphereGeometry(0.5, 4, 2),
+      0xffe530,
+      1.42 * cos(a),
+      1.42 * sin(a),
+      0,
+      0.17,
+      0.43,
+      0.17,
+    );
+    spark.rotation.z = a;
+  }
+  bake(sparks);
+  sparks.children[0].material = new T.MeshBasicMaterial({
+    color: 0xfffaad,
+    fog: false,
+  });
+}
 const powers = [
   "ATTACK TITAN",
   "COLOSSAL TITAN",
@@ -1972,7 +2023,10 @@ function frame(now) {
     mist.instanceMatrix.needsUpdate = true;
   }
   lightScene(home);
-  if (!home) drawTrack(false);
+  if (!home) {
+    journey.draw(distance, time);
+    drawTrack(false);
+  }
   let narrow = cam.aspect < 0.85;
   if (home) lineup(runner, cam.aspect < 1.08);
 

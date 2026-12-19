@@ -14,7 +14,7 @@ function makeScenery() {
     // Layered clouds above a line of snow-capped hills.
     for (let j = 0; j < 12; j++) {
       const x = -77 + j * 14,
-        y = 5 + 6 * rnd(),
+        y = 2 + 4.7 * rnd(),
         z = -43 - 15 * rnd();
       for (let k = -2; k <= 2; k++) {
         mesh(
@@ -33,11 +33,11 @@ function makeScenery() {
     for (let i = 0; i < 26; i++) {
       const x = (i % 2 === 0 ? -1 : 1) * (12 + Math.floor(i / 2) * 5.6),
         z = -53 - rnd() * 17;
-      const h = 12 + rnd() * 13;
+      const h = 10 + rnd() * 11;
       mesh(
         land,
         tapered,
-        i % 3 === 0 ? 0x5a8aad : 0x4d8596,
+        i % 3 === 0 ? 0x4175a6 : 0x275288,
         x,
         h / 2 - 16,
         z,
@@ -46,7 +46,32 @@ function makeScenery() {
         19,
       );
       mesh(land, tip, 0xe9f7ff, x, h - 14, z, 7.4, 4.2, 7.15);
-      mesh(land, puff, 0x529688, x, -8, z + 11, 27, 15 + rnd() * 8, 21);
+      mesh(land, puff, 0x117669, x, -8, z + 11, 27, 15 + rnd() * 8, 21);
+    }
+    // A continuous valley floor under the houses, visible around the outside of bends.
+    box(land, 0x398a6a, 0, -14, -16, 184, 1, 127);
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 39; i++) {
+        const g = group(
+          land,
+          side * (17 + (i % 6) * 4.4),
+          -10 + 2 * sin(i * 5),
+          12 - 5 * Math.floor(i / 6) - sin(i * 1.7) * 1.4,
+        );
+        box(g, 0xffd3a4, 0, -4, 0, 3.9, 8, 4);
+        mesh(
+          g,
+          houseRoof,
+          [0xbf3d25, 0xc96529, 0x2c5483][i % 3],
+          0,
+          1.29,
+          0,
+          4.4,
+          2.6,
+          4.4,
+        );
+        box(g, 0x854329, 0.89, 1.3, 0.41, 0.52, 2.2, 0.52);
+      }
     }
     bake(land);
 
@@ -104,7 +129,9 @@ function makeScenery() {
         pebble(pane, 0x433457, 0, 0.8, 1.81, 0.335, 0.347, 0.07);
         box(pane, 0xffc271, 0, 0.42, 1.84, 0.15, 0.5, 0.035);
       }
-      mesh(turret, tapered, 0xad3346, 0, 2.63, 0, 4.65, 2.72, 4.65);
+      mesh(turret, tapered, 0xb42932, 0, 2.63, 0, 4.65, 2.72, 4.65);
+      for (let j = 0; j < 3; j++)
+        ring(0x711d35, 1.52 + 0.74 * j, 4.56 - 0.79 * j, 0.09);
       mesh(turret, tip, 0xce4851, 0, 4.54, 0, 2, 1.58, 2);
       ring(0xf4a644, 3.89, 1.92, 0.09);
       pebble(turret, gold, 0, 5.39, 0, 0.39, 0.44, 0.39);
@@ -113,9 +140,16 @@ function makeScenery() {
     }
     function banner(p, s) {
       const t = group(p, s * 4.88, 0, -3);
-      const ruby = 0xb21939;
+      const ruby = 0xc20a26;
       box(t, 0x57394e, 0, 3.3, 0, 0.117, 4.48, 0.117);
       pebble(t, 0xfab32d, 0, 5.64, 0, 0.256, 0.32, 0.256);
+      // The lamp hangs outside the parapet, below the squadron flag.
+      const lamp = group(t, s * 0.37, 1.87, 0);
+      mesh(lamp, drum, 0xffc271, 0, 0, 0, 0.45, 0.59, 0.45);
+      mesh(lamp, tip, 0x352137, 0, 0.424, 0, 0.63, 0.32, 0.63);
+      mesh(lamp, drum, 0x42243a, 0, -0.307, 0, 0.56, 0.123, 0.56);
+      for (const side of [-1, 1])
+        box(lamp, 0x382738, side * 0.162, 0, 0.15, 0.045, 0.62, 0.046);
       box(t, 0x583136, s * 0.73, 5.31, 0, 1.78, 0.1, 0.11);
       const cloth = group(t, s * 0.78, 4.1, 0);
       box(cloth, ruby, 0, 0, 0, 1.28, 2.38, 0.078);
@@ -193,7 +227,7 @@ function makeScenery() {
               mesh(
                 tile,
                 houseRoof,
-                [0xbd4b42, 0xe87549, 0x426983][(j + i + k) % 3],
+                [0xb83121, 0xec5924, 0x196090][(j + i + k) % 3],
                 x,
                 y + 1,
                 z,
@@ -201,15 +235,75 @@ function makeScenery() {
                 2.25,
                 4.24,
               );
+              // Half-timbered upper stories and lit attic windows.
+              for (let w of [-1, 1]) {
+                box(
+                  tile,
+                  0x5a363d,
+                  x + w * 1.4,
+                  y - 0.68,
+                  z + 1.9,
+                  0.134,
+                  1.36,
+                  0.12,
+                );
+                box(
+                  tile,
+                  0x452838,
+                  x + w * 0.77,
+                  y - 0.58,
+                  z + 1.94,
+                  0.65,
+                  0.86,
+                  0.085,
+                );
+                box(
+                  tile,
+                  0xffc271,
+                  x + w * 0.77,
+                  y - 0.58,
+                  z + 2,
+                  0.33,
+                  0.65,
+                  0.05,
+                );
+              }
+              box(tile, 0x6c3840, x, y - 0.04, z + 1.93, 4, 0.15, 0.15);
               box(tile, 0xa7654c, x + 0.96, y + 1.05, z, 0.53, 1.81, 0.5);
             }
           } else {
             const y = -2.9 - rnd() * 2;
-            pebble(tile, 0x268275, s * 7, y, z, 3, 5, 3.58);
-            pebble(tile, 0x89b454, s * 7.15, y + 1.3, z, 2.8, 3.52, 3.29);
+            pebble(tile, 0x07745f, s * 7, y, z, 3, 5, 3.58);
+            pebble(tile, 0x73b62d, s * 7.15, y + 1.3, z, 2.8, 3.52, 3.29);
           }
         }
-        tower(tile, s, -11 - s * 3, 0.46 - rnd() * 1.74);
+        const height = 0.46 - rnd() * 1.74;
+        if (broken || k % 3 === 0 || s === (k % 2 ? 1 : -1))
+          tower(tile, s, -11 - s * 3, height);
+        else {
+          // Groves alternate with the watchtowers to give the wall breathing room.
+          for (let w = 0; w < 5; w++) {
+            const tree = group(
+              tile,
+              s * (8.4 + 1.9 * (w % 2)),
+              -4 + height,
+              -w * 3.5 - 1,
+            );
+            mesh(tree, drum, 0x723d32, 0, 0, 0, 0.48, 3, 0.48);
+            for (let layer = 0; layer < 3; layer++)
+              mesh(
+                tree,
+                tip,
+                [0x076554, 0x14864f, 0x64a632][layer],
+                0,
+                2 + layer * 1.44,
+                0,
+                3.67 - 0.68 * layer,
+                3.62,
+                3.67 - 0.68 * layer,
+              );
+          }
+        }
         banner(tile, s);
       }
       bake(tile);
