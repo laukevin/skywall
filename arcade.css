@@ -44,6 +44,16 @@ body > canvas {
   inset: 0;
   z-index: 0;
 }
+#graphics {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #101d41f5;
+  color: var(--cream);
+  font: normal clamp(20px, 5vw, 42px) Luck;
+}
 button {
   font: inherit;
   cursor: pointer;
@@ -337,6 +347,11 @@ body:not(.studio) footer {
   text-align: center;
   font-size: var(--u);
   margin-bottom: 4em;
+}
+#detail:not(:empty) {
+  margin: -0.15em 0 0.85em;
+  font-size: 2.55em;
+  text-shadow: 0 2px 2px var(--ink);
 }
 #titleText {
   font: normal 8em Luck;
@@ -706,14 +721,16 @@ tbody .selected td {
   background: linear-gradient(150deg, var(--sky), var(--town));
   text-align: center;
 }
-#road {
+#road,
+#chaseBar {
   height: 0.28em;
   background: #0a193f;
   border-radius: 1em;
   overflow: hidden;
   margin: 0.13em 0.1em;
 }
-#road i {
+#road i,
+#chaseBar i {
   display: block;
   height: 100%;
   background: #ffde42;
@@ -725,6 +742,62 @@ tbody .selected td {
   z-index: 1;
   box-shadow: inset 0 0 10vh 2vh #ff2d00;
   pointer-events: none;
+}
+#chase {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  bottom: var(--edge);
+  right: var(--edge);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 2.45em;
+  gap: 0.15em 0.65em;
+  padding: 0.55em 0.78em;
+  background: linear-gradient(#d82738, #8a1633);
+  border: 3px solid var(--ink);
+  border-radius: 1em;
+  box-shadow:
+    inset 0 0 0 2px #ffbc81,
+    0 3px var(--ink);
+  text-shadow: 0 2px #6a1426;
+  font-size: clamp(11px, min(3vw, 2.25vh), 21px);
+  line-height: 1.1;
+  animation: closeIn 0.22s ease-out;
+}
+#chaseName {
+  font: normal 1.39em/1 Luck;
+  padding-top: 0.16em;
+  color: var(--cream);
+}
+#chaseClock {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  font-size: 1.7em;
+  text-align: center;
+  color: #ffef89;
+}
+#chaseBar {
+  grid-column: 1 / -1;
+  margin-top: 0.32em;
+  height: 0.4em;
+}
+@keyframes closeIn {
+  from {
+    transform: translateY(30%) scale(0.75);
+  }
+  75% {
+    transform: scale(1.06);
+  }
+}
+@media (max-width: 430px) {
+  body:has(#chase:not([hidden])) #leg {
+    display: none;
+  }
+  #chase {
+    right: 10px;
+    bottom: 12px;
+  }
 }
 #stamp {
   position: absolute;

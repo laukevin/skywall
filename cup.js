@@ -119,11 +119,12 @@ function makeCup() {
   };
   function begin() {
     hits = crests = 0;
+    stampEnd = 0;
     leg = -1;
     if (cup) seed = 54723;
     $("crests").textContent = cup ? "0/9" : "0";
     $("stamp").hidden = true;
-    $("flash").hidden = true;
+    $("flash").hidden = $("chase").hidden = true;
     $("race").hidden = false;
   }
   function collect() {
@@ -153,14 +154,27 @@ function makeCup() {
     }
     $("road").firstElementChild.style.transform =
       "scaleX(" + (cup ? distance / finish : (distance % 420) / 420) + ")";
-    $("flash").hidden = pressure <= 0;
-    if (pressure > 0)
+    $("flash").hidden = $("chase").hidden = pressure <= 0;
+    if (pressure > 0) {
+      const label = pursuerName().toUpperCase() + " CLOSE!";
+      if ($("chaseName").textContent !== label)
+        $("chaseName").textContent = label;
+      const remaining = Math.ceil(pressure) + "s";
+      if ($("chaseClock").textContent !== remaining)
+        $("chaseClock").textContent = remaining;
+      $("chaseBar").firstElementChild.style.transform =
+        "scaleX(" + pressure / recovery + ")";
       $("flash").style.opacity =
         Math.min(1, pressure) * (0.54 + 0.27 * cos(12 * time));
+    }
     $("stamp").hidden = time >= stampEnd;
   }
   function result(lost, won) {
-    $("race").hidden = $("flash").hidden = $("stamp").hidden = true;
+    $("race").hidden =
+      $("flash").hidden =
+      $("stamp").hidden =
+      $("chase").hidden =
+        true;
     const d = Math.floor(distance),
       r = records[choice];
     const pb = cup

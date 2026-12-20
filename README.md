@@ -4,11 +4,15 @@ Open **Skywall-Rush.html** in a WebGL browser. It includes all assets and runs o
 
 The color manga renderer uses depth outlines, screentone shading and animated speed lines.
 
-Use left/right arrows to select a figure, move between lanes and follow turns. Jump with Up or Space. Enter starts a run and Escape pauses. Follow the wall before each bend or the run ends. Lane changes still work throughout the turn. Touch controls use horizontal swipes and an upward swipe.
+Use left/right arrows to select a figure, move between lanes and follow turns. Jump with Up or Space. Enter starts a run and Escape pauses. Touch controls use horizontal swipes and an upward swipe.
+
+Each bend accepts a matching press or swipe from the start of the preceding gap through the midpoint of the curve. The gold edges turn green when the input registers. You can change lanes again freely. With no matching input you drift out toward the parapet and lose the run at the midpoint.
 
 The camera flips on the first gap jump and every other gap jump after that. It stays in front through the bend. Left and right reverse for lanes, turns and swipes. The small mirrored view shows the road ahead. Space and Up still jump.
 
-Speed rises from 23 to 35 m/s over 600 metres. A collision with a giant or an unpowered hit on a barricade brings the pursuer closer. Humans are chased by Eren in Attack Titan form. Take another hit within four seconds and you're caught. Falling or missing a turn still ends the run immediately.
+Speed rises from 23 to 35 m/s over 600 metres. A collision with a giant or an unpowered hit on a barricade brings the pursuer closer. Eren in Attack Titan form chases humans. Levi chases Titans until the Rumbling. A warning shows who is close and how long the danger lasts. Take another hit within four seconds and you're caught. Transforming clears the warning immediately. Falling or missing a turn ends the run even during a power-up.
+
+Switching away pauses the run. If the browser temporarily loses its WebGL context, the game freezes the simulation until graphics return. Resume continues at the same spot with a lower rendering resolution cap for the rest of the session.
 
 Humans dodge giants. Titan forms collect people. The first power-up appears at 38 metres. Later pickups are 700 or 840 metres apart. Gaps and turns still matter during a power-up.
 
@@ -41,6 +45,6 @@ NODE_PATH="$deps/node_modules" node wall-cup.cjs
 NODE_PATH="$deps/node_modules" node portraits.cjs --sheet
 ```
 
-The smoke test steers all five runners through 1,850 metres with key events. It checks transformations, hazard interactions, both turn directions and jump timing. The controls test drives Chrome with keyboard and emulated touchscreen input, including pause, retry and the reversed camera.
+The smoke test steers all five runners through 1,850 metres with key events. It checks transformations, pursuit, hazard interactions, both turn directions and jump timing. The controls test drives Chrome with keyboard and emulated touchscreen input, including pause, retry, late steering and the reversed camera. It also forces a WebGL interruption mid-bend and verifies that the run survives recovery.
 
 The portrait test checks all runner and transformation pairings at desktop and phone sizes. Omit `--sheet` to skip writing `portraits.jpg`.

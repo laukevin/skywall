@@ -12,8 +12,14 @@ function inkRenderer(renderer, scene, camera) {
   const mirror = new T.WebGLRenderTarget(540, 270, {
     depthTexture: new T.DepthTexture(540, 270),
   });
+  // Drop the old framebuffer handles before Three creates a new context.
+  renderer.domElement.addEventListener("webglcontextlost", () => {
+    target.dispose();
+    mirror.dispose();
+  });
   const uniforms = {
     flip: { value: 0 },
+    bendTaken: { value: 0 },
     displayCase: { value: 0 },
     colorMap: { value: target.texture },
     depthMap: { value: target.depthTexture },
@@ -35,7 +41,7 @@ function inkRenderer(renderer, scene, camera) {
       varying vec2 coord;
       uniform sampler2D colorMap,depthMap;
       uniform vec2 resolution;
-      uniform float scale,clock,rush,impact,flip,displayCase;
+      uniform float scale,clock,rush,impact,flip,displayCase,bendTaken;
       float luma(vec2 p) {
         return sqrt(dot(texture2D(colorMap,p).rgb,vec3(.25,.64,.11)));
       }
@@ -102,7 +108,8 @@ function inkRenderer(renderer, scene, camera) {
         if(flip>.5){
           vec2 edge=min(coord,1.-coord)*resolution;
           float border=min(edge.x,edge.y);
-          if(border<6.)finalInk=border<4.?vec3(.06):vec3(1.);
+          vec3 rim=mix(vec3(1.,.72,.13),vec3(.16,1.,.71),bendTaken);
+          if(border<10.)finalInk=border<4.||border>=8.?vec3(.055,.09,.18):rim;
         }
         gl_FragColor=vec4(finalInk+.02*(paper-.5),1.);
       }
@@ -111,7 +118,7 @@ function inkRenderer(renderer, scene, camera) {
   const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   plane.frustumCulled = false;
   page.add(plane);
-  return (time, rush, impact, scout, home = false) => {
+  return (time, rush, impact, scout, home = false, bendTaken = false) => {
     uniforms.displayCase.value = home ? 1 : 0;
     uniforms.flip.value = 0;
     uniforms.colorMap.value = target.texture;
@@ -131,13 +138,14 @@ function inkRenderer(renderer, scene, camera) {
       renderer.setRenderTarget(mirror);
       renderer.render(scene, scout);
       uniforms.flip.value = 1;
+      uniforms.bendTaken.value = +bendTaken;
       uniforms.scale.value = 1;
       uniforms.rush.value = uniforms.impact.value = 0;
       size.set(540, 270);
       uniforms.colorMap.value = mirror.texture;
       uniforms.depthMap.value = mirror.depthTexture;
       const w = Math.floor(
-        Math.min(innerHeight * 0.425, innerWidth * 0.48, innerWidth - 210),
+        Math.min(innerHeight * 0.48, innerWidth * 0.5, innerWidth - 210),
       );
       const width = Math.max(w, Math.min(140, innerWidth * 0.46)),
         h = Math.round(width * 0.5);

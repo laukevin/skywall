@@ -437,22 +437,45 @@ function actor(type, hair, coat) {
 }
 const { land, tiles } = makeScenery();
 const period = 140,
-  radius = 56 / pi;
+  gapStart = 60,
+  bendStart = 102,
+  bendLength = 28,
+  radius = (2 * bendLength) / pi,
+  // Accept steering from the camera cut at the gap through the apex.
+  turnLead = bendStart - gapStart,
+  turnGrace = bendLength / 2;
 function direction(i) {
   return [1, -1, -1, 1, -1, 1, 1][i % 7];
 }
 function path(s) {
   const a = Math.min(pi / 2, Math.max(0, s / radius));
   return [
-    radius * (1 - cos(a)) + Math.max(0, s - 28),
+    radius * (1 - cos(a)) + Math.max(0, s - bendLength),
     radius * sin(a) + Math.min(0, s),
     a,
   ];
 }
+// A pair of enamel strips on the curved section. Mirror the same baked
+// geometry for either direction, including in the forward-looking inset.
+const kerbs = group();
+for (let s = 0.5; s < bendLength; s++) {
+  const [px, pz, yaw] = path(s);
+  const section = group(kerbs, px, 0, -pz);
+  section.rotation.y = -yaw;
+  for (let side of [-1, 1]) {
+    const stretch = 1 - (side * 3.94) / radius;
+    box(section, 0x282447, side * 3.94, 0.008, 0, 0.6, 0.018, stretch);
+    box(section, 0xffffff, side * 3.94, 0.024, 0, 0.46, 0.018, 0.86 * stretch);
+  }
+}
+bake(kerbs);
+const kerbPaint = new T.MeshBasicMaterial({ vertexColors: true });
+kerbs.children[0].material = kerbPaint;
+kerbs.visible = false;
 function drawTrack(home) {
   const index = Math.max(0, Math.floor((distance - 46) / period)),
     dir = direction(index);
-  const origin = distance - 102 - index * period;
+  const origin = distance - bendStart - index * period;
   const [ox, oz, yaw] = path(origin);
   const ca = cos(yaw),
     sa = sin(yaw);
@@ -467,6 +490,11 @@ function drawTrack(home) {
       angle,
     ];
   }
+  const [tx, tz, , , angle] = at(-origin);
+  kerbs.position.set(tx, 0, tz);
+  kerbs.rotation.y = -angle;
+  kerbs.scale.x = dir;
+  kerbPaint.color.setHex(index < turnIndex || committed ? 0x28ffb6 : 0xffb425);
   finishGate.visible = cup.race && distance > cup.finish - 64;
   if (finishGate.visible) {
     const [fx, fz, , , angle] = at(cup.finish - distance);
@@ -489,7 +517,7 @@ function drawTrack(home) {
     if (!tile.raw) tile.raw = pos.array.slice();
     const raw = tile.raw,
       offset = base - distance;
-    if (home || origin + offset + 20 < 0 || origin + offset >= 28) {
+    if (home || origin + offset + 20 < 0 || origin + offset >= bendLength) {
       const [x0, z0, , , ang] = home ? [0, -offset, 1, 0, 0] : at(offset);
       tile.position.set(x0, 0, z0);
       tile.rotation.y = -ang;
@@ -500,9 +528,8 @@ function drawTrack(home) {
       }
     } else {
       // Bend once in turn-local coordinates. Only the rigid transform changes as we run.
-      const local = base - 102 - index * period,
+      const local = base - bendStart - index * period,
         key = local * 4 + dir;
-      const [tx, tz, , , angle] = at(-origin);
       tile.position.set(tx, 0, tz);
       tile.rotation.y = -angle;
       if (tile.bent && tile.bendKey === key) continue;
@@ -715,6 +742,7 @@ function lightScene(home) {
   studio.visible = home;
   renderer.shadowMap.enabled = home;
   land.visible = !home;
+  kerbs.visible = !home;
   for (const tile of tiles) tile.visible = !home;
   key.visible = home;
   sun.visible = !home;
@@ -873,11 +901,19 @@ function jump() {
   tone(460, 0.24);
 }
 function turnDue() {
-  return 102 + period * turnIndex - distance;
+  return bendStart + period * turnIndex - distance;
 }
 function inTurnWindow() {
   const remaining = turnDue();
-  return remaining > 0 && remaining <= 23;
+  return remaining >= -turnGrace && remaining <= turnLead;
+}
+function steeringTarget() {
+  const laneX = lane * 2.68;
+  if (committed || turnDue() >= 0) return laneX;
+  // Carry an unsteered runner towards the outside parapet. A late press
+  // can still pull them back into any lane until the middle of the curve.
+  const slip = Math.min(1, -turnDue() / turnGrace);
+  return T.MathUtils.lerp(laneX, -direction(turnIndex) * 3.9, slip * slip);
 }
 let mode = "home",
   lane = 0,
@@ -949,7 +985,7 @@ function row() {
   next = base + period;
 }
 function start() {
-  if (mode === "run") return;
+  if (mode === "run" || graphicsLost) return;
   if (viewer.visible) viewer.toggle();
   if (window.AudioContext) {
     audio ??= new AudioContext();
@@ -989,13 +1025,14 @@ function start() {
   $("pause").hidden = false;
   tone(520);
 }
-function stop(lost, reason = "CAUGHT!") {
+function stop(lost, reason = "PAUSED", detail = "") {
   touch = null;
   mode = lost ? "lost" : "paused";
   $("pause").hidden = true;
   $("menu").hidden = false;
   $("power").hidden = true;
-  $("titleText").innerHTML = lost ? reason : "PAUSED";
+  $("titleText").textContent = reason;
+  $("detail").textContent = detail;
   cup.result(lost, reason === "CUP CLEAR!");
   $("go").textContent = lost ? "RETRY" : "RESUME";
   if (lost) tone(reason === "CUP CLEAR!" ? 880 : 115, 0.6);
@@ -1063,9 +1100,10 @@ onkeydown = (e) => {
   if (e.key === "Escape" || e.key === " " || e.key === "Enter")
     mode === "run" ? stop(false) : start();
 };
-onblur = () => {
-  if (mode === "run") stop(false);
-};
+function pauseOnBlur() {
+  if (mode === "run") stop(false, "PAUSED", "The game lost focus.");
+}
+onblur = pauseOnBlur;
 let touch;
 window.ontouchstart = (e) => {
   touch =
@@ -1094,7 +1132,7 @@ window.ontouchend = window.ontouchcancel = () => {
   touch = null;
 };
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && mode === "run") stop(false);
+  if (document.hidden) pauseOnBlur();
 });
 function titanFace(p, type) {
   const flesh = 0xffc8a0,
@@ -1749,12 +1787,18 @@ function burst(o, c, n = 10) {
 // One stumble per obstacle row, even when straddling adjacent barricades.
 const recovery = 4;
 function chasePressure() {
-  return Math.min(1, (recovery - pressure) * 5, pressure / 0.9);
+  const approach = isHuman() ? 0.22 : 0.35;
+  const t = Math.min(1, (recovery - pressure) / approach, pressure / 0.55);
+  return t * t * (3 - 2 * t);
+}
+function pursuerName() {
+  return isHuman() ? "Eren" : "Levi";
 }
 function stumble(item) {
   item.hit = true;
   if (pressure > recovery - 0.18) return;
-  if (pressure > 0) return stop(true, "CAUGHT!");
+  if (pressure > 0)
+    return stop(true, "CAUGHT!", pursuerName() + " caught you after two hits.");
   cup.hit();
   pressure = recovery;
   impact = 1;
@@ -1764,7 +1808,10 @@ function stumble(item) {
 function tick(dt) {
   impact = Math.max(0, impact - dt * 3.6);
   landing = Math.max(0, landing - dt * 4.5);
-  pressure = Math.max(0, pressure - dt);
+  if (pressure > 0) {
+    pressure = Math.max(0, pressure - dt);
+    if (!pressure) cup.cheer("ESCAPED!");
+  }
   speed = Math.min(35, 23 + distance * 0.02);
   distance += dt * speed;
   if (cup.race && distance >= cup.finish) {
@@ -1773,7 +1820,7 @@ function tick(dt) {
     return stop(true, "CUP CLEAR!");
   }
   const loop = Math.floor(distance / period);
-  const gapLip = loop * period + 60;
+  const gapLip = loop * period + gapStart;
   const inGap = distance > gapLip + 0.65 && distance < gapLip + 3.6;
   if (
     !frontView &&
@@ -1783,7 +1830,7 @@ function tick(dt) {
     loop % 2 === 0
   ) {
     frontView = true;
-    frontEnd = loop * period + 131;
+    frontEnd = loop * period + bendStart + bendLength + 1;
     touch = null;
     impact = 0.62;
   }
@@ -1810,19 +1857,26 @@ function tick(dt) {
   // A buffered jump still needs solid ground under the runner.
   if (!jumpTime && queuedJump && !inGap) jump();
   air = 10.8 * jumpTime * (1 - jumpTime);
-  x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 23));
+  x += (steeringTarget() - x) * (1 - Math.exp(-dt * 23));
   // Follow the runner across lanes instead of teleporting to the opposite side.
   const close = chasePressure();
-  const chaseGoal =
-    x * (0.52 + 0.38 * close) + (lane === 1 ? -1 : 1) * (1.94 - 0.18 * close);
+  const offset = 1.94 - (isHuman() ? 0.18 : 0.55) * close;
+  const chaseGoal = x * (0.52 + 0.38 * close) + (lane === 1 ? -1 : 1) * offset;
   chaserX += (chaseGoal - chaserX) * (1 - Math.exp(-dt * 8));
-  if (turnDue() <= 0) {
-    if (!committed) return stop(true, "MISSED TURN");
+  if (turnDue() <= -turnGrace) {
+    if (!committed)
+      return stop(
+        true,
+        "MISSED TURN",
+        "Bend " +
+          (turnIndex + 1) +
+          (frontView ? " · Mirrored view" : " · Rear view"),
+      );
     turnIndex++;
     committed = false;
   }
   // A small edge tolerance lets a takeoff right on the lip register.
-  if (inGap && !jumpTime) return stop(true, "FELL!");
+  if (inGap && !jumpTime) return stop(true, "FELL!", "Gap in the wall");
   for (let item of [...objects]) {
     let { o, kind, l, s } = item,
       ahead = s - distance;
@@ -1862,6 +1916,8 @@ function tick(dt) {
           add("orb", Math.floor(rnd() * 3) - 1, s + 107, founderMask);
         }
         impact = 1;
+        // A transformation breaks pursuit, even if the pursuer changes.
+        pressure = 0;
         boost = 10;
         tone(225, 0.61);
         burst(o, 0xff5522, 32);
@@ -1902,12 +1958,15 @@ function tick(dt) {
     if ($("power").textContent !== label) $("power").textContent = label;
   }
 }
+let graphicsLost = false;
+let pixelBudget = 3600000;
 function resize() {
+  if (graphicsLost || !innerWidth || !innerHeight) return;
   cam.aspect = innerWidth / innerHeight;
   const ratio = Math.min(
     Math.max(1.5, devicePixelRatio),
     2,
-    Math.sqrt(3600000 / (innerWidth * innerHeight)),
+    Math.sqrt(pixelBudget / (innerWidth * innerHeight)),
   );
   renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight);
@@ -1953,8 +2012,28 @@ let lastWidth,
   lastHeight,
   lastStill,
   then = performance.now();
+// Three restores GPU resources, but it doesn't stop the simulation clock.
+// Never cross a gap, consume a power-up or time out a turn on a blank canvas.
+renderer.domElement.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  graphicsLost = true;
+  if (mode === "run") stop(false);
+  $("go").disabled = true;
+  $("graphics").hidden = false;
+});
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  graphicsLost = false;
+  pixelBudget = 1600000;
+  resize();
+  lastStill = null;
+  then = performance.now();
+  $("go").disabled = false;
+  $("graphics").hidden = true;
+  if (mode === "paused") $("detail").textContent = "Graphics restored.";
+});
 function frame(now) {
   requestAnimationFrame(frame);
+  if (graphicsLost) return;
   if (
     mode !== "run" &&
     mode !== "home" &&
@@ -1991,11 +2070,14 @@ function frame(now) {
     !home && air > 0 && Math.abs((distance % period) - 62) > 2;
   airShadow.position.x = x;
   airShadow.scale.set(2.24 - air * 0.22, 1.6 - air * 0.17, 1);
-  const lean = home ? 0 : Math.max(-1, Math.min(1, lane * 2.68 - x));
+  const steer = home ? 0 : steeringTarget() - x;
+  const lean = Math.max(-1, Math.min(1, steer));
   runner.rotation.z = lean * 0.17;
   runner.rotation.x = home ? 0 : 0.065 + air * 0.13 * (jumpTime - 0.53);
 
-  runner.rotation.y = home ? -0.1 : pi + (lane * 2.68 - x) * 0.17;
+  runner.rotation.y = home
+    ? -0.1
+    : pi + T.MathUtils.clamp(steer * 0.17, -0.55, 0.55);
   runner.scale.setScalar(
     home
       ? runner === ape
@@ -2017,22 +2099,34 @@ function frame(now) {
     runner.scale.x *= 1 + squash * 0.55;
   }
   if (!closeUp) runner.pose(t, !home, home ? 0 : air / 2.7, lean);
+  const close = chasePressure();
   if (!rum && !home) {
     const enemy = human ? erenChaser : pilot,
-      close = chasePressure(),
-      separation = (human ? 3.25 : 3.05) - close * 1.68;
+      separation = human ? 3.25 - close * 1.68 : 4.5 - close * 3.25;
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
-    enemy.scale.setScalar(human ? 1.17 : 0.67);
+    // In chase view the pilot moves away from the camera to reach the
+    // runner. Compensate for perspective so the lunge reads in both views.
+    enemy.scale.setScalar(human ? 1.17 : 0.54 + close * 0.25);
     enemy.position.set(
       chaserX,
-      human ? followerJump(separation) : 0.42 + 0.18 * sin(time * 5),
+      human
+        ? followerJump(separation)
+        : 1.12 - 0.7 * close + 0.14 * sin(time * 5),
       separation,
     );
     enemy.rotation.x = human ? 0.04 : -0.56 + 0.061 * cos(time * 4);
     enemy.rotation.z = human ? 0 : 0.112 * sin(time * 4.9) + lean * 0.124;
-    if (!human) enemy.position.x += 0.278 * sin(time * 4.9);
+    if (!human) {
+      enemy.position.x += (0.28 - 0.21 * close) * sin(time * 4.9);
+      if (!frontView && cam.aspect < 0.85) {
+        const center = x * 0.64;
+        const limit = Math.max(0.65, cam.aspect * 4.55 - 0.9);
+        enemy.position.x =
+          center + T.MathUtils.clamp(enemy.position.x - center, -limit, limit);
+      }
+    }
   }
   army.forEach((a, j) => {
     a.visible = rum;
@@ -2048,7 +2142,7 @@ function frame(now) {
     a.pose(t + row * 0.91 + (j % 2) * 2.85, true);
   });
   drawArmy(rum);
-  mist.count = rum ? 32 : !home && !human ? 14 : 0;
+  mist.count = rum ? 32 : !home && !human ? (pressure ? 22 : 14) : 0;
   const cloudStart = mist.count;
   if (!home && landing > 0) mist.count += 10;
   mist.visible = mist.count > 0;
@@ -2081,9 +2175,9 @@ function frame(now) {
       o.position.set(
         pilot.position.x + s * (0.21 + f * 0.07),
         pilot.position.y - 0.04 - f * 0.61,
-        pilot.position.z + 0.52 + f * 1.52,
+        pilot.position.z + 0.52 + f * (1.52 + close),
       );
-    o.scale.setScalar((0.14 + f * 0.69) * (rum ? 0.85 : 0.43));
+    o.scale.setScalar((0.14 + f * 0.69) * (rum ? 0.85 : 0.43 + 0.36 * close));
     opacity.setX(j, (1 - f) * 0.83);
     o.updateMatrix();
     mist.setMatrixAt(j, o.matrix);
@@ -2138,6 +2232,7 @@ function frame(now) {
     home ? 0 : impact,
     frontView && mode === "run" ? scoutCamera : null,
     home,
+    committed || turnIndex > Math.floor(distance / period),
   );
 }
 requestAnimationFrame(frame);

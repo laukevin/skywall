@@ -19,7 +19,8 @@ const assert = require("node:assert/strict");
       const errors = [];
       p.on("pageerror", (e) => errors.push(e.message));
       p.on("console", (msg) => {
-        if (msg.type() === "error") errors.push(msg.text());
+        if (msg.type() === "error" || msg.text().includes("WebGL: INVALID_"))
+          errors.push(msg.text());
       });
       await p.addInitScript(() => {
         window.requestAnimationFrame = () => 0;
@@ -111,11 +112,14 @@ const assert = require("node:assert/strict");
       );
       await advance(53);
       await input("Space");
-      await advance(104, "lost");
+      await advance(104);
+      assert(await p.evaluate(() => frontView && !committed));
+      await advance(117, "lost");
       assert.equal(
         await p.evaluate(() => $("titleText").textContent),
         "MISSED TURN",
       );
+      assert.match(await p.locator("#detail").innerText(), /Bend 1 · Mirrored/);
       await input("ArrowRight");
       await p.evaluate(() => frame(then + 16));
       assert(
@@ -127,6 +131,88 @@ const assert = require("node:assert/strict");
             choice === 1 &&
             armin.visible,
         ),
+      );
+      // Reproduce the opening at speed, including the two old cutoffs at
+      // 102 and 242 m. Wait until the road visibly curves before steering.
+      await input("ArrowLeft");
+      await input("ArrowLeft");
+      await key("Enter");
+      await advance(9);
+      assert(await p.evaluate(() => pilot.visible && pilot.position.z >= 4.4));
+      await advance(32);
+      assert(
+        await p.evaluate(() => pilot.position.z < 1.5 && !$("chase").hidden),
+      );
+      assert.equal(await p.locator("#chaseName").innerText(), "LEVI CLOSE!");
+      await key("Escape");
+      assert(await p.locator("#chase").isHidden());
+      await key("Escape");
+      await advance(33);
+      assert(await p.locator("#chase").isVisible());
+      await advance(40);
+      assert(
+        await p.evaluate(
+          () => !pressure && $("chase").hidden && founder.visible,
+        ),
+      );
+      await advance(51);
+      await input("Space");
+      await advance(111);
+      assert(await p.evaluate(() => frontView && !committed && x < -0.5));
+      if (!mobile) {
+        // Interrupt a real WebGL context with the mirrored inset active.
+        const progress = () =>
+          p.evaluate(() => [distance, boost, x, time, turnIndex]);
+        const before = await progress();
+        await p.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const canvas = renderer.domElement;
+              window.testGL = renderer
+                .getContext()
+                .getExtension("WEBGL_lose_context");
+              canvas.addEventListener("webglcontextlost", () => resolve(), {
+                once: true,
+              });
+              testGL.loseContext();
+            }),
+        );
+        await key("Enter");
+        await p.evaluate(() => frame(then + 2000));
+        assert(await p.locator("#graphics").isVisible());
+        assert(await p.locator("#go").isDisabled());
+        assert.deepEqual(await progress(), before);
+        await p.evaluate(
+          () =>
+            new Promise((resolve) => {
+              renderer.domElement.addEventListener(
+                "webglcontextrestored",
+                () => resolve(),
+                { once: true },
+              );
+              testGL.restoreContext();
+            }),
+        );
+        await p.evaluate(() => frame(then + 50));
+        assert(
+          await p.evaluate(() => mode === "paused" && $("graphics").hidden),
+        );
+        assert.deepEqual(await progress(), before);
+        await key("Enter");
+      }
+      await input("ArrowLeft");
+      await advance(118);
+      assert(await p.evaluate(() => turnIndex === 1 && lane === 1));
+      await advance(192);
+      await input("Space");
+      await advance(253);
+      assert(
+        await p.evaluate(() => !frontView && !committed && turnIndex === 1),
+      );
+      await input("ArrowLeft");
+      await advance(315);
+      assert(
+        await p.evaluate(() => turnIndex === 2 && !boost && pilot.visible),
       );
       assert.deepEqual(errors, []);
       console.log(mobile ? "Touch passed" : "Keyboard passed");

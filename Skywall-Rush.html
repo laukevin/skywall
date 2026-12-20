@@ -50,6 +50,16 @@ body > canvas {
   inset: 0;
   z-index: 0;
 }
+#graphics {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #101d41f5;
+  color: var(--cream);
+  font: normal clamp(20px, 5vw, 42px) Luck;
+}
 button {
   font: inherit;
   cursor: pointer;
@@ -343,6 +353,11 @@ body:not(.studio) footer {
   text-align: center;
   font-size: var(--u);
   margin-bottom: 4em;
+}
+#detail:not(:empty) {
+  margin: -0.15em 0 0.85em;
+  font-size: 2.55em;
+  text-shadow: 0 2px 2px var(--ink);
 }
 #titleText {
   font: normal 8em Luck;
@@ -712,14 +727,16 @@ tbody .selected td {
   background: linear-gradient(150deg, var(--sky), var(--town));
   text-align: center;
 }
-#road {
+#road,
+#chaseBar {
   height: 0.28em;
   background: #0a193f;
   border-radius: 1em;
   overflow: hidden;
   margin: 0.13em 0.1em;
 }
-#road i {
+#road i,
+#chaseBar i {
   display: block;
   height: 100%;
   background: #ffde42;
@@ -731,6 +748,62 @@ tbody .selected td {
   z-index: 1;
   box-shadow: inset 0 0 10vh 2vh #ff2d00;
   pointer-events: none;
+}
+#chase {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  bottom: var(--edge);
+  right: var(--edge);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 2.45em;
+  gap: 0.15em 0.65em;
+  padding: 0.55em 0.78em;
+  background: linear-gradient(#d82738, #8a1633);
+  border: 3px solid var(--ink);
+  border-radius: 1em;
+  box-shadow:
+    inset 0 0 0 2px #ffbc81,
+    0 3px var(--ink);
+  text-shadow: 0 2px #6a1426;
+  font-size: clamp(11px, min(3vw, 2.25vh), 21px);
+  line-height: 1.1;
+  animation: closeIn 0.22s ease-out;
+}
+#chaseName {
+  font: normal 1.39em/1 Luck;
+  padding-top: 0.16em;
+  color: var(--cream);
+}
+#chaseClock {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  font-size: 1.7em;
+  text-align: center;
+  color: #ffef89;
+}
+#chaseBar {
+  grid-column: 1 / -1;
+  margin-top: 0.32em;
+  height: 0.4em;
+}
+@keyframes closeIn {
+  from {
+    transform: translateY(30%) scale(0.75);
+  }
+  75% {
+    transform: scale(1.06);
+  }
+}
+@media (max-width: 430px) {
+  body:has(#chase:not([hidden])) #leg {
+    display: none;
+  }
+  #chase {
+    right: 10px;
+    bottom: 12px;
+  }
 }
 #stamp {
   position: absolute;
@@ -966,6 +1039,12 @@ body:not(.viewing) :is(#closeUp, #shift),
 <div id="wings"><svg><use href="#medal"/></svg><b id="crests">0</b></div>
 </div>
 <div id="flash" hidden></div>
+<div id="chase" hidden>
+  <b id="chaseName" role="status"></b>
+  <span id="chaseClock" aria-hidden="true"></span>
+  <span>Next hit ends run</span>
+  <div id="chaseBar"><i></i></div>
+</div>
 <div id="stamp"></div>
 <header>
 <div class="stat"><svg><use href="#star"/></svg><b id="count">0</b></div>
@@ -983,6 +1062,7 @@ body:not(.viewing) :is(#closeUp, #shift),
 <img id="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NTAgMjUwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNpbHZlciIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iLjQ2IiBzdG9wLWNvbG9yPSIjZmZmZGU5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjQ3IiBzdG9wLWNvbG9yPSIjYzRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjODJjZGZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdW5zaGluZSIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZmFjMCIvPjxzdG9wIG9mZnNldD0iLjIyIiBzdG9wLWNvbG9yPSIjZmZlNjQzIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjUzIiBzdG9wLWNvbG9yPSIjZmZjZTBhIi8+PHN0b3Agb2Zmc2V0PSIuNTQiIHN0b3AtY29sb3I9IiNmZmFlMDAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjZjMTAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cGF0aCBpZD0ic2t5d2FsbCIgZD0iCiAgICAgIE0wIDEwTDEwIDBINTdWMTlIMjNWMjdINDlMNTggMzZWNjZMNDggNzZIMFY1NkgzNFY0OEg5TDAgMzlaCiAgICAgIE02NCAwSDg3VjI4TDEwNCAwSDEzMEwxMDUgMzZMMTI5IDc2SDEwMkw4NyA0OFY3Nkg2NFoKICAgICAgTTEzMiAwSDE1NkwxNjYgMjVMMTc2IDBIMjAwTDE3OCA0NlY3NkgxNTRWNDZaCiAgICAgIE0yMDMgMEgyMjVMMjI5IDQwTDIzOCAwSDI1N0wyNjQgNDBMMjcxIDBIMjkyTDI3NiA3NkgyNTNMMjQ2IDQ0TDIzOSA3NkgyMTVaCiAgICAgIE0zMDMgMEgzMzlMMzU1IDc2SDMzMkwzMzAgNjJIMzEyTDMwOSA3NkgyODZaIE0zMjEgMThMMzE1IDQ0SDMyNloKICAgICAgTTM1OCAwSDM4MVY1Nkg0MTBWNzZIMzU4WiBNNDE2IDBINDM5VjU2SDQ2OVY3Nkg0MTZaIi8+CiAgICA8cGF0aCBpZD0icnVzaCIgZD0iCiAgICAgIE0wIDBINjVMNzggMTNWNTFMNjUgNjJMODIgOTdINDlMMzIgNjRIMjlWOTdIMFogTTI5IDIzVjQySDQ5VjIzWgogICAgICBNODYgMEgxMTZWNzFIMTM1VjBIMTY1VjgzTDE1MSA5N0gxMDBMODYgODNaCiAgICAgIE0xNzMgMTNMMTg2IDBIMjQ3VjI1SDIwM1YzNUgyMzZMMjQ4IDQ3Vjg0TDIzNSA5N0gxNzNWNzFIMjE3VjYxSDE4NUwxNzMgNTBaCiAgICAgIE0yNTYgMEgyODZWMzRIMzA3VjBIMzM3Vjk3SDMwN1Y2MUgyODZWOTdIMjU2WiIvPgogICAgPGcgaWQ9IndpbmciIHN0cm9rZT0iIzEwMjA0MyI+CiAgICAgIDxwYXRoIHN0cm9rZS13aWR0aD0iMTgiIGZpbGw9IiNmZmYiIGQ9Ik0xNjQgOTlMMTYgNjZRMjIgOTMgNTcgMTEwTDM3IDEwNVE1MiAxMzcgOTIgMTQ0TDc1IDE0M1E5MyAxNzAgMTQ0IDE3MEwyMTUgMTY4WiIvPgogICAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjUiIGZpbGw9InVybCgjc2lsdmVyKSIgZD0iTTE3MSAxMTBMMTYgNjZRMjMgOTQgNjEgMTA0TDE0NiAxMjdMNDIgMTA5UTYzIDEzNyAxMDIgMTQxTDE1MSAxNDhMODMgMTQ1UTExMCAxNzEgMTc1IDE2NUwyMjEgMTY0WiIvPgogICAgICA8cGF0aCBmaWxsPSIjZWYzYzIyIiBzdHJva2Utd2lkdGg9IjgiIGQ9Ik0yMDIgMTE5TDExMiAxMDlMMTQxIDEzMEwxMTYgMTM2TDE0NyAxNTFMMTI0IDE2MkwxOTMgMTc3WiIvPgogICAgICA8cGF0aCBzdHJva2U9Im5vbmUiIGZpbGw9IiNmZmQ3MjYiIGQ9Ik0xNzYgMTMyTDE0MSAxMjFMMTY0IDE0NEwxNDYgMTQyTDE4NSAxNjNaIi8+CiAgICA8L2c+CiAgICA8cGF0aCBpZD0ic3BhcmsiIGZpbGw9IiNmZmZlZDkiIHN0cm9rZT0iIzE0MjEzYSIgc3Ryb2tlLXdpZHRoPSIzIiBkPSJNMCAtMjFRMiAtMiAxNyAwUTIgMiAwIDIxUS0yIDIgLTE3IDBRLTIgLTIgMCAtMjFaIi8+CiAgPC9kZWZzPgogIDxnIHRyYW5zZm9ybT0icm90YXRlKC00IDMyNSAxMjApIj4KICAgIDx1c2UgaHJlZj0iI3dpbmciLz48dXNlIGhyZWY9IiN3aW5nIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NTApIHNjYWxlKC0xIDEpIi8+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDMgMjgpIHNrZXdYKC0xMCkiPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiMxMTIyNDUiIHN0cm9rZS13aWR0aD0iMjEiIHk9IjEwIi8+CiAgICAgIDx1c2UgaHJlZj0iI3NreXdhbGwiIHN0cm9rZT0iIzExMjI0NSIgc3Ryb2tlLXdpZHRoPSIyMCIvPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiMyMzU3OTMiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0iIzIzNTc5MyIgeT0iOCIvPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiMxMzIyNGEiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0iIzEzMjI0YSIgeT0iNCIvPgogICAgICA8dXNlIGhyZWY9IiNza3l3YWxsIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0idXJsKCNzaWx2ZXIpIi8+CiAgICA8L2c+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNjIgMTA0KSBza2V3WCgtMTIpIHNjYWxlKDEuMDQgLjg4KSI+CiAgICAgIDx1c2UgaHJlZj0iI3J1c2giIHN0cm9rZT0iIzBkMWI0MSIgc3Ryb2tlLXdpZHRoPSIyMyIgeT0iMTEiLz4KICAgICAgPHVzZSBocmVmPSIjcnVzaCIgc3Ryb2tlPSIjMGQxYjQxIiBzdHJva2Utd2lkdGg9IjIxIi8+CiAgICAgIDx1c2UgaHJlZj0iI3J1c2giIHN0cm9rZT0iI2NiMzAxNSIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSIjY2IzMDE1IiB5PSIxMCIvPgogICAgICA8dXNlIGhyZWY9IiNydXNoIiBzdHJva2U9IiM0NTE3MmQiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0iIzQ1MTcyZCIgeT0iNCIvPgogICAgICA8dXNlIGhyZWY9IiNydXNoIiBzdHJva2U9IiNmZmY5YWUiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJ1cmwoI3N1bnNoaW5lKSIvPgogICAgPC9nPgogICAgPHBhdGggZmlsbD0iIzEzMjE0NCIgZD0iTTE1MCAxOTdINDc2TDQ0OSAyMzVIMTc1WiIvPgogICAgPHBhdGggZmlsbD0iI2ViMzIyOCIgZD0iTTE1OSAxOThINDY4TDQ0NyAyMjhIMTc5WiIvPgogICAgPHRleHQgeD0iMzE0IiB5PSIyMjEiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSGlyYWdpbm8gS2FrdSBHb3RoaWMgUHJvTiwgWXUgR290aGljLCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMjAiIGxldHRlci1zcGFjaW5nPSIzIj7jgrnjgqvjgqTjgqbjgqnjg7zjg6sg44Op44OD44K344OlPC90ZXh0PgogICAgPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg3IDMxKSIvPgogICAgPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyNyAxNDYpIHNjYWxlKDEuMikiLz4KICAgIDx1c2UgaHJlZj0iI3NwYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1ODkgNDIpIHNjYWxlKC44KSIvPgogICAgPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExNyAxODQpIHNjYWxlKC42KSIvPgogIDwvZz4KPC9zdmc+Cg==" alt="Skywall Rush">
 <div id="scorecard">
 <h1 id="titleText">PAUSED</h1>
+<div id="detail"></div>
 <div id="summary"></div><div id="award"></div>
 </div>
 <footer>
@@ -999,6 +1079,7 @@ body:not(.viewing) :is(#closeUp, #shift),
 </footer>
 </section>
 <div id="power" hidden></div>
+<div id="graphics" role="status" hidden>Restoring graphics…</div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -4716,8 +4797,14 @@ function inkRenderer(renderer, scene, camera) {
   const mirror = new T.WebGLRenderTarget(540, 270, {
     depthTexture: new T.DepthTexture(540, 270),
   });
+  // Drop the old framebuffer handles before Three creates a new context.
+  renderer.domElement.addEventListener("webglcontextlost", () => {
+    target.dispose();
+    mirror.dispose();
+  });
   const uniforms = {
     flip: { value: 0 },
+    bendTaken: { value: 0 },
     displayCase: { value: 0 },
     colorMap: { value: target.texture },
     depthMap: { value: target.depthTexture },
@@ -4739,7 +4826,7 @@ function inkRenderer(renderer, scene, camera) {
       varying vec2 coord;
       uniform sampler2D colorMap,depthMap;
       uniform vec2 resolution;
-      uniform float scale,clock,rush,impact,flip,displayCase;
+      uniform float scale,clock,rush,impact,flip,displayCase,bendTaken;
       float luma(vec2 p) {
         return sqrt(dot(texture2D(colorMap,p).rgb,vec3(.25,.64,.11)));
       }
@@ -4806,7 +4893,8 @@ function inkRenderer(renderer, scene, camera) {
         if(flip>.5){
           vec2 edge=min(coord,1.-coord)*resolution;
           float border=min(edge.x,edge.y);
-          if(border<6.)finalInk=border<4.?vec3(.06):vec3(1.);
+          vec3 rim=mix(vec3(1.,.72,.13),vec3(.16,1.,.71),bendTaken);
+          if(border<10.)finalInk=border<4.||border>=8.?vec3(.055,.09,.18):rim;
         }
         gl_FragColor=vec4(finalInk+.02*(paper-.5),1.);
       }
@@ -4815,7 +4903,7 @@ function inkRenderer(renderer, scene, camera) {
   const plane = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   plane.frustumCulled = false;
   page.add(plane);
-  return (time, rush, impact, scout, home = false) => {
+  return (time, rush, impact, scout, home = false, bendTaken = false) => {
     uniforms.displayCase.value = home ? 1 : 0;
     uniforms.flip.value = 0;
     uniforms.colorMap.value = target.texture;
@@ -4835,13 +4923,14 @@ function inkRenderer(renderer, scene, camera) {
       renderer.setRenderTarget(mirror);
       renderer.render(scene, scout);
       uniforms.flip.value = 1;
+      uniforms.bendTaken.value = +bendTaken;
       uniforms.scale.value = 1;
       uniforms.rush.value = uniforms.impact.value = 0;
       size.set(540, 270);
       uniforms.colorMap.value = mirror.texture;
       uniforms.depthMap.value = mirror.depthTexture;
       const w = Math.floor(
-        Math.min(innerHeight * 0.425, innerWidth * 0.48, innerWidth - 210),
+        Math.min(innerHeight * 0.48, innerWidth * 0.5, innerWidth - 210),
       );
       const width = Math.max(w, Math.min(140, innerWidth * 0.46)),
         h = Math.round(width * 0.5);
@@ -4981,11 +5070,12 @@ function makeCup() {
   };
   function begin() {
     hits = crests = 0;
+    stampEnd = 0;
     leg = -1;
     if (cup) seed = 54723;
     $("crests").textContent = cup ? "0/9" : "0";
     $("stamp").hidden = true;
-    $("flash").hidden = true;
+    $("flash").hidden = $("chase").hidden = true;
     $("race").hidden = false;
   }
   function collect() {
@@ -5015,14 +5105,27 @@ function makeCup() {
     }
     $("road").firstElementChild.style.transform =
       "scaleX(" + (cup ? distance / finish : (distance % 420) / 420) + ")";
-    $("flash").hidden = pressure <= 0;
-    if (pressure > 0)
+    $("flash").hidden = $("chase").hidden = pressure <= 0;
+    if (pressure > 0) {
+      const label = pursuerName().toUpperCase() + " CLOSE!";
+      if ($("chaseName").textContent !== label)
+        $("chaseName").textContent = label;
+      const remaining = Math.ceil(pressure) + "s";
+      if ($("chaseClock").textContent !== remaining)
+        $("chaseClock").textContent = remaining;
+      $("chaseBar").firstElementChild.style.transform =
+        "scaleX(" + pressure / recovery + ")";
       $("flash").style.opacity =
         Math.min(1, pressure) * (0.54 + 0.27 * cos(12 * time));
+    }
     $("stamp").hidden = time >= stampEnd;
   }
   function result(lost, won) {
-    $("race").hidden = $("flash").hidden = $("stamp").hidden = true;
+    $("race").hidden =
+      $("flash").hidden =
+      $("stamp").hidden =
+      $("chase").hidden =
+        true;
     const d = Math.floor(distance),
       r = records[choice];
     const pb = cup
@@ -5702,22 +5805,45 @@ function actor(type, hair, coat) {
 }
 const { land, tiles } = makeScenery();
 const period = 140,
-  radius = 56 / pi;
+  gapStart = 60,
+  bendStart = 102,
+  bendLength = 28,
+  radius = (2 * bendLength) / pi,
+  // Accept steering from the camera cut at the gap through the apex.
+  turnLead = bendStart - gapStart,
+  turnGrace = bendLength / 2;
 function direction(i) {
   return [1, -1, -1, 1, -1, 1, 1][i % 7];
 }
 function path(s) {
   const a = Math.min(pi / 2, Math.max(0, s / radius));
   return [
-    radius * (1 - cos(a)) + Math.max(0, s - 28),
+    radius * (1 - cos(a)) + Math.max(0, s - bendLength),
     radius * sin(a) + Math.min(0, s),
     a,
   ];
 }
+// A pair of enamel strips on the curved section. Mirror the same baked
+// geometry for either direction, including in the forward-looking inset.
+const kerbs = group();
+for (let s = 0.5; s < bendLength; s++) {
+  const [px, pz, yaw] = path(s);
+  const section = group(kerbs, px, 0, -pz);
+  section.rotation.y = -yaw;
+  for (let side of [-1, 1]) {
+    const stretch = 1 - (side * 3.94) / radius;
+    box(section, 0x282447, side * 3.94, 0.008, 0, 0.6, 0.018, stretch);
+    box(section, 0xffffff, side * 3.94, 0.024, 0, 0.46, 0.018, 0.86 * stretch);
+  }
+}
+bake(kerbs);
+const kerbPaint = new T.MeshBasicMaterial({ vertexColors: true });
+kerbs.children[0].material = kerbPaint;
+kerbs.visible = false;
 function drawTrack(home) {
   const index = Math.max(0, Math.floor((distance - 46) / period)),
     dir = direction(index);
-  const origin = distance - 102 - index * period;
+  const origin = distance - bendStart - index * period;
   const [ox, oz, yaw] = path(origin);
   const ca = cos(yaw),
     sa = sin(yaw);
@@ -5732,6 +5858,11 @@ function drawTrack(home) {
       angle,
     ];
   }
+  const [tx, tz, , , angle] = at(-origin);
+  kerbs.position.set(tx, 0, tz);
+  kerbs.rotation.y = -angle;
+  kerbs.scale.x = dir;
+  kerbPaint.color.setHex(index < turnIndex || committed ? 0x28ffb6 : 0xffb425);
   finishGate.visible = cup.race && distance > cup.finish - 64;
   if (finishGate.visible) {
     const [fx, fz, , , angle] = at(cup.finish - distance);
@@ -5754,7 +5885,7 @@ function drawTrack(home) {
     if (!tile.raw) tile.raw = pos.array.slice();
     const raw = tile.raw,
       offset = base - distance;
-    if (home || origin + offset + 20 < 0 || origin + offset >= 28) {
+    if (home || origin + offset + 20 < 0 || origin + offset >= bendLength) {
       const [x0, z0, , , ang] = home ? [0, -offset, 1, 0, 0] : at(offset);
       tile.position.set(x0, 0, z0);
       tile.rotation.y = -ang;
@@ -5765,9 +5896,8 @@ function drawTrack(home) {
       }
     } else {
       // Bend once in turn-local coordinates. Only the rigid transform changes as we run.
-      const local = base - 102 - index * period,
+      const local = base - bendStart - index * period,
         key = local * 4 + dir;
-      const [tx, tz, , , angle] = at(-origin);
       tile.position.set(tx, 0, tz);
       tile.rotation.y = -angle;
       if (tile.bent && tile.bendKey === key) continue;
@@ -5980,6 +6110,7 @@ function lightScene(home) {
   studio.visible = home;
   renderer.shadowMap.enabled = home;
   land.visible = !home;
+  kerbs.visible = !home;
   for (const tile of tiles) tile.visible = !home;
   key.visible = home;
   sun.visible = !home;
@@ -6138,11 +6269,19 @@ function jump() {
   tone(460, 0.24);
 }
 function turnDue() {
-  return 102 + period * turnIndex - distance;
+  return bendStart + period * turnIndex - distance;
 }
 function inTurnWindow() {
   const remaining = turnDue();
-  return remaining > 0 && remaining <= 23;
+  return remaining >= -turnGrace && remaining <= turnLead;
+}
+function steeringTarget() {
+  const laneX = lane * 2.68;
+  if (committed || turnDue() >= 0) return laneX;
+  // Carry an unsteered runner towards the outside parapet. A late press
+  // can still pull them back into any lane until the middle of the curve.
+  const slip = Math.min(1, -turnDue() / turnGrace);
+  return T.MathUtils.lerp(laneX, -direction(turnIndex) * 3.9, slip * slip);
 }
 let mode = "home",
   lane = 0,
@@ -6214,7 +6353,7 @@ function row() {
   next = base + period;
 }
 function start() {
-  if (mode === "run") return;
+  if (mode === "run" || graphicsLost) return;
   if (viewer.visible) viewer.toggle();
   if (window.AudioContext) {
     audio ??= new AudioContext();
@@ -6254,13 +6393,14 @@ function start() {
   $("pause").hidden = false;
   tone(520);
 }
-function stop(lost, reason = "CAUGHT!") {
+function stop(lost, reason = "PAUSED", detail = "") {
   touch = null;
   mode = lost ? "lost" : "paused";
   $("pause").hidden = true;
   $("menu").hidden = false;
   $("power").hidden = true;
-  $("titleText").innerHTML = lost ? reason : "PAUSED";
+  $("titleText").textContent = reason;
+  $("detail").textContent = detail;
   cup.result(lost, reason === "CUP CLEAR!");
   $("go").textContent = lost ? "RETRY" : "RESUME";
   if (lost) tone(reason === "CUP CLEAR!" ? 880 : 115, 0.6);
@@ -6328,9 +6468,10 @@ onkeydown = (e) => {
   if (e.key === "Escape" || e.key === " " || e.key === "Enter")
     mode === "run" ? stop(false) : start();
 };
-onblur = () => {
-  if (mode === "run") stop(false);
-};
+function pauseOnBlur() {
+  if (mode === "run") stop(false, "PAUSED", "The game lost focus.");
+}
+onblur = pauseOnBlur;
 let touch;
 window.ontouchstart = (e) => {
   touch =
@@ -6359,7 +6500,7 @@ window.ontouchend = window.ontouchcancel = () => {
   touch = null;
 };
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && mode === "run") stop(false);
+  if (document.hidden) pauseOnBlur();
 });
 function titanFace(p, type) {
   const flesh = 0xffc8a0,
@@ -7014,12 +7155,18 @@ function burst(o, c, n = 10) {
 // One stumble per obstacle row, even when straddling adjacent barricades.
 const recovery = 4;
 function chasePressure() {
-  return Math.min(1, (recovery - pressure) * 5, pressure / 0.9);
+  const approach = isHuman() ? 0.22 : 0.35;
+  const t = Math.min(1, (recovery - pressure) / approach, pressure / 0.55);
+  return t * t * (3 - 2 * t);
+}
+function pursuerName() {
+  return isHuman() ? "Eren" : "Levi";
 }
 function stumble(item) {
   item.hit = true;
   if (pressure > recovery - 0.18) return;
-  if (pressure > 0) return stop(true, "CAUGHT!");
+  if (pressure > 0)
+    return stop(true, "CAUGHT!", pursuerName() + " caught you after two hits.");
   cup.hit();
   pressure = recovery;
   impact = 1;
@@ -7029,7 +7176,10 @@ function stumble(item) {
 function tick(dt) {
   impact = Math.max(0, impact - dt * 3.6);
   landing = Math.max(0, landing - dt * 4.5);
-  pressure = Math.max(0, pressure - dt);
+  if (pressure > 0) {
+    pressure = Math.max(0, pressure - dt);
+    if (!pressure) cup.cheer("ESCAPED!");
+  }
   speed = Math.min(35, 23 + distance * 0.02);
   distance += dt * speed;
   if (cup.race && distance >= cup.finish) {
@@ -7038,7 +7188,7 @@ function tick(dt) {
     return stop(true, "CUP CLEAR!");
   }
   const loop = Math.floor(distance / period);
-  const gapLip = loop * period + 60;
+  const gapLip = loop * period + gapStart;
   const inGap = distance > gapLip + 0.65 && distance < gapLip + 3.6;
   if (
     !frontView &&
@@ -7048,7 +7198,7 @@ function tick(dt) {
     loop % 2 === 0
   ) {
     frontView = true;
-    frontEnd = loop * period + 131;
+    frontEnd = loop * period + bendStart + bendLength + 1;
     touch = null;
     impact = 0.62;
   }
@@ -7075,19 +7225,26 @@ function tick(dt) {
   // A buffered jump still needs solid ground under the runner.
   if (!jumpTime && queuedJump && !inGap) jump();
   air = 10.8 * jumpTime * (1 - jumpTime);
-  x += (lane * 2.68 - x) * (1 - Math.exp(-dt * 23));
+  x += (steeringTarget() - x) * (1 - Math.exp(-dt * 23));
   // Follow the runner across lanes instead of teleporting to the opposite side.
   const close = chasePressure();
-  const chaseGoal =
-    x * (0.52 + 0.38 * close) + (lane === 1 ? -1 : 1) * (1.94 - 0.18 * close);
+  const offset = 1.94 - (isHuman() ? 0.18 : 0.55) * close;
+  const chaseGoal = x * (0.52 + 0.38 * close) + (lane === 1 ? -1 : 1) * offset;
   chaserX += (chaseGoal - chaserX) * (1 - Math.exp(-dt * 8));
-  if (turnDue() <= 0) {
-    if (!committed) return stop(true, "MISSED TURN");
+  if (turnDue() <= -turnGrace) {
+    if (!committed)
+      return stop(
+        true,
+        "MISSED TURN",
+        "Bend " +
+          (turnIndex + 1) +
+          (frontView ? " · Mirrored view" : " · Rear view"),
+      );
     turnIndex++;
     committed = false;
   }
   // A small edge tolerance lets a takeoff right on the lip register.
-  if (inGap && !jumpTime) return stop(true, "FELL!");
+  if (inGap && !jumpTime) return stop(true, "FELL!", "Gap in the wall");
   for (let item of [...objects]) {
     let { o, kind, l, s } = item,
       ahead = s - distance;
@@ -7127,6 +7284,8 @@ function tick(dt) {
           add("orb", Math.floor(rnd() * 3) - 1, s + 107, founderMask);
         }
         impact = 1;
+        // A transformation breaks pursuit, even if the pursuer changes.
+        pressure = 0;
         boost = 10;
         tone(225, 0.61);
         burst(o, 0xff5522, 32);
@@ -7167,12 +7326,15 @@ function tick(dt) {
     if ($("power").textContent !== label) $("power").textContent = label;
   }
 }
+let graphicsLost = false;
+let pixelBudget = 3600000;
 function resize() {
+  if (graphicsLost || !innerWidth || !innerHeight) return;
   cam.aspect = innerWidth / innerHeight;
   const ratio = Math.min(
     Math.max(1.5, devicePixelRatio),
     2,
-    Math.sqrt(3600000 / (innerWidth * innerHeight)),
+    Math.sqrt(pixelBudget / (innerWidth * innerHeight)),
   );
   renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight);
@@ -7218,8 +7380,28 @@ let lastWidth,
   lastHeight,
   lastStill,
   then = performance.now();
+// Three restores GPU resources, but it doesn't stop the simulation clock.
+// Never cross a gap, consume a power-up or time out a turn on a blank canvas.
+renderer.domElement.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  graphicsLost = true;
+  if (mode === "run") stop(false);
+  $("go").disabled = true;
+  $("graphics").hidden = false;
+});
+renderer.domElement.addEventListener("webglcontextrestored", () => {
+  graphicsLost = false;
+  pixelBudget = 1600000;
+  resize();
+  lastStill = null;
+  then = performance.now();
+  $("go").disabled = false;
+  $("graphics").hidden = true;
+  if (mode === "paused") $("detail").textContent = "Graphics restored.";
+});
 function frame(now) {
   requestAnimationFrame(frame);
+  if (graphicsLost) return;
   if (
     mode !== "run" &&
     mode !== "home" &&
@@ -7256,11 +7438,14 @@ function frame(now) {
     !home && air > 0 && Math.abs((distance % period) - 62) > 2;
   airShadow.position.x = x;
   airShadow.scale.set(2.24 - air * 0.22, 1.6 - air * 0.17, 1);
-  const lean = home ? 0 : Math.max(-1, Math.min(1, lane * 2.68 - x));
+  const steer = home ? 0 : steeringTarget() - x;
+  const lean = Math.max(-1, Math.min(1, steer));
   runner.rotation.z = lean * 0.17;
   runner.rotation.x = home ? 0 : 0.065 + air * 0.13 * (jumpTime - 0.53);
 
-  runner.rotation.y = home ? -0.1 : pi + (lane * 2.68 - x) * 0.17;
+  runner.rotation.y = home
+    ? -0.1
+    : pi + T.MathUtils.clamp(steer * 0.17, -0.55, 0.55);
   runner.scale.setScalar(
     home
       ? runner === ape
@@ -7282,22 +7467,34 @@ function frame(now) {
     runner.scale.x *= 1 + squash * 0.55;
   }
   if (!closeUp) runner.pose(t, !home, home ? 0 : air / 2.7, lean);
+  const close = chasePressure();
   if (!rum && !home) {
     const enemy = human ? erenChaser : pilot,
-      close = chasePressure(),
-      separation = (human ? 3.25 : 3.05) - close * 1.68;
+      separation = human ? 3.25 - close * 1.68 : 4.5 - close * 3.25;
     enemy.visible = true;
     enemy.rotation.y = pi;
     enemy.pose(t + 1, true);
-    enemy.scale.setScalar(human ? 1.17 : 0.67);
+    // In chase view the pilot moves away from the camera to reach the
+    // runner. Compensate for perspective so the lunge reads in both views.
+    enemy.scale.setScalar(human ? 1.17 : 0.54 + close * 0.25);
     enemy.position.set(
       chaserX,
-      human ? followerJump(separation) : 0.42 + 0.18 * sin(time * 5),
+      human
+        ? followerJump(separation)
+        : 1.12 - 0.7 * close + 0.14 * sin(time * 5),
       separation,
     );
     enemy.rotation.x = human ? 0.04 : -0.56 + 0.061 * cos(time * 4);
     enemy.rotation.z = human ? 0 : 0.112 * sin(time * 4.9) + lean * 0.124;
-    if (!human) enemy.position.x += 0.278 * sin(time * 4.9);
+    if (!human) {
+      enemy.position.x += (0.28 - 0.21 * close) * sin(time * 4.9);
+      if (!frontView && cam.aspect < 0.85) {
+        const center = x * 0.64;
+        const limit = Math.max(0.65, cam.aspect * 4.55 - 0.9);
+        enemy.position.x =
+          center + T.MathUtils.clamp(enemy.position.x - center, -limit, limit);
+      }
+    }
   }
   army.forEach((a, j) => {
     a.visible = rum;
@@ -7313,7 +7510,7 @@ function frame(now) {
     a.pose(t + row * 0.91 + (j % 2) * 2.85, true);
   });
   drawArmy(rum);
-  mist.count = rum ? 32 : !home && !human ? 14 : 0;
+  mist.count = rum ? 32 : !home && !human ? (pressure ? 22 : 14) : 0;
   const cloudStart = mist.count;
   if (!home && landing > 0) mist.count += 10;
   mist.visible = mist.count > 0;
@@ -7346,9 +7543,9 @@ function frame(now) {
       o.position.set(
         pilot.position.x + s * (0.21 + f * 0.07),
         pilot.position.y - 0.04 - f * 0.61,
-        pilot.position.z + 0.52 + f * 1.52,
+        pilot.position.z + 0.52 + f * (1.52 + close),
       );
-    o.scale.setScalar((0.14 + f * 0.69) * (rum ? 0.85 : 0.43));
+    o.scale.setScalar((0.14 + f * 0.69) * (rum ? 0.85 : 0.43 + 0.36 * close));
     opacity.setX(j, (1 - f) * 0.83);
     o.updateMatrix();
     mist.setMatrixAt(j, o.matrix);
@@ -7403,6 +7600,7 @@ function frame(now) {
     home ? 0 : impact,
     frontView && mode === "run" ? scoutCamera : null,
     home,
+    committed || turnIndex > Math.floor(distance / period),
   );
 }
 requestAnimationFrame(frame);

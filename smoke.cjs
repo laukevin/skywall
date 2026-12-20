@@ -146,7 +146,10 @@ const { chromium } = require("playwright"),
           distance = 102 + 140 * index - 0.1;
           move(-sign);
           tick(0.015);
-          if (mode !== "lost") throw Error("Wrong turn accepted");
+          if (mode !== "run" || committed) throw Error("No correction window");
+          while (mode === "run" && distance < 118 + 140 * index) tick(0.015);
+          if (mode !== "lost" || $("titleText").textContent !== "MISSED TURN")
+            throw Error("Wrong turn accepted");
         }
         for (const i of [0, 2]) {
           mode = "home";
@@ -158,14 +161,13 @@ const { chromium } = require("playwright"),
           press(" ");
           while (distance < base + 61 && mode === "run") tick(0.01);
           if (!frontView || !air || mode !== "run") throw Error("jump cut");
-          press("ArrowRight");
-          if (lane !== -1) throw Error("reverse lane");
-          press("ArrowLeft");
+          const right = direction(i) === 1;
+          press(right ? "ArrowRight" : "ArrowLeft");
+          if (lane !== -direction(i) || committed) throw Error("reverse lane");
           distance = base + 86;
           jumpTime = 0;
           press(" ");
           if (!jumpTime) throw Error("front jump");
-          const right = direction(i) === 1;
           press(right ? "ArrowRight" : "ArrowLeft");
           if (committed) throw Error("unreversed turn");
           press(right ? "ArrowLeft" : "ArrowRight");
@@ -189,12 +191,15 @@ const { chromium } = require("playwright"),
           if (mode !== "run" || !pressure) throw Error("no recovery");
           for (let i = 0; i < 16; i++) tick(0.015);
           frame(then);
+          if ($("chase").hidden || $("chaseName").textContent !== "EREN CLOSE!")
+            throw Error("missing human pursuit warning");
           if (!erenChaser.visible || erenChaser.position.z > 2)
             throw Error("chaser did not close");
           if (d === 10) {
             distance = 22.9;
             tick(0.02);
-            if (mode !== "lost") throw Error("second hit ignored");
+            if (mode !== "lost" || !$("detail").textContent.includes("Eren"))
+              throw Error("second hit ignored");
           } else {
             clear();
             next = 999;
@@ -203,11 +208,41 @@ const { chromium } = require("playwright"),
               tick(0.01);
             }
             frame(then);
-            if (pressure || erenChaser.position.z < 3)
+            if (
+              pressure ||
+              erenChaser.position.z < 3 ||
+              !$("chase").hidden ||
+              $("stamp").textContent !== "ESCAPED!"
+            )
               throw Error("no recovery");
           }
         }
-        for (const d of [62, 102]) {
+        // Steering just after the camera cut must count, even if the
+        // player immediately steers back towards the middle lane.
+        mode = "home";
+        choice = 4;
+        start();
+        distance = 52;
+        jump();
+        while (mode === "run" && distance < 61) tick(0.01);
+        press("ArrowLeft");
+        press("ArrowRight");
+        if (!frontView || !committed || lane) throw Error("early turn dropped");
+        while (mode === "run" && distance < 118) tick(0.01);
+        if (turnIndex !== 1) throw Error("early turn forgotten");
+        // An unpowered Titan can still be caught by Levi on a second hit.
+        clear();
+        next = 999;
+        add("block", 0, 120);
+        add("block", 0, 136);
+        while (distance < 137 && mode === "run") tick(0.01);
+        if (
+          mode !== "lost" ||
+          $("titleText").textContent !== "CAUGHT!" ||
+          !$("detail").textContent.includes("Levi")
+        )
+          throw Error("wrong Titan pursuit result");
+        for (const d of [62, 116]) {
           mode = "home";
           choice = 1;
           start();
