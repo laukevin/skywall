@@ -532,9 +532,7 @@ const target = pathToFileURL(
         ? ["scores", "close"]
         : ["mode0", "mode1", "stage0", "stage1", "stage2", "accept"];
       for (const [index, expected] of stops.entries()) {
-        await page.keyboard.press(
-          records && index === 1 ? "Shift+Tab" : "Tab",
-        );
+        await page.keyboard.press(records && index === 1 ? "Shift+Tab" : "Tab");
         await settle();
         const focus = await focused();
         assert.equal(

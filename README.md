@@ -42,6 +42,8 @@ npm install --prefix "$deps" playwright @axe-core/playwright
 NODE_PATH="$deps/node_modules" node smoke.cjs
 NODE_PATH="$deps/node_modules" node mobile.cjs --source
 NODE_PATH="$deps/node_modules" node mobile.cjs
+NODE_PATH="$deps/node_modules" node responsive-regressions.cjs
+NODE_PATH="$deps/node_modules" node zoom-restoration-regressions.cjs
 NODE_PATH="$deps/node_modules" node controls.cjs
 NODE_PATH="$deps/node_modules" node wall-cup.cjs
 NODE_PATH="$deps/node_modules" node portraits.cjs --sheet

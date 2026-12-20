@@ -352,7 +352,9 @@ nav {
   left: 50%;
   translate: -50%;
   padding: 7px 20px;
-  white-space: nowrap;
+  max-width: calc(100% - var(--left) - var(--right));
+  white-space: normal;
+  text-align: center;
   color: var(--cream);
   z-index: 1;
   font-size: clamp(15px, 2.6vh, 23px);
@@ -376,6 +378,10 @@ body:not(.studio) footer {
   top: auto;
   flex-shrink: 0;
   gap: 2em;
+  width: 100%;
+}
+body:not(.studio) #go {
+  max-width: 100%;
 }
 #scorecard {
   text-align: center;
@@ -1119,10 +1125,10 @@ body:not(.viewing) :is(#closeUp, #shift),
     bottom: calc(var(--bottom) + var(--touch-size) + 12px);
   }
   body:not(.studio) #power {
-    bottom: calc(var(--bottom) + var(--touch-size) + 70px);
+    bottom: calc(var(--bottom) + var(--touch-size) + 8.5em);
   }
 }
-@media (any-pointer: fine) {
+@media (any-pointer: fine) and (not (any-pointer: coarse)) {
   /* With no touch row, place a transient power notice above the pursuit card. */
   .reversed:not(.studio) #power {
     bottom: calc(var(--bottom) + 8.5em);
@@ -5190,6 +5196,21 @@ function makeCup() {
   window.visualViewport?.addEventListener("resize", () =>
     fitBook(document.activeElement),
   );
+  book.addEventListener("close", () => {
+    // A modal can pan the visual viewport away from its opener. Native close
+    // restores focus first; reveal whichever opener received it without
+    // changing focus, browser magnification, or an already-started run.
+    setTimeout(() => {
+      const target = document.activeElement;
+      if (
+        book.open ||
+        mode !== "home" ||
+        ![$("records"), $("course")].includes(target)
+      )
+        return;
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }, 0);
+  });
   book.addEventListener("focusin", (e) => {
     const target = e.target.closest('button, [tabindex="0"]');
     if (!target) return;

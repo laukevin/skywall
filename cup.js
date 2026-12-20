@@ -75,6 +75,21 @@ function makeCup() {
   window.visualViewport?.addEventListener("resize", () =>
     fitBook(document.activeElement),
   );
+  book.addEventListener("close", () => {
+    // A modal can pan the visual viewport away from its opener. Native close
+    // restores focus first; reveal whichever opener received it without
+    // changing focus, browser magnification, or an already-started run.
+    setTimeout(() => {
+      const target = document.activeElement;
+      if (
+        book.open ||
+        mode !== "home" ||
+        ![$("records"), $("course")].includes(target)
+      )
+        return;
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }, 0);
+  });
   book.addEventListener("focusin", (e) => {
     const target = e.target.closest('button, [tabindex="0"]');
     if (!target) return;
