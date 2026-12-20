@@ -55,6 +55,46 @@ function makeCup() {
       ? "1,260 m  •  All three districts. Finish with 4 crests for silver, 7 for gold or all 9 for the crown."
       : "Choose a starting district. The scenery changes every 420 m. How far can you go?";
   }
+  // A magnified visual viewport can be smaller than the layout viewport.
+  // Constrain the native dialog and let focus(including real Tab) reveal the
+  // active control without moving focus or borrowing any game-pointer events.
+  function fitBook(target) {
+    const view = window.visualViewport;
+    if (!view) return;
+    book.style.setProperty("--book-view-width", view.width + "px");
+    book.style.setProperty("--book-view-height", view.height + "px");
+    const scroller = $("scores");
+    if (!scroller.hidden)
+      scroller.style.setProperty(
+        "--scores-view-height",
+        Math.max(44, view.height - 2 * scroller.offsetTop) + "px",
+      );
+    if (book.open && book.contains(target))
+      target.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  window.visualViewport?.addEventListener("resize", () =>
+    fitBook(document.activeElement),
+  );
+  book.addEventListener("focusin", (e) => {
+    const target = e.target.closest('button, [tabindex="0"]');
+    if (!target) return;
+    // Native focus scrolling runs after this event; reveal again afterwards.
+    setTimeout(() => {
+      if (document.activeElement === target) fitBook(target);
+    }, 0);
+  });
+  $("scores").addEventListener("keydown", (event) => {
+    if (
+      event.target !== $("scores") ||
+      !["ArrowLeft", "ArrowRight"].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    $("scores").scrollBy({
+      left: event.key === "ArrowRight" ? 40 : -40,
+      behavior: "instant",
+    });
+  });
   function openBook(scores) {
     if (mode !== "home") return;
     cancelGestures();
@@ -84,7 +124,9 @@ function makeCup() {
         ? "Best distance and highest cup for each runner."
         : "Records are available for this session only.";
     }
+    fitBook();
     book.showModal();
+    fitBook(document.activeElement);
     if (!scores) modes[draft].focus();
   }
   $("course").onclick = () => openBook(false);

@@ -47,7 +47,7 @@ NODE_PATH="$deps/node_modules" node wall-cup.cjs
 NODE_PATH="$deps/node_modules" node portraits.cjs --sheet
 ```
 
-The mobile test checks source and standalone builds with two-thumb buttons, exact-once taps, native keyboard activation, independent pointer ownership, cancellations and page lifecycle handling. It also captures six phone/tablet viewports, verifies safe areas and target sizes, exercises 200% text and browser zoom, checks dialog focus and scrolling, and runs the viewport accessibility rule. Screenshots and other temporary artifacts stay outside the repository.
+The mobile test checks source and standalone builds with two-thumb buttons, exact-once taps, native keyboard activation, independent pointer ownership, cancellations and page lifecycle handling. It captures six phone/tablet viewports, verifies safe areas and target sizes, and exercises 200% text and true browser scale 2 without resetting browser zoom while checking focus or activation. Course selection and records retain visible keyboard focus; the bounded records table is also keyboard-scrollable. Settled fine-pointer power/pursuit geometry is checked under both default and emulated side/top safe-area insets. Screenshots and other temporary artifacts stay outside the repository.
 
 The smoke test steers all five runners through 1,850 metres with key events. It checks transformations, pursuit, hazard interactions, both turn directions and jump timing. The controls test drives Chrome with keyboard and emulated touchscreen input, including pause, retry, late steering and the reversed camera. It also forces a WebGL interruption mid-bend and verifies that the run survives recovery.
 

@@ -95,6 +95,10 @@ button:active {
   translate: 0 3px;
   filter: saturate(1.3);
 }
+button:focus-visible,
+#scores:focus-visible {
+  scroll-margin: 10px;
+}
 button:focus-visible {
   outline: 4px solid white;
   outline-offset: 4px;
@@ -513,8 +517,15 @@ body:not(.studio) :is(#records, #course) {
   background: none;
   margin: auto;
   width: min(92vw, 570px);
-  max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+  max-width: calc(
+    var(--book-view-width, 100vw) - 24px - var(--safe-left) - var(--safe-right)
+  );
+  max-height: calc(
+    var(--book-view-height, 100dvh) - 24px - var(--safe-top) -
+      var(--safe-bottom)
+  );
   color: var(--ink);
+  container-type: inline-size;
   overflow: auto;
   overscroll-behavior: contain;
   font-size: clamp(14px, min(3.3vw, 2.6vh), 20px);
@@ -531,7 +542,7 @@ body:not(.studio) :is(#records, #course) {
     inset 0 0 0 4px #fff,
     inset 0 0 0 6px #c6d8f2;
   text-align: center;
-  padding: 1.5em 1.38em 1.2em;
+  padding: 1.5em min(1.38em, 4vw) 1.2em;
   background:
     repeating-linear-gradient(135deg, #ffffff75 0 3px, transparent 3px 9px),
     #eef6ff;
@@ -547,7 +558,8 @@ body:not(.studio) :is(#records, #course) {
   padding-bottom: 0.25em;
 }
 #book h2 {
-  font: normal 2.1em Luck;
+  font: normal clamp(14px, 1.87em, 2.4rem) Luck;
+  font-size: clamp(14px, min(1.87em, 16cqw), 2.4rem);
   letter-spacing: 0.02em;
   text-shadow: 0 0.08em #94bcf2;
   margin: 0 0 0.5em;
@@ -555,6 +567,8 @@ body:not(.studio) :is(#records, #course) {
 #modes,
 #routes {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 0.7em;
   margin-bottom: 1.1em;
 }
@@ -595,6 +609,8 @@ body:not(.studio) :is(#records, #course) {
 #routes button {
   position: relative;
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   overflow: hidden;
   padding: 0 0 0.4em;
   height: 6em;
@@ -667,14 +683,41 @@ body:not(.studio) :is(#records, #course) {
   translate: none;
   filter: none;
 }
+#book .action {
+  max-width: 100%;
+  font-size: 1em;
+}
+#book .action:before,
+#book .action:after {
+  display: none;
+}
+#book .minor {
+  height: auto;
+  min-height: 2.8em;
+  padding: 0.4em 0.5em;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 #book p {
   font-size: 0.94em;
   line-height: 1.42;
   margin: 0.92em 0;
 }
 #accept {
-  font-size: 1.5em;
   margin: auto;
+}
+#scores {
+  max-width: 100%;
+  overflow: auto;
+}
+/* Keep a zoomed, keyboard-focused scroll region visible as well as its table.
+   Its rows can be reached by native scrolling, rather than growing past the viewport. */
+#scores:focus-visible {
+  max-height: var(--scores-view-height, none);
+}
+#scores table {
+  min-width: max-content;
 }
 table {
   width: 100%;
@@ -863,6 +906,12 @@ tbody .selected td {
     opacity: 0;
   }
 }
+@media (max-width: 600px) {
+  #modes,
+  #routes {
+    flex-direction: column;
+  }
+}
 @media (max-width: 800px) {
   #race {
     font-size: 14px;
@@ -871,9 +920,6 @@ tbody .selected td {
   }
   #power {
     bottom: calc(max(73px, var(--bottom)) + 12px);
-  }
-  #book h2 {
-    font-size: 1.87em;
   }
 }
 @media (max-height: 450px) {
@@ -1057,7 +1103,9 @@ body:not(.viewing) :is(#closeUp, #shift),
   flex-direction: column;
   gap: 0;
   padding-top: 0.3em;
-  font: normal calc(var(--touch-size) * 0.25) Luck, sans-serif;
+  font:
+    normal calc(var(--touch-size) * 0.25) Luck,
+    sans-serif;
 }
 #touchJump svg {
   width: 38%;
@@ -1074,6 +1122,12 @@ body:not(.viewing) :is(#closeUp, #shift),
     bottom: calc(var(--bottom) + var(--touch-size) + 70px);
   }
 }
+@media (any-pointer: fine) {
+  /* With no touch row, place a transient power notice above the pursuit card. */
+  .reversed:not(.studio) #power {
+    bottom: calc(var(--bottom) + 8.5em);
+  }
+}
 @media (any-pointer: coarse) and (max-height: 450px) {
   :root {
     --touch-size: 60px;
@@ -1083,7 +1137,7 @@ body:not(.viewing) :is(#closeUp, #shift),
   }
 }
 
-#book button:focus-visible {
+#book :is(button, [tabindex="0"]):focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px #fff;
@@ -1125,7 +1179,7 @@ body:not(.viewing) :is(#closeUp, #shift),
 <p id="rule"></p>
 <button id="accept" class="action">SELECT</button>
 </div>
-<div id="scores">
+<div id="scores" tabindex="0" role="region" aria-label="Saved runner records">
 <table>
 <thead><tr><th>Runner</th><th>Endless</th><th>Wall Cup</th></tr></thead>
 <tbody id="bests"></tbody>
@@ -5116,6 +5170,46 @@ function makeCup() {
       ? "1,260 m  •  All three districts. Finish with 4 crests for silver, 7 for gold or all 9 for the crown."
       : "Choose a starting district. The scenery changes every 420 m. How far can you go?";
   }
+  // A magnified visual viewport can be smaller than the layout viewport.
+  // Constrain the native dialog and let focus(including real Tab) reveal the
+  // active control without moving focus or borrowing any game-pointer events.
+  function fitBook(target) {
+    const view = window.visualViewport;
+    if (!view) return;
+    book.style.setProperty("--book-view-width", view.width + "px");
+    book.style.setProperty("--book-view-height", view.height + "px");
+    const scroller = $("scores");
+    if (!scroller.hidden)
+      scroller.style.setProperty(
+        "--scores-view-height",
+        Math.max(44, view.height - 2 * scroller.offsetTop) + "px",
+      );
+    if (book.open && book.contains(target))
+      target.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  window.visualViewport?.addEventListener("resize", () =>
+    fitBook(document.activeElement),
+  );
+  book.addEventListener("focusin", (e) => {
+    const target = e.target.closest('button, [tabindex="0"]');
+    if (!target) return;
+    // Native focus scrolling runs after this event; reveal again afterwards.
+    setTimeout(() => {
+      if (document.activeElement === target) fitBook(target);
+    }, 0);
+  });
+  $("scores").addEventListener("keydown", (event) => {
+    if (
+      event.target !== $("scores") ||
+      !["ArrowLeft", "ArrowRight"].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    $("scores").scrollBy({
+      left: event.key === "ArrowRight" ? 40 : -40,
+      behavior: "instant",
+    });
+  });
   function openBook(scores) {
     if (mode !== "home") return;
     cancelGestures();
@@ -5145,7 +5239,9 @@ function makeCup() {
         ? "Best distance and highest cup for each runner."
         : "Records are available for this session only.";
     }
+    fitBook();
     book.showModal();
+    fitBook(document.activeElement);
     if (!scores) modes[draft].focus();
   }
   $("course").onclick = () => openBook(false);
@@ -6234,8 +6330,10 @@ function lightScene(home) {
 }
 const order = [0, 1, 2, 3, 4];
 renderer.domElement.addEventListener("click", (e) => {
-  if (suppressCanvasClick) {
-    suppressCanvasClick = false;
+  // Compatibility clicks carry the swiped pointer's identity. Do not let a
+  // swipe without such a click (or a cancelled pointer) swallow the next tap.
+  if (e.pointerId === suppressCanvasClick) {
+    suppressCanvasClick = null;
     return;
   }
   if (mode !== "home" || viewer.visible) return;
@@ -6634,7 +6732,7 @@ function pauseOnBlur() {
 }
 onblur = pauseOnBlur;
 let swipe = null,
-  suppressCanvasClick = false;
+  suppressCanvasClick = null;
 function releaseSwipe() {
   if (!swipe) return;
   const id = swipe.pointerId;
@@ -6644,7 +6742,7 @@ function releaseSwipe() {
 }
 function cancelGestures() {
   releaseSwipe();
-  suppressCanvasClick = false;
+  suppressCanvasClick = null;
   for (const [id, button] of controlPointers) {
     if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
   }
@@ -6670,9 +6768,10 @@ renderer.domElement.addEventListener("pointermove", (event) => {
     dy = event.clientY - swipe.y;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
   event.preventDefault();
+  const pointerId = swipe.pointerId;
   releaseSwipe();
-  // Keep the compatibility click from also selecting a menu item.
-  suppressCanvasClick = true;
+  // Keep this gesture's compatibility click from also selecting a menu item.
+  suppressCanvasClick = pointerId;
   if (-dy > Math.abs(dx)) jump();
   else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
 });
@@ -6684,6 +6783,22 @@ renderer.domElement.addEventListener("pointercancel", (event) => {
 });
 renderer.domElement.addEventListener("lostpointercapture", (event) => {
   if (swipe?.pointerId === event.pointerId) swipe = null;
+});
+// Capture-phase window cleanup also handles releases outside the canvas.
+// Compatibility clicks follow pointerup in the same task, so defer that clear.
+function finishPointerGesture(event) {
+  const id = event.pointerId;
+  if (swipe?.pointerId !== id && suppressCanvasClick !== id) return;
+  const clear = () => {
+    if (swipe?.pointerId === id) releaseSwipe();
+    if (suppressCanvasClick === id) suppressCanvasClick = null;
+  };
+  if (event.type === "pointercancel") clear();
+  else setTimeout(clear, 0);
+}
+window.addEventListener("pointerup", finishPointerGesture, { capture: true });
+window.addEventListener("pointercancel", finishPointerGesture, {
+  capture: true,
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseOnBlur();

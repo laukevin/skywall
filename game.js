@@ -756,8 +756,10 @@ function lightScene(home) {
 }
 const order = [0, 1, 2, 3, 4];
 renderer.domElement.addEventListener("click", (e) => {
-  if (suppressCanvasClick) {
-    suppressCanvasClick = false;
+  // Compatibility clicks carry the swiped pointer's identity. Do not let a
+  // swipe without such a click (or a cancelled pointer) swallow the next tap.
+  if (e.pointerId === suppressCanvasClick) {
+    suppressCanvasClick = null;
     return;
   }
   if (mode !== "home" || viewer.visible) return;
@@ -1156,7 +1158,7 @@ function pauseOnBlur() {
 }
 onblur = pauseOnBlur;
 let swipe = null,
-  suppressCanvasClick = false;
+  suppressCanvasClick = null;
 function releaseSwipe() {
   if (!swipe) return;
   const id = swipe.pointerId;
@@ -1166,7 +1168,7 @@ function releaseSwipe() {
 }
 function cancelGestures() {
   releaseSwipe();
-  suppressCanvasClick = false;
+  suppressCanvasClick = null;
   for (const [id, button] of controlPointers) {
     if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
   }
@@ -1192,9 +1194,10 @@ renderer.domElement.addEventListener("pointermove", (event) => {
     dy = event.clientY - swipe.y;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
   event.preventDefault();
+  const pointerId = swipe.pointerId;
   releaseSwipe();
-  // Keep the compatibility click from also selecting a menu item.
-  suppressCanvasClick = true;
+  // Keep this gesture's compatibility click from also selecting a menu item.
+  suppressCanvasClick = pointerId;
   if (-dy > Math.abs(dx)) jump();
   else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
 });
@@ -1206,6 +1209,22 @@ renderer.domElement.addEventListener("pointercancel", (event) => {
 });
 renderer.domElement.addEventListener("lostpointercapture", (event) => {
   if (swipe?.pointerId === event.pointerId) swipe = null;
+});
+// Capture-phase window cleanup also handles releases outside the canvas.
+// Compatibility clicks follow pointerup in the same task, so defer that clear.
+function finishPointerGesture(event) {
+  const id = event.pointerId;
+  if (swipe?.pointerId !== id && suppressCanvasClick !== id) return;
+  const clear = () => {
+    if (swipe?.pointerId === id) releaseSwipe();
+    if (suppressCanvasClick === id) suppressCanvasClick = null;
+  };
+  if (event.type === "pointercancel") clear();
+  else setTimeout(clear, 0);
+}
+window.addEventListener("pointerup", finishPointerGesture, { capture: true });
+window.addEventListener("pointercancel", finishPointerGesture, {
+  capture: true,
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseOnBlur();
