@@ -178,7 +178,6 @@ footer {
 .round,
 .minor,
 .stat,
-#power,
 #plate,
 .touchKey,
 .action {
@@ -340,18 +339,6 @@ nav {
   width: 1.25em;
   height: 1.25em;
 }
-#power {
-  position: absolute;
-  bottom: max(4.4vh, var(--bottom));
-  left: 50%;
-  translate: -50%;
-  padding: 7px 20px;
-  max-width: calc(100% - var(--left) - var(--right));
-  white-space: normal;
-  text-align: center;
-  color: var(--cream);
-  z-index: 1;
-  font-size: clamp(15px, 2.6vh, 23px);
 }
 .studio header,
 .studio #back,
@@ -918,9 +905,6 @@ tbody .selected td {
     bottom: max(12px, var(--bottom));
     left: max(10px, var(--left));
   }
-  #power {
-    bottom: calc(max(73px, var(--bottom)) + 12px);
-  }
 }
 @media (max-height: 450px) {
   #book {
@@ -928,9 +912,6 @@ tbody .selected td {
   }
   #race {
     font-size: 14px;
-  }
-  #power {
-    bottom: max(12px, var(--bottom));
   }
   #course {
     font-size: 14px;
@@ -1118,15 +1099,6 @@ body:not(.viewing) :is(#closeUp, #shift),
   body:not(.studio) :is(#race, #chase) {
     bottom: calc(var(--bottom) + var(--touch-size) + 12px);
   }
-  body:not(.studio) #power {
-    bottom: calc(var(--bottom) + var(--touch-size) + 8.5em);
-  }
-}
-@media (any-pointer: fine) and (not (any-pointer: coarse)) {
-  /* With no touch row, place a transient power notice above the pursuit card. */
-  .reversed:not(.studio) #power {
-    bottom: calc(var(--bottom) + 8.5em);
-  }
 }
 @media (any-pointer: coarse) and (max-height: 450px) {
   :root {
@@ -1147,4 +1119,62 @@ body:not(.viewing) :is(#closeUp, #shift),
 }
 #book .minor {
   min-height: 44px;
+}
+
+/* Tilt is opt-in and never takes over native play controls or the viewport. */
+#tiltControls {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--top) + var(--key) + 8px);
+  left: var(--left);
+  width: 196px;
+  max-width: calc(100vw - var(--left) - var(--right));
+  pointer-events: none;
+}
+#tilt {
+  height: auto;
+  max-width: 100%;
+  font-size: 16px;
+  min-height: 48px;
+  min-width: 128px;
+  padding: 0.2em 0.6em;
+  gap: 0.45em;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#tilt svg {
+  width: 1.5em;
+  height: 1.5em;
+  flex-shrink: 0;
+}
+#tiltStatus {
+  width: max-content;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #122048ee;
+  color: var(--cream);
+  font-size: 14px;
+  line-height: 1.35;
+}
+#tiltControls[data-tilt-state="unavailable"] #tiltStatus {
+  color: #ffe06c;
+}
+/* Avoid the portrait mirrored HUD's second status row. */
+.reversed #tiltControls {
+  top: calc(var(--top) + var(--key) + 51px);
+}
+@media (pointer: coarse) {
+  #tiltControls:not([hidden]) {
+    display: block;
+  }
+}
+@media (pointer: coarse) and (max-height: 450px) {
+  #tiltControls {
+    top: calc(var(--top) + var(--key) + 8px);
+  }
+  #tiltStatus {
+    font-size: 14px;
+  }
 }
