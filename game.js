@@ -3,6 +3,11 @@ const T = THREE,
   scene = new T.Scene(),
   cam = new T.PerspectiveCamera(49, 1, 0.1, 160),
   renderer = new T.WebGLRenderer({ antialias: false, alpha: true });
+renderer.domElement.tabIndex = 0;
+renderer.domElement.setAttribute(
+  "aria-label",
+  "Skywall Rush. Left and right arrows steer, Up or Space jumps, Escape pauses.",
+);
 document.body.append(renderer.domElement);
 const printFrame = inkRenderer(renderer, scene, cam);
 let impact = 0,
@@ -751,6 +756,12 @@ function lightScene(home) {
 }
 const order = [0, 1, 2, 3, 4];
 renderer.domElement.addEventListener("click", (e) => {
+  // Compatibility clicks carry the swiped pointer's identity. Do not let a
+  // swipe without such a click (or a cancelled pointer) swallow the next tap.
+  if (e.pointerId === suppressCanvasClick) {
+    suppressCanvasClick = null;
+    return;
+  }
   if (mode !== "home" || viewer.visible) return;
   if (
     Math.abs(e.clientX - innerWidth * 0.5) < innerHeight * 0.188 &&
@@ -886,6 +897,7 @@ let frontView = false,
   frontEnd = 0;
 const scoutCamera = new T.PerspectiveCamera(49, 2, 0.1, 160);
 function resetView() {
+  cancelGestures();
   frontView = false;
   frontEnd = 0;
 }
@@ -991,7 +1003,7 @@ function start() {
     audio ??= new AudioContext();
     audio.resume().catch(() => {});
   }
-  touch = null;
+  cancelGestures();
   if (mode !== "paused") {
     cup.begin();
     clear();
@@ -1019,26 +1031,67 @@ function start() {
     while (next < 78) row();
   }
   mode = "run";
+  document.body.classList.add("playing");
   lightScene(false);
   $("menu").hidden = true;
   $("race").hidden = false;
   $("pause").hidden = false;
+  $("touchControls").hidden = false;
+  renderer.domElement.focus({ preventScroll: true });
   tone(520);
 }
 function stop(lost, reason = "PAUSED", detail = "") {
-  touch = null;
+  cancelGestures();
   mode = lost ? "lost" : "paused";
+  document.body.classList.remove("playing");
   $("pause").hidden = true;
+  $("touchControls").hidden = true;
   $("menu").hidden = false;
   $("power").hidden = true;
   $("titleText").textContent = reason;
   $("detail").textContent = detail;
   cup.result(lost, reason === "CUP CLEAR!");
   $("go").textContent = lost ? "RETRY" : "RESUME";
+  if (!graphicsLost) $("go").focus({ preventScroll: true });
   if (lost) tone(reason === "CUP CLEAR!" ? 880 : 115, 0.6);
 }
+const controlPointers = new Map();
 $("go").onclick = start;
 $("pause").onclick = () => stop(false);
+for (const [id, control] of [
+  ["touchLeft", () => move(-1)],
+  ["touchJump", () => jump()],
+  ["touchRight", () => move(1)],
+]) {
+  const button = $(id);
+  // Contact is immediate, and each pointer owns only its pressed button.
+  // Native/assistive clicks still work without a second pointer activation.
+  button.addEventListener("pointerdown", (event) => {
+    if (
+      mode !== "run" ||
+      controlPointers.has(event.pointerId) ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    )
+      return;
+    event.preventDefault();
+    controlPointers.set(event.pointerId, button);
+    button.setPointerCapture(event.pointerId);
+    control();
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+    button.addEventListener(type, (event) => {
+      if (controlPointers.get(event.pointerId) !== button) return;
+      controlPointers.delete(event.pointerId);
+      if (
+        type !== "lostpointercapture" &&
+        button.hasPointerCapture(event.pointerId)
+      )
+        button.releasePointerCapture(event.pointerId);
+    });
+  button.addEventListener("click", (event) => {
+    if (event.detail === 0 && mode === "run") control();
+  });
+}
 $("sound").onclick = () => {
   muted = !muted;
   $("waves").setAttribute(
@@ -1081,8 +1134,7 @@ onkeydown = (e) => {
   if (
     (e.key === "Enter" || e.key === " ") &&
     e.target instanceof HTMLButtonElement &&
-    e.target.matches(":focus-visible") &&
-    mode !== "run"
+    !e.target.disabled
   )
     return;
   if (
@@ -1101,39 +1153,84 @@ onkeydown = (e) => {
     mode === "run" ? stop(false) : start();
 };
 function pauseOnBlur() {
+  cancelGestures();
   if (mode === "run") stop(false, "PAUSED", "The game lost focus.");
 }
 onblur = pauseOnBlur;
-let touch;
-window.ontouchstart = (e) => {
-  touch =
-    !viewer.visible &&
-    !$("book").open &&
-    e.touches.length === 1 &&
-    (mode === "lost" || mode === "home" || !e.target.closest?.("button"))
-      ? e.touches[0]
-      : null;
-};
-window.addEventListener(
-  "touchmove",
-  (e) => {
-    if (!touch) return;
-    const dx = e.touches[0].clientX - touch.clientX,
-      dy = e.touches[0].clientY - touch.clientY;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-    if (e.cancelable) e.preventDefault();
-    if (-dy > Math.abs(dx)) jump();
-    else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
-    touch = null;
-  },
-  { passive: false },
-);
-window.ontouchend = window.ontouchcancel = () => {
-  touch = null;
-};
+let swipe = null,
+  suppressCanvasClick = null;
+function releaseSwipe() {
+  if (!swipe) return;
+  const id = swipe.pointerId;
+  swipe = null;
+  if (renderer.domElement.hasPointerCapture(id))
+    renderer.domElement.releasePointerCapture(id);
+}
+function cancelGestures() {
+  releaseSwipe();
+  suppressCanvasClick = null;
+  for (const [id, button] of controlPointers) {
+    if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+  }
+  controlPointers.clear();
+}
+// Only the playfield owns a swipe. Tracking its pointer through capture makes
+// off-canvas release and touchstart/move/end cancellation behave identically.
+renderer.domElement.addEventListener("pointerdown", (event) => {
+  if (
+    swipe ||
+    viewer.visible ||
+    $("book").open ||
+    !(mode === "run" || mode === "home" || mode === "lost") ||
+    !["touch", "pen"].includes(event.pointerType)
+  )
+    return;
+  swipe = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+renderer.domElement.addEventListener("pointermove", (event) => {
+  if (!swipe || event.pointerId !== swipe.pointerId) return;
+  const dx = event.clientX - swipe.x,
+    dy = event.clientY - swipe.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  event.preventDefault();
+  const pointerId = swipe.pointerId;
+  releaseSwipe();
+  // Keep this gesture's compatibility click from also selecting a menu item.
+  suppressCanvasClick = pointerId;
+  if (-dy > Math.abs(dx)) jump();
+  else if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx));
+});
+renderer.domElement.addEventListener("pointerup", (event) => {
+  if (swipe?.pointerId === event.pointerId) releaseSwipe();
+});
+renderer.domElement.addEventListener("pointercancel", (event) => {
+  if (swipe?.pointerId === event.pointerId) releaseSwipe();
+});
+renderer.domElement.addEventListener("lostpointercapture", (event) => {
+  if (swipe?.pointerId === event.pointerId) swipe = null;
+});
+// Capture-phase window cleanup also handles releases outside the canvas.
+// Compatibility clicks follow pointerup in the same task, so defer that clear.
+function finishPointerGesture(event) {
+  const id = event.pointerId;
+  if (swipe?.pointerId !== id && suppressCanvasClick !== id) return;
+  const clear = () => {
+    if (swipe?.pointerId === id) releaseSwipe();
+    if (suppressCanvasClick === id) suppressCanvasClick = null;
+  };
+  if (event.type === "pointercancel") clear();
+  else setTimeout(clear, 0);
+}
+window.addEventListener("pointerup", finishPointerGesture, { capture: true });
+window.addEventListener("pointercancel", finishPointerGesture, {
+  capture: true,
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pauseOnBlur();
+  else cancelGestures();
 });
+window.addEventListener("pagehide", pauseOnBlur);
 function titanFace(p, type) {
   const flesh = 0xffc8a0,
     muscle = 0xc42e28,
@@ -1831,12 +1928,11 @@ function tick(dt) {
   ) {
     frontView = true;
     frontEnd = loop * period + bendStart + bendLength + 1;
-    touch = null;
+    cancelGestures();
     impact = 0.62;
   }
   if (frontView && distance >= frontEnd) {
     resetView();
-    touch = null;
     impact = 0.45;
   }
   // Keep a nearby row as seen when entering it. Never delete obstacles
@@ -1973,7 +2069,10 @@ function resize() {
 
   cam.updateProjectionMatrix();
 }
-onresize = resize;
+onresize = () => {
+  cancelGestures();
+  resize();
+};
 resize();
 const mistMaterial = new T.MeshBasicMaterial({
   transparent: true,
@@ -2029,7 +2128,10 @@ renderer.domElement.addEventListener("webglcontextrestored", () => {
   then = performance.now();
   $("go").disabled = false;
   $("graphics").hidden = true;
-  if (mode === "paused") $("detail").textContent = "Graphics restored.";
+  if (mode === "paused") {
+    $("detail").textContent = "Graphics restored.";
+    $("go").focus({ preventScroll: true });
+  }
 });
 function frame(now) {
   requestAnimationFrame(frame);

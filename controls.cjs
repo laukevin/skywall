@@ -32,10 +32,21 @@ const assert = require("node:assert/strict");
       });
       const key = (k) => p.keyboard.press(k);
       const session = await p.context().newCDPSession(p);
-      async function input(k) {
+      async function canvasPoint() {
+        return p.evaluate(() => {
+          for (const [x, y] of [
+            [20, 250],
+            [innerWidth * 0.5, innerHeight * 0.45],
+          ])
+            if (document.elementFromPoint(x, y) === renderer.domElement)
+              return { x, y };
+          throw new Error("No unobstructed canvas point for touch gesture");
+        });
+      }
+      async function input(k, point) {
         if (!mobile) return key(k);
-        const x = 191,
-          y = 490;
+        const x = point?.x ?? 191,
+          y = point?.y ?? 490;
         const send = (type, touchPoints) =>
           session.send("Input.dispatchTouchEvent", { type, touchPoints });
         await send("touchStart", [{ x, y }]);
@@ -120,7 +131,9 @@ const assert = require("node:assert/strict");
         "MISSED TURN",
       );
       assert.match(await p.locator("#detail").innerText(), /Bend 1 · Mirrored/);
-      await input("ArrowRight");
+      // The expanded loss menu covers the old playfield coordinate; keep
+      // native RETRY above separate from this canvas-owned post-loss swipe.
+      await input("ArrowRight", await canvasPoint());
       await p.evaluate(() => frame(then + 16));
       assert(
         await p.evaluate(

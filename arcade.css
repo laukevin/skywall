@@ -19,15 +19,26 @@
   --cream: #fffce3;
   --gold: #ffcf2d;
   --edge: max(14px, min(3vh, 2vw));
-  --key: clamp(40px, 6.4vh, 58px);
+  --key: clamp(44px, 6.4vh, 58px);
   --u: min(1vh, 2.42vw);
-  --top: max(var(--edge), env(safe-area-inset-top));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --top: max(var(--edge), var(--safe-top));
+  --right: max(var(--edge), var(--safe-right));
+  --bottom: max(var(--edge), var(--safe-bottom));
+  --left: max(var(--edge), var(--safe-left));
+  --touch-size: clamp(60px, 17vw, 82px);
 }
 body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   margin: 0;
   overflow: hidden;
-  touch-action: none;
   background: #79cafa;
   color: white;
   font:
@@ -43,6 +54,11 @@ body > canvas {
   position: absolute;
   inset: 0;
   z-index: 0;
+  touch-action: pinch-zoom;
+}
+.playing > canvas,
+.viewing > canvas {
+  touch-action: none;
 }
 #graphics {
   position: absolute;
@@ -72,6 +88,10 @@ button {
 button:active {
   translate: 0 3px;
   filter: saturate(1.3);
+}
+button:focus-visible,
+#scores:focus-visible {
+  scroll-margin: 10px;
 }
 button:focus-visible {
   outline: 4px solid white;
@@ -160,6 +180,7 @@ footer {
 .stat,
 #power,
 #plate,
+.touchKey,
 .action {
   border: 3px solid var(--ink);
   background: linear-gradient(#3962a0 0%, #2d467d 48%, #223362 49%, #142448);
@@ -178,6 +199,8 @@ footer {
   border-radius: 50%;
   width: var(--key);
   height: var(--key);
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   color: white;
 }
@@ -301,11 +324,11 @@ nav {
   z-index: 4;
 }
 header {
-  left: var(--edge);
+  left: var(--left);
   pointer-events: none;
 }
 nav {
-  right: var(--edge);
+  right: var(--right);
 }
 .stat {
   padding: 0 14px;
@@ -319,11 +342,13 @@ nav {
 }
 #power {
   position: absolute;
-  bottom: 4.4vh;
+  bottom: max(4.4vh, var(--bottom));
   left: 50%;
   translate: -50%;
   padding: 7px 20px;
-  white-space: nowrap;
+  max-width: calc(100% - var(--left) - var(--right));
+  white-space: normal;
+  text-align: center;
   color: var(--cream);
   z-index: 1;
   font-size: clamp(15px, 2.6vh, 23px);
@@ -336,12 +361,21 @@ body:not(.studio) :is(#glints, #logo, #picker, #pips) {
 }
 body:not(.studio) #menu {
   background: #0917379c;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
 }
 body:not(.studio) footer {
   position: relative;
   top: auto;
+  flex-shrink: 0;
   gap: 2em;
+  width: 100%;
+}
+body:not(.studio) #go {
+  max-width: 100%;
 }
 #scorecard {
   text-align: center;
@@ -366,8 +400,9 @@ body:not(.studio) footer {
   text-shadow: 0 3px var(--ink);
 }
 .minor {
-  font-size: 2.4em;
+  font-size: max(14px, 2.4em);
   height: 2.8em;
+  min-height: 44px;
   padding: 0 1.5em;
 }
 @media (max-aspect-ratio: 1/1) {
@@ -409,10 +444,10 @@ body:not(.studio) footer {
     width: 1em;
   }
   .reversed header {
-    left: 7px;
+    left: max(7px, var(--safe-left));
   }
   .reversed nav {
-    right: 9px;
+    right: max(9px, var(--safe-right));
   }
 }
 @media (max-height: 520px) {
@@ -458,12 +493,12 @@ body:not(.studio) :is(#records, #course) {
 #course {
   position: absolute;
   top: var(--top);
-  left: var(--edge);
+  left: var(--left);
   z-index: 3;
   padding: 0 0.7em;
   gap: 0.5em;
   height: var(--key);
-  font-size: clamp(13px, 2.2vh, 20px);
+  font-size: max(14px, clamp(13px, 2.2vh, 20px));
   letter-spacing: 0.045em;
 }
 #course svg:first-child {
@@ -482,11 +517,19 @@ body:not(.studio) :is(#records, #course) {
   background: none;
   margin: auto;
   width: min(92vw, 570px);
-  max-height: 96dvh;
+  max-width: calc(
+    var(--book-view-width, 100vw) - 24px - var(--safe-left) - var(--safe-right)
+  );
+  max-height: calc(
+    var(--book-view-height, 100dvh) - 24px - var(--safe-top) -
+      var(--safe-bottom)
+  );
   color: var(--ink);
-  overflow: visible;
-  font-size: clamp(12px, min(3.3vw, 2.6vh), 20px);
-  touch-action: pan-y;
+  container-type: inline-size;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: clamp(14px, min(3.3vw, 2.6vh), 20px);
+  touch-action: pan-y pinch-zoom;
 }
 #book::backdrop {
   background: #071537b5;
@@ -499,7 +542,7 @@ body:not(.studio) :is(#records, #course) {
     inset 0 0 0 4px #fff,
     inset 0 0 0 6px #c6d8f2;
   text-align: center;
-  padding: 1.5em 1.38em 1.2em;
+  padding: 1.5em min(1.38em, 4vw) 1.2em;
   background:
     repeating-linear-gradient(135deg, #ffffff75 0 3px, transparent 3px 9px),
     #eef6ff;
@@ -515,7 +558,8 @@ body:not(.studio) :is(#records, #course) {
   padding-bottom: 0.25em;
 }
 #book h2 {
-  font: normal 2.1em Luck;
+  font: normal clamp(14px, 1.87em, 2.4rem) Luck;
+  font-size: clamp(14px, min(1.87em, 16cqw), 2.4rem);
   letter-spacing: 0.02em;
   text-shadow: 0 0.08em #94bcf2;
   margin: 0 0 0.5em;
@@ -523,6 +567,8 @@ body:not(.studio) :is(#records, #course) {
 #modes,
 #routes {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 0.7em;
   margin-bottom: 1.1em;
 }
@@ -563,6 +609,8 @@ body:not(.studio) :is(#records, #course) {
 #routes button {
   position: relative;
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   overflow: hidden;
   padding: 0 0 0.4em;
   height: 6em;
@@ -635,14 +683,41 @@ body:not(.studio) :is(#records, #course) {
   translate: none;
   filter: none;
 }
+#book .action {
+  max-width: 100%;
+  font-size: 1em;
+}
+#book .action:before,
+#book .action:after {
+  display: none;
+}
+#book .minor {
+  height: auto;
+  min-height: 2.8em;
+  padding: 0.4em 0.5em;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 #book p {
   font-size: 0.94em;
   line-height: 1.42;
   margin: 0.92em 0;
 }
 #accept {
-  font-size: 1.5em;
   margin: auto;
+}
+#scores {
+  max-width: 100%;
+  overflow: auto;
+}
+/* Keep a zoomed, keyboard-focused scroll region visible as well as its table.
+   Its rows can be reached by native scrolling, rather than growing past the viewport. */
+#scores:focus-visible {
+  max-height: var(--scores-view-height, none);
+}
+#scores table {
+  min-width: max-content;
 }
 table {
   width: 100%;
@@ -695,7 +770,7 @@ tbody .selected td {
 #race {
   pointer-events: none;
   position: absolute;
-  inset: auto auto var(--edge) var(--edge);
+  inset: auto auto var(--bottom) var(--left);
   z-index: 1;
   display: flex;
   align-items: stretch;
@@ -747,8 +822,8 @@ tbody .selected td {
   position: absolute;
   z-index: 1;
   pointer-events: none;
-  bottom: var(--edge);
-  right: var(--edge);
+  bottom: var(--bottom);
+  right: var(--right);
   display: grid;
   align-items: center;
   grid-template-columns: 1fr 2.45em;
@@ -761,8 +836,9 @@ tbody .selected td {
     inset 0 0 0 2px #ffbc81,
     0 3px var(--ink);
   text-shadow: 0 2px #6a1426;
-  font-size: clamp(11px, min(3vw, 2.25vh), 21px);
+  font-size: clamp(14px, min(3vw, 2.25vh), 21px);
   line-height: 1.1;
+  transform-origin: right bottom;
   animation: closeIn 0.22s ease-out;
 }
 #chaseName {
@@ -795,8 +871,8 @@ tbody .selected td {
     display: none;
   }
   #chase {
-    right: 10px;
-    bottom: 12px;
+    right: max(10px, var(--right));
+    bottom: max(12px, var(--bottom));
   }
 }
 #stamp {
@@ -830,31 +906,34 @@ tbody .selected td {
     opacity: 0;
   }
 }
+@media (max-width: 600px) {
+  #modes,
+  #routes {
+    flex-direction: column;
+  }
+}
 @media (max-width: 800px) {
   #race {
     font-size: 14px;
-    bottom: 12px;
-    left: 10px;
+    bottom: max(12px, var(--bottom));
+    left: max(10px, var(--left));
   }
   #power {
-    bottom: 73px;
-  }
-  #book h2 {
-    font-size: 1.87em;
+    bottom: calc(max(73px, var(--bottom)) + 12px);
   }
 }
 @media (max-height: 450px) {
   #book {
-    font-size: 3.3vh;
+    font-size: 14px;
   }
   #race {
-    font-size: 11px;
+    font-size: 14px;
   }
   #power {
-    bottom: 12px;
+    bottom: max(12px, var(--bottom));
   }
   #course {
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 #book button.minor[aria-pressed="false"],
@@ -885,11 +964,11 @@ body:not(.studio):has(#menu:not([hidden])) header {
 }
 @media (max-aspect-ratio: 3/5) {
   #course {
-    font-size: min(3.6vw, 2vh);
+    font-size: max(14px, min(3.6vw, 2vh));
   }
   nav .round {
-    width: clamp(40px, 12vw, 56px);
-    height: clamp(40px, 12vw, 56px);
+    width: clamp(44px, 12vw, 56px);
+    height: clamp(44px, 12vw, 56px);
   }
 }
 @media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
@@ -900,7 +979,7 @@ body:not(.studio):has(#menu:not([hidden])) header {
 }
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 6/5) {
   #course {
-    font-size: 1.75vh;
+    font-size: max(14px, 1.75vh);
   }
   #logo {
     height: 25vh;
@@ -961,7 +1040,7 @@ body:not(.viewing) :is(#closeUp, #shift),
 #closeUp {
   position: absolute;
   top: var(--top);
-  left: var(--edge);
+  left: var(--left);
   font-size: clamp(12px, 2.1vh, 21px);
   height: var(--key);
   padding: 0 0.85em;
@@ -987,4 +1066,85 @@ body:not(.viewing) :is(#closeUp, #shift),
   #plate svg {
     display: none;
   }
+}
+
+/* Contact-driven controls complement swipes without covering the runner. */
+#touchControls {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  bottom: var(--bottom);
+  z-index: 3;
+  display: none;
+  align-items: end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.touchKey {
+  pointer-events: auto;
+  touch-action: none;
+  width: var(--touch-size);
+  height: var(--touch-size);
+  padding: 0;
+  border-radius: 24%;
+  color: #ffe755;
+  opacity: 0.92;
+}
+.touchKey svg {
+  width: 48%;
+  height: 48%;
+  filter: drop-shadow(0 2px 0 #0f1542);
+}
+#touchLeft svg {
+  transform: scaleX(-1);
+}
+#touchJump {
+  width: calc(var(--touch-size) * 1.35);
+  flex-direction: column;
+  gap: 0;
+  padding-top: 0.3em;
+  font:
+    normal calc(var(--touch-size) * 0.25) Luck,
+    sans-serif;
+}
+#touchJump svg {
+  width: 38%;
+  height: 48%;
+}
+@media (any-pointer: coarse) {
+  #touchControls:not([hidden]) {
+    display: flex;
+  }
+  body:not(.studio) :is(#race, #chase) {
+    bottom: calc(var(--bottom) + var(--touch-size) + 12px);
+  }
+  body:not(.studio) #power {
+    bottom: calc(var(--bottom) + var(--touch-size) + 8.5em);
+  }
+}
+@media (any-pointer: fine) and (not (any-pointer: coarse)) {
+  /* With no touch row, place a transient power notice above the pursuit card. */
+  .reversed:not(.studio) #power {
+    bottom: calc(var(--bottom) + 8.5em);
+  }
+}
+@media (any-pointer: coarse) and (max-height: 450px) {
+  :root {
+    --touch-size: 60px;
+  }
+  #race {
+    left: var(--left);
+  }
+}
+
+#book :is(button, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #fff;
+}
+#book #routes button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+#book .minor {
+  min-height: 44px;
 }

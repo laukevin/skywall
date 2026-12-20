@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skywall Rush</title>
 <link rel="stylesheet" href="arcade.css">
 </head>
@@ -35,7 +35,7 @@
 <p id="rule"></p>
 <button id="accept" class="action">SELECT</button>
 </div>
-<div id="scores">
+<div id="scores" tabindex="0" role="region" aria-label="Saved runner records">
 <table>
 <thead><tr><th>Runner</th><th>Endless</th><th>Wall Cup</th></tr></thead>
 <tbody id="bests"></tbody>
@@ -89,6 +89,11 @@
 </footer>
 </section>
 <div id="power" hidden></div>
+<div id="touchControls" role="group" aria-label="Touch controls" hidden>
+<button id="touchLeft" class="touchKey" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+<button id="touchJump" class="touchKey" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 13h5v8h8v-8h5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg><span>JUMP</span></button>
+<button id="touchRight" class="touchKey" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+</div>
 <div id="graphics" role="status" hidden>Restoring graphics…</div>
 <script src="three.min.js"></script>
 <script src="journey.js"></script>
