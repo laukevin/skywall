@@ -147,15 +147,20 @@ function inkRenderer(renderer, scene, camera) {
       const w = Math.floor(
         Math.min(innerHeight * 0.48, innerWidth * 0.5, innerWidth - 210),
       );
+      const inset = (side) =>
+          parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue(
+              `--safe-${side}`,
+            ),
+          ) || 0,
+        left = inset("left"),
+        right = inset("right");
       const width = Math.max(w, Math.min(140, innerWidth * 0.46)),
-        h = Math.round(width * 0.5);
+        h = Math.round(width * 0.5),
+        x = Math.round(left + (innerWidth - left - right - width) / 2),
+        y = Math.max(9, inset("top") + 9);
       renderer.setRenderTarget(null);
-      renderer.setViewport(
-        Math.round((innerWidth - width) / 2),
-        innerHeight - h - 9,
-        width,
-        h,
-      );
+      renderer.setViewport(x, innerHeight - y - h, width, h);
       renderer.autoClear = false;
       renderer.render(page, lens);
       renderer.autoClear = true;

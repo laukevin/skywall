@@ -57,7 +57,7 @@ function makeCup() {
   }
   function openBook(scores) {
     if (mode !== "home") return;
-    touch = null;
+    cancelGestures();
     $("bookTitle").textContent = scores ? "Records" : "Course select";
     $("setup").hidden = scores;
     $("scores").hidden = !scores;

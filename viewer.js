@@ -46,7 +46,7 @@ function makeViewer(canvas) {
     if (mode !== "home") return;
     visible = !visible;
     shifted = false;
-    touch = null;
+    cancelGestures();
     document.body.classList.toggle("viewing", visible);
     $("plate").setAttribute("aria-expanded", String(visible));
     $("plate").blur();
