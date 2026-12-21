@@ -35,7 +35,7 @@ function drawPortrait(id, small) {
     -207,
     338,
     "#d58662",
-    ["#ffe4c6", "#ffceab", "#ffe2ca", "#f8c399"][id],
+    ["#ffe4c6", "#ffceab", "#ffe2ca", "#f8c399", "#ffcb92"][id],
     "#ffdaba",
     "#ef9c78",
   );
@@ -70,7 +70,17 @@ function drawPortrait(id, small) {
       for (let j = 0; j < 3; j++)
         path(`M${158 + j * 16} 163l9 -12`, null, "#c4585261", 2.4);
     }
-    if (id === 1) {
+    if (id === 4) {
+      // Short, heavy brows and the two small creases above the nose bridge.
+      path(
+        "M34 -18L85 -12L190 -48L237 -41L208 -35L223 -32L91 10Q57 21 34 -18Z",
+        "#633924",
+      );
+      path("M51 -9L90 -7L189 -40L207 -39L93 1Z", "#ad753b");
+      path("M27 8Q20 -6 24 -32 M67 39Q136 2 204 4", null, "#a65d41", 3.4);
+      path("M86 128Q169 149 207 105 Q176 151 86 128", "#b8664f");
+      path("M211 118l15 -17 M216 124l13 -10", null, "#cb725c", 2.6);
+    } else if (id === 1) {
       for (let j = 0; j < 3; j++)
         path(
           `M${127 + 24 * j} ${134 - j * 6}l${2 * j - 3} 19 -4 -8Z`,
@@ -101,7 +111,7 @@ function drawPortrait(id, small) {
     g.restore();
   }
   // A rounded nose with a reflected pin light and soft nostril shadows.
-  const ny = [155, 158, 153, 154][id];
+  const ny = [155, 158, 153, 154, 156][id];
   haze(0, ny - 6, 41, 28, "#e2714c76");
   haze(7, ny + 6, 26, 12, "#a9513e73");
   haze(-6, ny - 14, 16, 16, "#fff5d6ed");
@@ -115,7 +125,23 @@ function drawPortrait(id, small) {
     g.translate(running ? 269 : -269, -536);
     g.clearRect(-120, 157, 240, 124);
     const lip = "#66242a";
-    if (id === 0 && !running) {
+    if (id === 4) {
+      if (running) {
+        path(
+          "M-65 218L-49 196Q-5 189 48 195L63 217L48 212L-42 213Z",
+          lip,
+          lip,
+          4,
+        );
+        path(
+          "M-54 210L-45 200Q-2 194 44 199L54 208Q-6 204 -54 210Z",
+          "#fff6dc",
+        );
+      } else {
+        path("M-65 205Q-33 210 16 202L71 192Q29 219 -33 215Z", lip, lip, 2);
+      }
+      path("M-24 230Q0 235 26 225", null, "#c17751", 4);
+    } else if (id === 0 && !running) {
       path("M-65 199 Q-4 225 64 192Q55 205 40 209Q-25 230 -65 199", lip);
       path("M-23 229Q0 233 23 224", null, "#cf8463", 3.5);
     } else if (id === 1 && !running) {
@@ -177,41 +203,18 @@ function drawPortrait(id, small) {
   return map;
 }
 function mangaHead(head, id, small = false) {
-  if (id === 4) {
-    const texture = new T.Texture();
-    texture.colorSpace = T.SRGBColorSpace;
-    const material = new T.MeshStandardMaterial({
-      transparent: true,
-      alphaTest: 0.06,
-      roughness: 0.84,
-      side: T.DoubleSide,
-    });
-    ball(head, 0xe3b48b, 0, -0.02, 0, 1.31, 1.59, 1.08);
-    ball(head, 0xe6c269, 0, 0.45, 0.09, 1.38, 0.85, 1.05);
-    const art = new T.Mesh(new T.PlaneGeometry(1.55, 1.078), material);
-    art.name = "codex-reiner-portrait-sprite";
-    art.position.set(0, -0.02, -0.61);
-    head.add(art);
-    reinerArtReady.then(() => {
-      texture.image = reinerArt.portrait;
-      texture.needsUpdate = true;
-      material.map = texture;
-      material.needsUpdate = true;
-    });
-    return (running) => { art.rotation.z = running ? 0.035 : 0; };
-  }
-  const jaw = [0.659, 0.584, 0.639, 0.686][id],
-    chin = [0.831, 0.881, 0.861, 0.897][id];
+  const jaw = [0.659, 0.584, 0.639, 0.686, 0.697][id],
+    chin = [0.831, 0.881, 0.861, 0.897, 0.85][id];
   const profile = [
     [0.8, 0, 0],
     [0.607, 0.546, 0.551],
     [0.344, 0.754, 0.773],
     [0.033, 0.8, 0.861],
     [-0.176, 0.788, 0.881],
-    [-0.365, [0.773, 0.73, 0.759, 0.757][id], 0.859],
+    [-0.365, [0.773, 0.73, 0.759, 0.757, 0.785][id], 0.859],
     [-0.543, jaw, 0.805],
-    [-0.685, jaw * [0.73, 0.657, 0.67, 0.722][id], 0.776],
-    [-chin + 0.063, [0.284, 0.216, 0.232, 0.273][id], 0.711],
+    [-0.685, jaw * [0.73, 0.657, 0.67, 0.722, 0.832][id], 0.776],
+    [-chin + 0.063, [0.284, 0.216, 0.232, 0.273, 0.378][id], 0.711],
     [-chin + 0.014, 0.153, 0.62],
     [-chin, 0.071, 0.538],
     [-chin + 0.005, 0, 0.48],
@@ -253,8 +256,8 @@ function mangaHead(head, id, small = false) {
     const cornea = gauss(absX - 0.339, 0.177) * gauss(y + 0.19, 0.153);
     const cheek = gauss(absX - 0.441, 0.219) * gauss(y + 0.396, 0.15);
     const nose =
-      gauss(x, [0.09, 0.076, 0.081, 0.097][id]) *
-        ([0.072, 0.091, 0.075, 0.091][id] * gauss(y + 0.353, 0.081) +
+      gauss(x, [0.09, 0.076, 0.081, 0.097, 0.096][id]) *
+        ([0.072, 0.091, 0.075, 0.091, 0.089][id] * gauss(y + 0.353, 0.081) +
           0.053 * gauss(y + 0.217, 0.15)) +
       0.022 * gauss(absX - 0.05, 0.042) * gauss(y + 0.379, 0.037);
     const lips = 0.018 * gauss(x, 0.152) * gauss(y + 0.551, 0.035);
@@ -341,6 +344,12 @@ function titanPortrait(type) {
     c.ellipse(x, y, w, h, 0, 0, pi * 2);
     c.fillStyle = color;
     c.fill();
+  }
+  if (type === "armored") {
+    paintArmor(c, draw);
+    const mat = enamelFace(canvas, type);
+    titanPaint.set(type, mat);
+    return mat;
   }
   const black = "#21131c",
     bone = "#ffdfb5",
@@ -542,7 +551,9 @@ function titanSculpt(p, type) {
     const [y, w, d] = rings[j].map(
       (f, k) => f + (rings[j + 1][k] - f) * (t - j),
     );
-    const x = w * sin(a),
+    const armored = type === "armored";
+    const jaw = armored ? T.MathUtils.smoothstep(-y, 0.17, 0.62) : 0;
+    const x = w * sin(a) * (1 + 0.225 * jaw),
       f = cos(a),
       u = Math.abs(x);
     const socket = gauss(u - 0.313, 0.199) * gauss(y + 0.011, 0.106);
@@ -557,7 +568,12 @@ function titanSculpt(p, type) {
         (ridge +
           0.062 * brow -
           (founder ? 0.117 : 0.071) * socket +
-          0.059 * gauss(u - 0.398, 0.166) * gauss(y + 0.212, 0.115));
+          0.059 * gauss(u - 0.398, 0.166) * gauss(y + 0.212, 0.115) +
+          (armored
+            ? 0.102 * gauss(y - 0.055 - u * 0.31, 0.084) +
+              0.091 * gauss(y + 0.565, 0.11) +
+              0.058 * jaw
+            : 0));
     v.setXYZ(i, x * (founder ? 0.877 : 1), y * (founder ? 1.081 : 1), z);
     uv.setY(i, 0.5 + y * 0.5);
   }

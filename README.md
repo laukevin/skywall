@@ -24,13 +24,12 @@ Armin becomes the Colossal Titan, Zeke becomes the Beast Titan, and Pieck become
 
 ## Character art and motion
 
-Reiner Braun is a sixth selectable character. The Armored Titan is his powered
-form, with the existing ten-second duration and pickup/refund rules. The
-front-of-play Titan countdown is removed; the boost itself has not changed.
-His original generated source artwork, optimized portrait and full-body image,
-and generation provenance are in `art/reiner/`. The optimized artwork is embedded
-in the source and the standalone HTML; the original source PNG is retained only
-in its project asset folder.
+Reiner Braun is the sixth runner. A power-up transforms him into the Armored
+Titan for ten seconds. [Compare their running animations](reiner-motion.mp4).
+Both figures use jointed 3D models in the picker, viewer and race. The Titan
+has a longer planted step and leans into each landing. Its pickup shares the
+same armored head. The original illustration and portrait in `art/reiner/`
+are design references. The game builds the models locally in `reiner.js`.
 
 Select a figure or its nameplate to see a close-up. Drag to turn the model. Use **Titan Form** and **Runner** to switch between the two forms, or browse with the arrows. Back returns to the lineup. The keyboard shortcuts are V to open the viewer, Space to switch form and Escape to exit. This preview leaves your starting form and power-ups untouched.
 
@@ -72,4 +71,4 @@ The smoke test steers all six runners through 1,850 metres with key events. It c
 
 The tilt suite covers permission grants, denials, rejection, unsupported APIs, repeated activation, 12°/5° hysteresis, finite baseline calibration, invalid samples, portrait/landscape/legacy rotation and reversed-camera sign routing, retained buttons/keyboard, exact-once two-finger upward swipes, and pause/lost/dialog/blur/WebGL cleanup. It runs against source and a standalone HTML copy in an isolated directory without adjacent assets, and writes 320/390/844 screenshots to an external temporary directory. The suite probes `Emulation.setDeviceOrientationOverride`; that method is unavailable in the installed Chrome CDP. Its orientation tests therefore explicitly dispatch **untrusted synthetic events** (with native touch input for gestures), and the pure thresholds and rotations are also tested without a scene. They are not physical-sensor, iOS permission-dialog, or hardware validation. The tilt state/status is exposed through the native button and its described status region; no production test bypass is needed.
 
-The portrait test checks all runner and transformation pairings at desktop and phone sizes. Omit `--sheet` to skip writing `portraits.jpg`.
+The portrait test checks all runner and transformation pairings at desktop and phone sizes. Omit `--sheet` to skip writing `portraits.jpg`. The Reiner regression test measures joint movement over a stride, checks the face direction in both cameras and exercises the transformation, landing shadows and records in both builds.

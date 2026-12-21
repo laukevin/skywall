@@ -109,6 +109,7 @@ function facePerformance(mat, id, small) {
     [137, 77, 97, 53, -28, 0.74, 16, 5, 0x12a490, 0x73ffbd, 55],
     [140, 76, 99, 52, -14, 0.68, 16, 6, 0x9f5042, 0xffba66, 57],
     [137, 78, 87, 39, -6, 0.63, 13, -4, 0x8b8549, 0xfeda70, 50],
+    [137, 74, 95, 49, -19, 0.68, 15, 1, 0x846036, 0xffcf65, 54],
   ][id];
   const gaze = new T.Vector4(0, 0, 1, spec[10]),
     resolve = { value: 0 };

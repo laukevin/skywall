@@ -25,9 +25,8 @@ const assert = require("node:assert/strict");
       });
       await page.addInitScript(() => (window.requestAnimationFrame = () => 0));
       await page.goto(pathToFileURL(__dirname + "/Skywall-Rush.html").href);
-      await page.evaluate(async () => {
+      await page.evaluate(() => {
         muted = true;
-        await reinerArtReady;
         frame(then + 1);
       });
       const press = (selector) =>
@@ -69,7 +68,12 @@ const assert = require("node:assert/strict");
           ]);
           const name = state.at(-1);
           if (sheet && !mobile && !frames.has(name)) {
-            const clip = { x: 246, y: 64, width: 420, height: 410 };
+            const clip = {
+              x: 246,
+              y: i === 5 ? 14 : 64,
+              width: 420,
+              height: 410,
+            };
             frames.set(name, await page.screenshot({ clip }));
           }
         }

@@ -3,10 +3,18 @@
 function makeViewer(canvas) {
   let visible = false,
     shifted = false,
+    portraitArea = null,
     drag = null,
     angle = 0,
     aim = 0;
-  const labels = ["エレン", "アルミン", "ジーク", "ピーク", "進撃の巨人", "ライナー"];
+  const labels = [
+    "エレン",
+    "アルミン",
+    "ジーク",
+    "ピーク",
+    "進撃の巨人",
+    "ライナー",
+  ];
   const giants = [
     "進撃の巨人",
     "超大型巨人",
@@ -23,8 +31,16 @@ function makeViewer(canvas) {
     "Founding Titan",
     "Armored Titan",
   ];
-  const colors = ["#00a492", "#1b97dc", "#d48320", "#c55278", "#d44a30", "#d8ae65"];
+  const colors = [
+    "#00a492",
+    "#1b97dc",
+    "#d48320",
+    "#c55278",
+    "#d44a30",
+    "#d8ae65",
+  ];
   function refresh() {
+    portraitArea = null;
     angle = aim = 0;
     drag = null;
     const enlarged = visible && shifted;
@@ -96,13 +112,38 @@ function makeViewer(canvas) {
       const body = runner.children[0];
       runner.position.x += 2.48 * Math.sin(body.rotation.z) * Math.cos(yaw);
     }
+    cam.fov = 32;
+    if (runner === reiner || runner === armored) {
+      // Fit the crest and chin above the controls, even on short phones.
+      if (
+        portraitArea?.width !== innerWidth ||
+        portraitArea?.height !== innerHeight
+      ) {
+        const top = $("picker").getBoundingClientRect().top || innerHeight;
+        portraitArea = {
+          width: innerWidth,
+          height: innerHeight,
+          fraction: top / innerHeight,
+        };
+      }
+      const free = Math.max(0.25, portraitArea.fraction);
+      const heavy = runner === armored;
+      const distance = Math.max(
+        5.42,
+        (heavy ? 3.75 : 3.26) / free,
+        (heavy ? 4.14 : 3.54) / cam.aspect,
+      );
+      const pitch = Math.atan((1 - free) * Math.tan((cam.fov * pi) / 360));
+      cam.position.set(0, heavy ? 2.46 : 2.23, distance);
+      cam.rotation.set(-pitch - 0.22 / distance, 0, 0);
+      return;
+    }
     const height = cartView ? 1.38 : beast ? 2.43 : bones ? 1.45 : 2.01;
     const d =
       (cartView ? 6.67 : beast ? 4.06 : bones ? 4.5 : 5.42) *
       Math.max(1, (beast ? 0.719 : 0.649) / cam.aspect);
     cam.position.set(0, height + 0.22, d);
     cam.rotation.set(-0.043 - 0.22 / d, 0, 0);
-    cam.fov = 32;
   }
   return {
     toggle,

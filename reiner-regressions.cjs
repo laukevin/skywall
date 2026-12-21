@@ -52,22 +52,54 @@ function check(condition, message) { assert.ok(condition, message); }
           await context.route("https://**", route => route.abort());
         }
         await page.goto(url);
-        await page.evaluate(() => Promise.race([
-          reinerArtReady,
-          new Promise((_, reject) => setTimeout(() => reject(Error("Art decode exceeded 12 seconds")), 12000)),
-        ]));
-        await page.waitForFunction(() => reinerArt.spriteReady, undefined, { timeout: 15000 });
-        // Freeze rendering only after image decode/texture readiness is settled.
+        // Freeze the scene without disabling the actual button/input handlers.
         await page.evaluate(() => { window.requestAnimationFrame = () => 0; frame(then + 1); });
         const initial = await page.evaluate(() => {
-          planes = () => null;
-          return { names: names.length, order: order.length, pips: document.querySelectorAll("#pips i").length, power: !!document.querySelector("#power"), sprite: reinerHumanSprite.isSprite, groundShadow: reiner.children.at(-1).isMesh && reiner.children.at(-1).material === softShadow, dims: [reinerArt.character.naturalWidth, reinerArt.character.naturalHeight, reinerArt.portrait.naturalWidth, reinerArt.portrait.naturalHeight] };
+          function inspect(model) {
+            const body = model.children[0], head = body.children[0];
+            const shoulder = body.getObjectByName("right-shoulder");
+            const hip = body.getObjectByName("left-hip");
+            let sprites = 0;
+            model.traverse(o => { if(o.isSprite) sprites++; });
+            const sample = phase => {
+              model.pose(phase, true);
+              model.updateMatrixWorld(true);
+              return [shoulder.rotation.x, shoulder.children[1].rotation.x,
+                hip.rotation.x, hip.children[1].rotation.x];
+            };
+            // Both knees extend twice per stride. Sample the full cycle,
+            // including the recovery phase, to measure the actual range.
+            const poses = Array.from({length:32}, (_,i)=>sample(i/4));
+            const swings = poses[0].map((_,i)=>{
+              const angles=poses.map(p=>p[i]);
+              return Math.max(...angles)-Math.min(...angles);
+            });
+            model.pose(0,false);
+            const portrait = head.children.find(o=>o.material?.map);
+            const {geometry} = portrait;
+            geometry.computeBoundingBox();
+            return {
+              sprites,
+              moving: swings.every((angle,i)=>angle > [1.4,0.3,1.4,1.5][i]),
+              visible: body.visible && head.visible && shoulder.visible && hip.visible,
+              depth: geometry.boundingBox.max.z - geometry.boundingBox.min.z,
+              groundShadow: model.children.at(-1).material === softShadow,
+              face: head.name,
+            };
+          }
+          return {
+            roster: [names.length,order.length,document.querySelectorAll("#pips i").length],
+            overlay: !!document.querySelector("#power"),
+            models: [inspect(reiner),inspect(armored)],
+            pickup: !!armoredMask.getObjectByName("armored-mask"),
+            distinct: titanPaint.get("armored").map !== titanPaint.get("attack").map,
+          };
         });
-        assert.deepEqual([initial.names, initial.order, initial.pips], [6, 6, 6]);
-        check(!initial.power && initial.sprite && initial.groundShadow, `${kind}/${width}: removed overlay, sprite, or ground shadow regressed ${JSON.stringify(initial)}`);
-        assert.deepEqual(initial.dims, [384, 609, 384, 267]);
-        const pixels = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 38; c.height = 61; const x = c.getContext("2d"); x.drawImage(reinerArt.character, 0, 0, 38, 61); const d = x.getImageData(0, 0, 38, 61).data; return [...d].filter((_, i) => i % 4 === 3 && d[i] > 200).length; });
-        check(pixels > 250, `${kind}/${width}: nonblank transparent character image`);
+        assert.deepEqual(initial.roster,[6,6,6]);
+        check(!initial.overlay && initial.pickup && initial.distinct,"Armored token or portrait mismatch");
+        for(const rig of initial.models)
+          check(rig.sprites === 0 && rig.moving && rig.visible && rig.groundShadow && rig.depth > 1,
+            `${kind}/${width}: animated rig missing ${JSON.stringify(rig)}`);
         // Native keyboard next-navigation visits the original five then Reiner.
         await page.evaluate(() => select(-choice));
         for (let i = 0; i < 5; i++) { await page.locator("#plate").focus(); await page.keyboard.press("ArrowRight"); }
@@ -79,7 +111,7 @@ function check(condition, message) { assert.ok(condition, message); }
         await page.evaluate(() => { lastStill = null; frame(then + 1); });
         const selected = await page.evaluate(() => {
           const r = document.querySelector("#next").getBoundingClientRect();
-          return { selection: choice, mode, w: r.width, h: r.height, left: r.left, right: r.right, viewport: innerWidth, runnerVisible: reiner.visible, groundShadow: reiner.children.at(-1).visible, shown: reinerHumanSprite.visible && reinerHumanSprite.material.map.image.width === 384 };
+          return { selection: choice, mode, w: r.width, h: r.height, left: r.left, right: r.right, viewport: innerWidth, runnerVisible: reiner.visible, groundShadow: reiner.children.at(-1).visible, shown: reiner.getObjectByName("reiner-head").visible };
         });
         check(selected.selection === 5 && selected.mode === "home" && selected.shown && selected.runnerVisible && selected.groundShadow, `${kind}/${width}: Reiner selection/art/shadow ${JSON.stringify(selected)}`);
         check(selected.w >= 44 && selected.h >= 44 && selected.left >= 0 && selected.right <= width, `${kind}/${width}: touch layout`);
@@ -91,8 +123,25 @@ function check(condition, message) { assert.ok(condition, message); }
         await page.locator("#closeUp").click();
         await page.locator("#go").click();
         check(await page.evaluate(() => mode === "run" && choice === 5), "Reiner start");
+        const cameras = await page.evaluate(() => {
+          const directions = [];
+          for(const model of [reiner,armored]) {
+            boost = model === armored ? 5 : 0;
+            activeForm = boost ? armored : null;
+            for(const reverse of [false,true]) {
+              frontView = reverse;
+              frame(then);
+              const head = model.children[0].children[0];
+              const towards = cam.position.clone().sub(head.getWorldPosition(new T.Vector3())).normalize();
+              directions.push(head.getWorldDirection(new T.Vector3()).dot(towards));
+            }
+          }
+          resetView();
+          return directions;
+        });
+        check(cameras.every((v,i)=>i%2?v>.6:v<-.5),"face direction in chase/reverse views "+cameras);
         const armored = await page.evaluate(() => {
-          objects.length = 0;
+          clear();
           mode = "run"; boost = 0; activeForm = null; distance = 0;
           add("orb", lane, distance + 0.1);
           tick(0.016);
@@ -101,7 +150,7 @@ function check(condition, message) { assert.ok(condition, message); }
           tick(1.2);
           const expired = { boost, form: activeForm === null, overlay: document.querySelector("#power") };
           frame(then);
-          const humanArt = reinerHumanSprite.visible;
+          const humanArt = reiner.visible && reiner.children[0].visible && !armored.visible;
           add("orb", lane, distance + 0.1);
           tick(0.016);
           frame(then);
@@ -147,7 +196,7 @@ function check(condition, message) { assert.ok(condition, message); }
         });
         check(scores.metres === 41 && scores.roster.length === 6 && scores.roster[5] === "Reiner" && scores.row.includes("41 m"), "Reiner legacy score ledger");
         cases++;
-        console.log(`${kind} ${width}x${height} PASS`, JSON.stringify({ selected, armored, expired, pixels }));
+        console.log(`${kind} ${width}x${height} PASS`, JSON.stringify({ selected, armored, expired }));
         await context.close();
       }
     }

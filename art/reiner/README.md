@@ -1,5 +1,7 @@
 # Reiner Braun artwork for Skywall Rush
 
+The game now uses animated 3D models built in `reiner.js`. This folder keeps the original illustration, its two derivatives and their generation notes as design references.
+
 ## Deliverable
 
 - File: `reiner-sprites.png`
@@ -16,7 +18,7 @@ The final image contains genuine transparency: 1,166,963 fully transparent pixel
 
 The tool did not fully satisfy the request for an opaque character interior and strictly clean alpha outside the silhouette: faint nonzero-alpha pixels remain outside the main figure. RGB data behind transparent pixels may look like a backdrop in previews that ignore alpha. The original PNG remains unmodified. Generated derivatives conservatively remove faint outside-silhouette alpha, center the figure on a transparent canvas, and are embedded for local source/standalone use. No optional separate bust was generated; the portrait is a crop of the same illustration.
 
-Optimized delivery: `reiner-character.webp` (384 × 609), `reiner-portrait.webp` (384 × 267). Browser artwork integration and verification are tracked separately from this retained generation report.
+Original derivatives include `reiner-character.webp` (384 × 609) and `reiner-portrait.webp` (384 × 267). Neither image is required to run the game.
 
 Best supported native resolution was requested in the prompts. The tool exposes no explicit resolution or quality controls, so its maximum supported resolution cannot be verified. This provenance record documents generation; runtime artwork checks are maintained separately in `reiner-regressions.cjs`.
 

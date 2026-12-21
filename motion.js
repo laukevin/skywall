@@ -141,6 +141,8 @@ const strides = [
   [0.905, 0.105, 0.223, 0.073, 0.81, 0.814], // Zeke
   [0.925, 0.267, 0.354, 0.125, 1.114, 0.72], // Attack
   [0.684, 0.097, 0.191, 0.065, 0.696, 0.465], // Colossal
+  [0.96, 0.198, 0.27, 0.095, 0.94, 1.18], // Reiner
+  [0.795, 0.288, 0.243, 0.098, 0.85, 0.91], // Armored
 ];
 function runnerPose(
   body,
@@ -155,7 +157,8 @@ function runnerPose(
   bank = 0,
 ) {
   const [rate, lean, twist, bounce, drive, fold] = strides[id],
-    titan = id >= 4;
+    armored = id === 7,
+    titan = id === 4 || id === 5 || armored;
   const cycle = t * rate,
     beat = sin(cycle),
     stride = cos(cycle - 0.74);
@@ -167,7 +170,10 @@ function runnerPose(
   body.rotation.set(0, 0, run ? -0.049 * stride * ground : 0.018 * sin(t));
   const turn = run ? twist * beat * ground : -0.043 * sin(t * 0.54);
   const pitch = run
-    ? lean + (0.54 - load) * 0.074 + 0.047 * lift
+    ? lean +
+      (0.54 - load) * 0.074 +
+      0.047 * lift +
+      (armored ? 0.061 * load ** 3 * ground : 0)
     : 0.012 * cos(t);
   trunk.rotation.set(pitch, turn, 0.038 * stride * ground);
   head.position.set(
@@ -190,7 +196,7 @@ function runnerPose(
       u = phase / (2 * pi) - Math.floor(phase / (2 * pi));
     const leg = legs[j],
       { shoulder, elbow } = arms[j];
-    const stance = id === 5 ? 0.414 : 0.33;
+    const stance = id === 5 ? 0.414 : armored ? 0.385 : 0.33;
     const swing = Math.max(0, (u - stance) / (1 - stance));
     const recovery = sin(pi * swing);
     const reach = (titan ? 0.338 : 0.286) * (id === 5 ? 0.806 : 1);
@@ -218,7 +224,7 @@ function runnerPose(
       roll += ((j ? 0.02 : 0.935) - roll) * lift;
     }
     solveLeg(leg, z, drop, roll);
-    const pump = cos(phase + 0.34),
+    const pump = cos(phase + (armored ? 0.11 : 0.34)),
       back = sin(phase - 0.59);
     shoulder.position.z = pitch * 0.934 - sign * turn * (titan ? 0.541 : 0.36);
     shoulder.position.y = (titan ? 1.107 : 0.959) + ground * 0.045 * back;
@@ -227,7 +233,10 @@ function runnerPose(
         ? 0.261 + drive * pump * ground + lift * sign * 0.735
         : 0.09 + 0.077 * sin(t + sign),
       -sign * (run ? 0.263 + 0.183 * pump : 0.031),
-      sign * ((titan ? 0.386 : 0.217) + 0.105 * back * ground + 0.509 * lift),
+      sign *
+        ((armored ? 0.49 : titan ? 0.386 : 0.217) +
+          0.105 * back * ground +
+          0.509 * lift),
       "YXZ",
     );
     elbow.rotation.set(

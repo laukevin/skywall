@@ -25,8 +25,7 @@ const frozenFrame = `(() => {
 async function ready(page) {
   await page.waitForFunction(() => typeof renderStill === "function" && typeof cast !== "undefined" && cast.length === 6);
   await page.evaluate(async () => {
-    await reinerArtReady;
-    if (!reinerArt.spriteReady) throw new Error("Reiner art did not become sprite-ready");
+    if (!reiner.getObjectByName("reiner-head")) throw new Error("Reiner rig missing");
     const decoding = [];
     for (const side of [cast, forms]) {
       for (const actor of side) {
@@ -142,8 +141,12 @@ async function setTextZoom(page, multiplier) {
   }, multiplier);
 }
 async function normalGeometry(page) {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const ids = ["prev", "plate", "next", "pips", "go"];
+    // Compare resting positions after the tapped button has sprung back.
+    await Promise.all(ids.flatMap(id => $(id).getAnimations())
+      .filter(a => a instanceof CSSTransition && a.transitionProperty === "translate")
+      .map(a => a.finished));
     const r = Object.fromEntries(ids.map(id => [id, {
       bounds: $(id).getBoundingClientRect().toJSON(),
       css: { fontSize: getComputedStyle($(id)).fontSize, width: getComputedStyle($(id)).width, height: getComputedStyle($(id)).height },
