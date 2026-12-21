@@ -1,9 +1,24 @@
 import re
 from pathlib import Path
 from base64 import b64encode
+from hashlib import sha256
 
 base = Path(__file__).parent
-html = (base / "index.html").read_text()
+index = base / "index.html"
+source = index.read_text()
+# Keep cached scripts from older releases out of a new lineup. Strip the
+# version before inlining the very same files into the offline game.
+assets = re.compile(r'((?:src|href)=")([\w.-]+\.(?:css|js))(?:\?v=[\da-f]+)?"')
+
+
+def versioned(match):
+    attr, name = match.groups()
+    version = sha256((base / name).read_bytes()).hexdigest()[:12]
+    return f'{attr}{name}?v={version}"'
+
+
+published = assets.sub(versioned, source)
+html = assets.sub(r'\1\2"', source)
 html, stylesheet_count = re.subn(
     r'<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="arcade.css")[^>]*>',
     "<style>" + (base / "arcade.css").read_text() + "</style>",
@@ -19,3 +34,5 @@ for script in ("three.min.js", "journey.js", "scenery.js", "motion.js", "eyes.js
     html = html.replace(f'<script src="{script}"></script>', "<script>" + (base / script).read_text() + "</script>")
 licenses = "\n".join(p.read_text() for p in sorted(base.glob("*.LICENSE")))
 (base / "Skywall-Rush.html").write_text(html + "\n<!--\n" + licenses + "\n-->")
+if source != published:
+    index.write_text(published)

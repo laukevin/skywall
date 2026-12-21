@@ -184,12 +184,14 @@ function sweptLock(parent, color, points, width, depth) {
 
 // Common swept crop. The human has a short undercut and the Titan has
 // longer, paler spikes that fan out from the same widow's peak.
-function croppedHair(head, titan) {
+function croppedHair(head, titan, flyaways) {
   const dark = titan ? 0x867465 : 0xad7133,
     mid = titan ? 0xd4c7ad : 0xe3ac4d,
     top = titan ? 0xffebce : 0xffd875;
   const cap = group(head);
   cap.scale.set(titan ? 0.95 : 1, 1, titan ? 0.91 : 1);
+  // The runner's forelock sways around the same pivot as the other scouts.
+  const fringe = flyaways ? group(flyaways, 0, -flyaways.position.y, 0) : cap;
   ball(cap, dark, 0, 0.086, -0.148, 1.794, 1.65, 1.65);
   ball(cap, mid, 0, 0.46, -0.048, 1.736, 0.97, 1.625);
   for (let i = -5; i <= 5; i++) {
@@ -202,7 +204,7 @@ function croppedHair(head, titan) {
     const h = 1.017 - 0.29 * k * k + 0.044 * cos(i * 2.42);
     const sweep = titan ? 0.167 * k - 0.081 : 0.19 - 0.125 * k;
     sweptLock(
-      cap,
+      fringe,
       (i + 1) % 3 === 0 ? mid : top,
       [
         [x, y, z],
@@ -308,139 +310,6 @@ function croppedHair(head, titan) {
       0.158,
       0.143,
     );
-  }
-}
-
-function scoutUniform(trunk) {
-  const coat = 0x99512e,
-    cuff = 0x633020,
-    linen = 0xeee5d7,
-    belt = 0x42232a,
-    metal = 0xe8d5ab;
-  ball(trunk, coat, 0, 0.77, 0, 0.943, 0.807, 0.675);
-  ball(trunk, linen, 0, 0.753, 0.161, 0.489, 0.747, 0.403);
-  ball(trunk, belt, 0, 0.485, 0, 0.784, 0.195, 0.654);
-  etchedArc(
-    trunk,
-    [
-      [0.016, 0.602, 0.348],
-      [0.016, 0.754, 0.364],
-      [0.016, 0.93, 0.344],
-    ],
-    0.008,
-    0xc9a886,
-    0.002,
-  );
-  for (const y of [0.634, 0.735, 0.807])
-    ball(trunk, 0x815744, 0, y, 0.365, 0.029, 0.029, 0.021);
-  for (const s of [-1, 1]) {
-    shellPlate(
-      trunk,
-      coat,
-      [
-        [0.128, 0.589],
-        [0.231, 1.084],
-        [0.371, 1.042],
-        [0.389, 0.811],
-        [0.33, 0.6],
-      ],
-      0.201,
-      0.078,
-      s,
-    );
-    shellPlate(
-      trunk,
-      0xb26a39,
-      [
-        [0.126, 0.816],
-        [0.211, 1.11],
-        [0.339, 1.054],
-        [0.29, 0.948],
-      ],
-      0.313,
-      0.043,
-      s,
-    );
-    box(trunk, cuff, s * 0.272, 0.724, 0.304, 0.159, 0.135, 0.049);
-    box(trunk, 0xbb7543, s * 0.272, 0.771, 0.34, 0.171, 0.052, 0.021);
-    ball(trunk, metal, s * 0.272, 0.754, 0.356, 0.031, 0.031, 0.021);
-    box(trunk, belt, s * 0.172, 0.552, 0.319, 0.048, 0.206, 0.052).rotation.z =
-      -s * 0.43;
-    etchedArc(
-      trunk,
-      [
-        [s * 0.131, 0.615, 0.364],
-        [s * 0.167, 0.731, 0.368],
-        [s * 0.2, 0.853, 0.348],
-      ],
-      0.011,
-      0x552920,
-      0.003,
-    );
-    box(trunk, belt, s * 0.194, 0.747, -0.322, 0.086, 0.675, 0.061).rotation.z =
-      s * 0.52;
-    box(
-      trunk,
-      metal,
-      s * 0.244,
-      0.658,
-      -0.363,
-      0.097,
-      0.082,
-      0.024,
-    ).rotation.z = s * 0.52;
-    box(trunk, belt, s * 0.244, 0.658, -0.382, 0.059, 0.038, 0.02).rotation.z =
-      s * 0.52;
-  }
-  for (const y of [0.48, 0.862]) {
-    box(trunk, belt, 0, y, 0.35, 0.451, 0.068, 0.039);
-    box(trunk, metal, 0, y, 0.387, 0.116, 0.086, 0.022);
-    box(trunk, 0x583630, 0, y, 0.404, 0.072, 0.041, 0.018);
-  }
-  // The shield and crossed blades read from the normal chase camera.
-  shellPlate(
-    trunk,
-    0x422532,
-    [
-      [-0.184, 0.959],
-      [0.184, 0.959],
-      [0.16, 0.693],
-      [0, 0.591],
-      [-0.16, 0.693],
-    ],
-    -0.337,
-    0.025,
-    1,
-    true,
-  );
-  shellPlate(
-    trunk,
-    0x535b66,
-    [
-      [-0.155, 0.93],
-      [0.155, 0.93],
-      [0.132, 0.716],
-      [0, 0.633],
-      [-0.132, 0.716],
-    ],
-    -0.371,
-    0.018,
-    1,
-    true,
-  );
-  for (const s of [-1, 1]) {
-    box(trunk, 0xf6ead5, 0, 0.807, -0.406, 0.032, 0.298, 0.019).rotation.z =
-      s * 0.684;
-    box(
-      trunk,
-      0xb07a42,
-      s * 0.071,
-      0.709,
-      -0.419,
-      0.103,
-      0.021,
-      0.018,
-    ).rotation.z = -s * 0.684;
   }
 }
 
@@ -571,198 +440,122 @@ function armorHarness(trunk) {
   }
 }
 
-function reinerLimbs(body, titan) {
-  const calf = titan ? 0xa12c2b : 0xe1cbaa,
-    boot = titan ? 0xe5be8b : 0x5c3027,
-    sleeve = titan ? 0x94262a : 0x985231,
-    buckle = 0xf6ce86,
-    rim = titan ? 0xffdea2 : 0x432029;
+function armoredLimbs(body) {
+  const calf = 0xa12c2b,
+    boot = 0xe5be8b,
+    sleeve = 0x94262a,
+    rim = 0xffdea2;
   const arms = [],
     legs = [];
   for (const s of [-1, 1]) {
-    const hip = group(
-      body,
-      s * (titan ? 0.255 : 0.185),
-      titan ? 0.554 : 0.467,
-      0,
-    );
-    const shoulder = group(
-      body,
-      s * (titan ? 0.648 : 0.432),
-      titan ? 1.107 : 0.959,
-      0,
-    );
-    hip.name = s < 0 ? "left-hip" : "right-hip";
-    shoulder.name = s < 0 ? "left-shoulder" : "right-shoulder";
-    ball(
-      hip,
-      calf,
-      0,
-      -0.135,
-      0,
-      titan ? 0.407 : 0.32,
-      0.479,
-      titan ? 0.419 : 0.329,
-    );
-    const foot = titan ? -0.414 : -0.32;
-    ball(
-      hip,
-      boot,
-      0,
-      foot,
-      0.081,
-      titan ? 0.45 : 0.344,
-      0.313,
-      titan ? 0.587 : 0.474,
-    );
-    ball(
-      hip,
-      titan ? 0x7a352b : 0x321b23,
-      0,
-      foot - 0.109,
-      0.078,
-      titan ? 0.446 : 0.346,
-      0.099,
-      titan ? 0.598 : 0.488,
-    );
-    if (titan) {
-      ball(hip, 0xffdeac, 0, -0.159, 0.169, 0.319, 0.371, 0.165);
-      ball(hip, boot, s * 0.115, -0.142, -0.115, 0.214, 0.321, 0.198);
-      for (let j = -1; j <= 1; j++)
-        ball(hip, rim, j * 0.117, foot - 0.005, 0.294, 0.12, 0.146, 0.187);
-      ball(shoulder, sleeve, 0, -0.147, 0, 0.559, 0.654, 0.59);
-      for (let j = -1; j <= 1; j++) {
-        const u = j * 0.102;
+    const hip = group(body, s * 0.255, 0.554, 0);
+    const shoulder = group(body, s * 0.648, 1.107, 0);
+    ball(hip, calf, 0, -0.135, 0, 0.407, 0.479, 0.419);
+    const foot = -0.414;
+    ball(hip, boot, 0, foot, 0.081, 0.45, 0.313, 0.587);
+    ball(hip, 0x7a352b, 0, foot - 0.109, 0.078, 0.446, 0.099, 0.598);
+    ball(hip, 0xffdeac, 0, -0.159, 0.169, 0.319, 0.371, 0.165);
+    ball(hip, boot, s * 0.115, -0.142, -0.115, 0.214, 0.321, 0.198);
+    for (let j = -1; j <= 1; j++)
+      ball(hip, rim, j * 0.117, foot - 0.005, 0.294, 0.12, 0.146, 0.187);
+    ball(shoulder, sleeve, 0, -0.147, 0, 0.559, 0.654, 0.59);
+    for (let j = -1; j <= 1; j++) {
+      const u = j * 0.102;
+      etchedArc(
+        shoulder,
+        [
+          [s * 0.173, -0.073, u],
+          [s * 0.266, -0.204, u],
+          [s * 0.175, -0.332, 0.68 * u],
+        ],
+        0.026,
+        0xe05c44,
+        0.008,
+      );
+    }
+    ball(shoulder, 0xf0cb95, s * 0.045, 0.013, 0, 0.71, 0.585, 0.718);
+    for (const z of [-1, 1]) {
+      const panel = ball(
+        shoulder,
+        rim,
+        s * 0.134,
+        -0.077,
+        z * 0.24,
+        0.496,
+        0.34,
+        0.276,
+      );
+      panel.rotation.z = s * 0.284;
+      for (let i = 0; i < 2; i++)
         etchedArc(
           shoulder,
           [
-            [s * 0.173, -0.073, u],
-            [s * 0.266, -0.204, u],
-            [s * 0.175, -0.332, 0.68 * u],
+            [s * 0.009, 0.035 - i * 0.095, z * 0.365],
+            [s * 0.155, 0.065 - i * 0.086, z * 0.368],
+            [s * 0.296, 0.106 - i * 0.082, z * 0.288],
           ],
-          0.026,
-          0xe05c44,
+          0.016,
+          0xb06b47,
           0.008,
         );
-      }
-      ball(shoulder, 0xf0cb95, s * 0.045, 0.013, 0, 0.71, 0.585, 0.718);
-      for (const z of [-1, 1]) {
-        const panel = ball(
-          shoulder,
-          rim,
-          s * 0.134,
-          -0.077,
-          z * 0.24,
-          0.496,
-          0.34,
-          0.276,
-        );
-        panel.rotation.z = s * 0.284;
-        for (let i = 0; i < 2; i++)
-          etchedArc(
-            shoulder,
-            [
-              [s * 0.009, 0.035 - i * 0.095, z * 0.365],
-              [s * 0.155, 0.065 - i * 0.086, z * 0.368],
-              [s * 0.296, 0.106 - i * 0.082, z * 0.288],
-            ],
-            0.016,
-            0xb06b47,
-            0.008,
-          );
-      }
-      ball(shoulder, boot, 0, -0.497, 0, 0.531, 0.406, 0.517);
-      ball(shoulder, 0x8a2a24, 0, -0.664, 0.033, 0.442, 0.347, 0.436);
-      for (let i = 0; i < 2; i++)
-        ball(
-          shoulder,
-          rim,
-          s * 0.135,
-          -0.432 - i * 0.124,
-          0.008,
-          0.326,
-          0.161,
-          0.532,
-        );
-    } else {
-      for (const y of [-0.096, -0.191]) {
-        ball(hip, 0x50252b, 0, y, 0, 0.337, 0.066, 0.343);
-        box(hip, buckle, s * 0.078, y, 0.143, 0.054, 0.053, 0.025);
-      }
-      ball(hip, boot, 0, -0.263, 0, 0.347, 0.09, 0.348);
-      ball(shoulder, sleeve, 0, -0.115, 0, 0.408, 0.525, 0.416);
-      ball(shoulder, 0x67351e, 0, -0.312, 0, 0.321, 0.09, 0.332);
-      box(shoulder, 0x3d3032, s * 0.03, -0.098, 0.198, 0.137, 0.164, 0.019);
-      for (const k of [-1, 1])
-        box(
-          shoulder,
-          0xe7dabe,
-          s * 0.03,
-          -0.095,
-          0.214,
-          0.024,
-          0.138,
-          0.013,
-        ).rotation.z = k * 0.649;
     }
-    const knuckle = titan ? 0.688 : 0.447,
-      hand = titan ? 0xecc491 : 0xf1af7b;
-    ball(
-      shoulder,
-      hand,
-      0,
-      -knuckle,
-      0.064,
-      titan ? 0.461 : 0.288,
-      titan ? 0.354 : 0.27,
-      titan ? 0.474 : 0.274,
-    );
+    ball(shoulder, boot, 0, -0.497, 0, 0.531, 0.406, 0.517);
+    ball(shoulder, 0x8a2a24, 0, -0.664, 0.033, 0.442, 0.347, 0.436);
+    for (let i = 0; i < 2; i++)
+      ball(
+        shoulder,
+        rim,
+        s * 0.135,
+        -0.432 - i * 0.124,
+        0.008,
+        0.326,
+        0.161,
+        0.532,
+      );
+    const knuckle = 0.688,
+      hand = 0xecc491;
+    ball(shoulder, hand, 0, -knuckle, 0.064, 0.461, 0.354, 0.474);
     for (let i = -1.5; i <= 1.5; i++) {
       ball(
         shoulder,
         hand,
-        s * (titan ? 0.097 : 0.063),
-        -knuckle - (titan ? 0.122 : 0.075),
-        0.05 + i * (titan ? 0.095 : 0.062),
-        titan ? 0.246 : 0.144,
-        titan ? 0.185 : 0.136,
-        titan ? 0.115 : 0.077,
+        s * 0.097,
+        -knuckle - 0.122,
+        0.05 + i * 0.095,
+        0.246,
+        0.185,
+        0.115,
       );
     }
     ball(
       shoulder,
       hand,
-      -s * (titan ? 0.148 : 0.096),
+      -s * 0.148,
       -knuckle - 0.019,
-      titan ? 0.211 : 0.138,
-      titan ? 0.169 : 0.115,
-      titan ? 0.222 : 0.157,
-      titan ? 0.169 : 0.106,
+      0.211,
+      0.169,
+      0.222,
+      0.169,
     );
-    legs.push(runningLeg(hip, titan, calf, boot));
-    arms.push(runningArm(shoulder, titan, sleeve));
+    legs.push(runningLeg(hip, true, calf, boot));
+    arms.push(runningArm(shoulder, true, sleeve));
   }
   return { legs, arms };
 }
 
-function makeReiner(titan) {
+function makeArmoredTitan() {
   const root = group(),
     body = group(root),
-    head = group(body, 0, titan ? 1.798 : 1.745, 0),
+    head = group(body, 0, 1.798, 0),
     trunk = group(body);
-  head.name = titan ? "armored-mask" : "reiner-head";
-  croppedHair(head, titan);
-  if (titan) {
-    armorHarness(trunk);
-    head.scale.set(0.849, 0.819, 0.812);
-  } else {
-    scoutUniform(trunk);
-    head.scale.set(0.789, 0.813, 0.787);
-  }
+  head.name = "armored-mask";
+  croppedHair(head, true);
+  armorHarness(trunk);
+  head.scale.set(0.849, 0.819, 0.812);
   bake(head);
   bake(trunk);
-  const expression = titan ? titanSculpt(head, "armored") : mangaHead(head, 4);
-  const { legs, arms } = reinerLimbs(body, titan);
+  const expression = titanSculpt(head, "armored");
+  const { legs, arms } = armoredLimbs(body);
   root.pose = (t, run, lift = 0, bank = 0) => {
     runnerPose(
       body,
@@ -770,20 +563,19 @@ function makeReiner(titan) {
       trunk,
       legs,
       arms,
-      titan ? 7 : 6,
+      titanStride.armored,
       t,
       run,
       lift,
       bank,
     );
-    if (expression)
-      expression(
-        run,
-        lift,
-        bank,
-        head.rotation.y + (run ? 0 : root.rotation.y),
-      );
+    expression?.(
+      run,
+      lift,
+      bank,
+      head.rotation.y + (run ? 0 : root.rotation.y),
+    );
   };
-  shade(root, titan ? 2.03 : 1.78);
+  shade(root, 2.03);
   return root;
 }

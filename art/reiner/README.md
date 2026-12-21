@@ -1,6 +1,6 @@
 # Reiner Braun artwork for Skywall Rush
 
-The game now uses animated 3D models built in `reiner.js`. This folder keeps the original illustration, its two derivatives and their generation notes as design references.
+Reiner uses the shared human avatar in `figures.js`. His cropped hair and Armored Titan are built in `reiner.js`. This folder keeps the original illustration, its two derivatives and their generation notes as design references.
 
 ## Deliverable
 
@@ -16,7 +16,7 @@ The game now uses animated 3D models built in `reiner.js`. This folder keeps the
 
 The final image contains genuine transparency: 1,166,963 fully transparent pixels and 405,901 partially transparent pixels. Alpha ranges from 0 to 254; there are no pixels at alpha 255. The nonzero-alpha bounding box is (25, 55, 928, 1486), with right and bottom coordinates exclusive. The alpha-above-127 bounding box is (246, 113, 769, 1476).
 
-The tool did not fully satisfy the request for an opaque character interior and strictly clean alpha outside the silhouette: faint nonzero-alpha pixels remain outside the main figure. RGB data behind transparent pixels may look like a backdrop in previews that ignore alpha. The original PNG remains unmodified. Generated derivatives conservatively remove faint outside-silhouette alpha, center the figure on a transparent canvas, and are embedded for local source/standalone use. No optional separate bust was generated; the portrait is a crop of the same illustration.
+The tool did not fully satisfy the request for an opaque character interior and strictly clean alpha outside the silhouette: faint nonzero-alpha pixels remain outside the main figure. RGB data behind transparent pixels may look like a backdrop in previews that ignore alpha. The original PNG remains unmodified. Generated derivatives conservatively remove faint outside-silhouette alpha, center the figure on a transparent canvas, and remain in this reference folder. No optional separate bust was generated; the portrait is a crop of the same illustration.
 
 Original derivatives include `reiner-character.webp` (384 × 609) and `reiner-portrait.webp` (384 × 267). Neither image is required to run the game.
 

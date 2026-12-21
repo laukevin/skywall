@@ -42,6 +42,7 @@ function jointChain(hip, knee, ankle) {
 // Move the sculpted boot and its fittings together. The new shin and knee
 // have their own axes, so the sole can stay flat while the thigh rotates.
 function runningLeg(hip, titan, coat, boot) {
+  hip.name = hip.position.x < 0 ? "left-hip" : "right-hip";
   const upper = titan ? 0.39 : 0.315,
     lower = titan ? 0.359 : 0.303;
   const ankle = group(hip);
@@ -110,6 +111,7 @@ function runningLeg(hip, titan, coat, boot) {
   return jointChain(hip, knee, ankle);
 }
 function runningArm(shoulder, titan, sleeve) {
+  shoulder.name = shoulder.position.x < 0 ? "left-shoulder" : "right-shoulder";
   const cut = titan ? 0.347 : 0.245;
   const elbow = group(shoulder);
   shoulder.remove(elbow);
@@ -134,14 +136,16 @@ function runningArm(shoulder, titan, sleeve) {
   return { shoulder, elbow };
 }
 // Cadence, forward inclination, shoulder twist, lift, arm drive, elbow fold.
+// Human strides share makeFigure's IDs. Keep Titan bindings outside that range.
+const titanStride = { attack: 5, colossal: 6, armored: 7 };
 const strides = [
   [1.045, 0.137, 0.212, 0.122, 0.85, 1.05], // Armin
   [1.02, 0.235, 0.293, 0.093, 1.01, 1.19], // Eren
   [0.95, 0.161, 0.194, 0.099, 0.757, 0.89], // Pieck
   [0.905, 0.105, 0.223, 0.073, 0.81, 0.814], // Zeke
+  [0.96, 0.198, 0.27, 0.095, 0.94, 1.18], // Reiner
   [0.925, 0.267, 0.354, 0.125, 1.114, 0.72], // Attack
   [0.684, 0.097, 0.191, 0.065, 0.696, 0.465], // Colossal
-  [0.96, 0.198, 0.27, 0.095, 0.94, 1.18], // Reiner
   [0.795, 0.288, 0.243, 0.098, 0.85, 0.91], // Armored
 ];
 function runnerPose(
@@ -157,8 +161,9 @@ function runnerPose(
   bank = 0,
 ) {
   const [rate, lean, twist, bounce, drive, fold] = strides[id],
-    armored = id === 7,
-    titan = id === 4 || id === 5 || armored;
+    armored = id === titanStride.armored,
+    colossal = id === titanStride.colossal,
+    titan = id >= titanStride.attack;
   const cycle = t * rate,
     beat = sin(cycle),
     stride = cos(cycle - 0.74);
@@ -196,10 +201,10 @@ function runnerPose(
       u = phase / (2 * pi) - Math.floor(phase / (2 * pi));
     const leg = legs[j],
       { shoulder, elbow } = arms[j];
-    const stance = id === 5 ? 0.414 : armored ? 0.385 : 0.33;
+    const stance = colossal ? 0.414 : armored ? 0.385 : 0.33;
     const swing = Math.max(0, (u - stance) / (1 - stance));
     const recovery = sin(pi * swing);
-    const reach = (titan ? 0.338 : 0.286) * (id === 5 ? 0.806 : 1);
+    const reach = (titan ? 0.338 : 0.286) * (colossal ? 0.806 : 1);
     let z =
       reach *
       (u < stance
@@ -308,7 +313,7 @@ function almond(parent, paint, w, h, z, depth) {
 // A pinned strip along each jacket seam. Sample the travelling fold at
 // successive distances from the pin, so only the free hem gets full lift.
 function coatPanels(trunk, id) {
-  const long = id >= 2;
+  const long = id === 2 || id === 3;
   const cloth = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.91,
@@ -320,7 +325,9 @@ function coatPanels(trunk, id) {
     const pos = geo.attributes.position;
     pos.setUsage(T.DynamicDrawUsage);
     const colors = [];
-    const pigment = new T.Color([0x435845, 0x304e44, 0xc49d89, 0xe5d5bd][id]);
+    const pigment = new T.Color(
+      [0x435845, 0x304e44, 0xc49d89, 0xe5d5bd, 0x45533e][id],
+    );
     for (let i = 0; i < pos.count; i++) {
       const col = i % 9,
         row = Math.floor(i / 9);

@@ -423,7 +423,7 @@ function actor(type, hair, coat) {
     bake(scarf);
   }
   bake(trunk);
-  if (titan) return bindTitan(root, type === "colossal" ? 5 : 4);
+  if (titan) return bindTitan(root, titanStride[type] ?? titanStride.attack);
   root.pose = (t, run) => {
     let f = sin(t);
     body.position.y = 0.05 + Math.abs(f) * (run ? 0.136 : 0.041);
@@ -1739,9 +1739,10 @@ let colossus = actor("colossal", 0xf3b88a, 0xc1362b),
 const armin = makeFigure(0),
   pieck = makeFigure(2),
   zeke = makeFigure(3),
+  reiner = makeFigure(4),
   cart = cartRunner(),
   founder = makeFounder();
-for (const c of [armin, pieck, zeke, colossus, attack, ape])
+for (const c of [armin, pieck, zeke, reiner, colossus, attack, ape])
   shade(c, c === ape ? 2.36 : 1.75);
 const cartMask = mask.clone(),
   beastMask = mask.clone(),
@@ -1751,8 +1752,7 @@ for (let orb of [cartMask, beastMask, attackMask, founderMask])
   orb.children[0].removeFromParent();
 const armoredMask = mask.clone();
 armoredMask.children[0].removeFromParent();
-const reiner = makeReiner(false);
-const armored = makeReiner(true);
+const armored = makeArmoredTitan();
 // The pickup shares the actual layered head, including its enamel eyes.
 const armorToken = armored.children[0].children[0].clone();
 armorToken.position.set(0, 1.36, 0);
@@ -1831,7 +1831,9 @@ const cup = makeCup(),
   finishGate = finishLine();
 const viewer = makeViewer(renderer.domElement);
 select(0);
-let army = Array.from({ length: 8 }, () => bindTitan(colossus.clone(), 5));
+let army = Array.from({ length: 8 }, () =>
+  bindTitan(colossus.clone(), titanStride.colossal),
+);
 // All eight runners share one draw per moving part. The source rigs supply
 // bone transforms without being submitted separately to the renderer.
 function instancedRigs(rigs) {

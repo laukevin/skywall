@@ -122,7 +122,11 @@ function makeFigure(id) {
     [0x1c1824, 0x2e2732, 0x99542d, 0xe2ceab, 0xffc595],
     [0x211b21, 0x38292c, 0xe2cfbf, 0xffffff, 0xffcdaa],
     [0x927345, 0xc6a565, 0xefe2cf, 0xfff8ec, 0xf2bd8d],
+    [0xad7133, 0xffd875, 0x99512e, 0xeee5d7, 0xffcb92],
   ][id];
+  const cropped = id === 4,
+    scout = id < 2 || cropped,
+    fieldJacket = id === 0 || cropped;
   const brass = 0xffb737,
     ink = 0x25172a,
     boots = 0x462533;
@@ -188,9 +192,14 @@ function makeFigure(id) {
     }
     line(head, c, 0.017, ...ridge);
   }
-  orb(head, base, 0, 0.075, -0.127, 1.92, 1.747, 1.752, 36);
+  head.name = ["armin", "eren", "pieck", "zeke", "reiner"][id] + "-head";
+  const flyaways = new T.Group();
+  flyaways.position.y = 0.531;
+  if (cropped) croppedHair(head, false, flyaways);
+  else orb(head, base, 0, 0.075, -0.127, 1.92, 1.747, 1.752, 36);
 
-  for (let s of [-1, 1]) {
+  const longHairSides = cropped ? [] : [-1, 1];
+  for (const s of longHairSides) {
     orb(head, skinTone, s * 0.802, -0.182, 0.042, 0.327, 0.418, 0.279, 20);
     orb(head, 0xe97a69, s * 0.856, -0.182, 0.141, 0.164, 0.23, 0.077);
     if (id === 0) continue;
@@ -221,7 +230,7 @@ function makeFigure(id) {
   // Layered locks follow the back of the skull. Short highlights break up
   // the silhouette without adding separate draw calls to the chase view.
   const glint = [0xffed9c, 0x534050, 0x59404a, 0xf3d68e][id];
-  if (id !== 0)
+  if (id !== 0 && !cropped)
     for (let i = -4; i <= 4; i++) {
       const a = i * 0.267,
         X = sin(a),
@@ -384,7 +393,7 @@ function makeFigure(id) {
         0.573,
         22,
       );
-  } else {
+  } else if (id === 3) {
     const beard = 0xb88a45,
       metal = 0x44424b;
     for (let s of [-1, 1]) {
@@ -465,7 +474,7 @@ function makeFigure(id) {
   }
   orb(trunk, coat, 0, 0.743, 0, 0.799, 0.877, 0.639, 26);
   orb(trunk, ink, 0, 0.491, 0, 0.73, 0.172, 0.59, 18);
-  if (id === 0) {
+  if (fieldJacket) {
     orb(trunk, trim, 0, 0.787, 0.265, 0.356, 0.728, 0.201, 24);
     box(trunk, 0x392829, 0, 0.797, 0.37, 0.332, 0.055, 0.016);
     for (const s of [-1, 1]) {
@@ -533,7 +542,7 @@ function makeFigure(id) {
   orb(trunk, brass, 0, 0.825, -0.484, 0.09, 0.09, 0.039);
   for (const s of [-1, 1]) {
     const strap = 0x4d3030;
-    if (id !== 0) {
+    if (!fieldJacket) {
       line(
         trunk,
         strap,
@@ -566,7 +575,7 @@ function makeFigure(id) {
     }
     box(trunk, strap, s * 0.186, 0.761, -0.439, 0.049, 0.379, 0.069);
     box(trunk, brass, s * 0.186, 0.693, -0.479, 0.079, 0.066, 0.022);
-    if (id < 2) {
+    if (scout) {
       const pod = group(trunk, s * 0.415, 0.486, -0.188);
       pod.rotation.x = -0.3;
       box(pod, 0x323448, 0, -0.024, 0, 0.189, 0.197, 0.53);
@@ -600,7 +609,7 @@ function makeFigure(id) {
       );
     }
   }
-  if (id < 2) {
+  if (scout) {
     box(trunk, 0x253247, 0, 0.795, -0.494, 0.256, 0.276, 0.022);
     for (let s of [-1, 1])
       for (let j = 0; j < 3; j++)
@@ -624,7 +633,7 @@ function makeFigure(id) {
     orb(leg, boots, 0, -0.317, 0.066, 0.337, 0.318, 0.448, 20);
     orb(leg, 0x9d5c39, 0, -0.24, 0, 0.342, 0.086, 0.346);
     orb(arm, coat, 0, -0.166, 0, 0.313, 0.5, 0.368, 18);
-    orb(arm, id === 0 ? coat : trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
+    orb(arm, fieldJacket ? coat : trim, 0, -0.31, 0.015, 0.302, 0.124, 0.322);
     orb(arm, skinTone, 0, -0.414, 0.039, 0.277, 0.286, 0.284, 18);
     for (let i = -1.5; i <= 1.5; i++)
       orb(
@@ -666,7 +675,7 @@ function makeFigure(id) {
     }
     box(leg, 0x8b5036, 0, -0.319, -0.156, 0.075, 0.163, 0.042);
     orb(leg, brass, 0, -0.302, -0.18, 0.039, 0.039, 0.02, 10);
-    if (id < 2) {
+    if (scout) {
       box(arm, 0x263449, 0, -0.146, 0.18, 0.127, 0.146, 0.025);
       for (let k = 0; k < 3; k++)
         for (let side of [-1, 1])
@@ -885,9 +894,7 @@ function makeFigure(id) {
       );
     }
   }
-  const flyaways = group(head, 0, 0.531, 0);
-  head.remove(flyaways);
-  for (const s of [-1, 1]) {
+  for (const s of longHairSides) {
     if (id === 0) {
       for (let j = 0; j < 3; j++) {
         const a = s * (0.633 + j * 0.082);

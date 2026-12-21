@@ -29,7 +29,8 @@ Titan for ten seconds. [Compare their running animations](reiner-motion.mp4).
 Both figures use jointed 3D models in the picker, viewer and race. The Titan
 has a longer planted step and leans into each landing. Its pickup shares the
 same armored head. The original illustration and portrait in `art/reiner/`
-are design references. The game builds the models locally in `reiner.js`.
+are design references. Reiner shares the other scouts’ figure and animation code
+in `figures.js` and `motion.js`. His haircut and the Titan are built in `reiner.js`.
 
 Select a figure or its nameplate to see a close-up. Drag to turn the model. Use **Titan Form** and **Runner** to switch between the two forms, or browse with the arrows. Back returns to the lineup. The keyboard shortcuts are V to open the viewer, Space to switch form and Escape to exit. This preview leaves your starting form and power-ups untouched.
 
@@ -41,7 +42,7 @@ The portraits combine sculpted facial features with illustrated contours. `portr
 
 ## Development
 
-Open index.html to use the source files. Run `python3 bundle.py` after editing to regenerate the single-file game. The renderer uses Three.js, with instanced meshes for the army and steam. The wall bends in turn-local coordinates once per affected tile. Only rigid transforms change while rounding that turn.
+Open index.html to use the source files. Run `python3 bundle.py` after editing to refresh the script and stylesheet versions in index.html and regenerate the single-file game. The renderer uses Three.js, with instanced meshes for the army and steam. The wall bends in turn-local coordinates once per affected tile. Only rigid transforms change while rounding that turn.
 
 The WebAssembly module is embedded in bend.js. Browsers that block WebAssembly use the JavaScript implementation. After editing bend.wat, run `node build-bend.cjs` and rebuild the bundle. The builder uses the pinned WABT compiler through npx.
 

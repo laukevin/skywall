@@ -14,13 +14,21 @@ function chromePath() {
 }
 function check(condition, message) { assert.ok(condition, message); }
 (async () => {
+  const mime = {
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ttf": "font/ttf",
+  };
   const server = http.createServer((request, response) => {
     const name = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
     const file = path.resolve(ROOT, name === "/" ? "index.html" : `.${name}`);
     if (file !== ROOT + "/index.html" && !file.startsWith(ROOT + "/")) { response.writeHead(403); response.end(); return; }
     fs.readFile(file, (error, body) => {
       if (error) { response.writeHead(404); response.end(); return; }
-      response.setHeader("Content-Type", name.endsWith(".js") ? "text/javascript" : name.endsWith(".png") ? "image/png" : name.endsWith(".webp") ? "image/webp" : name.endsWith(".css") ? "text/css" : "text/html");
+      response.setHeader("Content-Type", mime[path.extname(file)] || "text/html");
       response.end(body);
     });
   });
@@ -55,6 +63,23 @@ function check(condition, message) { assert.ok(condition, message); }
         // Freeze the scene without disabling the actual button/input handlers.
         await page.evaluate(() => { window.requestAnimationFrame = () => 0; frame(then + 1); });
         const initial = await page.evaluate(() => {
+          // Compare the articulated scout uniform, excluding the unique heads.
+          function scoutBody(model) {
+            const [, trunk, ...limbs] = model.children[0].children;
+            const pieces = [];
+            for (const part of [trunk, ...limbs]) {
+              part.traverse(o => {
+                if (o.isMesh) pieces.push(o.geometry.attributes.position.count);
+              });
+            }
+            const panels = trunk.children.filter(o => o.geometry?.attributes.position.usage === T.DynamicDrawUsage);
+            model.pose(0, true);
+            const hem = panels.map(o => o.geometry.attributes.position.getZ(94));
+            model.pose(1.5, true);
+            const flutter = panels.every((o, i) => o.geometry.attributes.position.getZ(94) !== hem[i]);
+            model.pose(0, false);
+            return { pieces, panels: panels.length, flutter };
+          }
           function inspect(model) {
             const body = model.children[0], head = body.children[0];
             const shoulder = body.getObjectByName("right-shoulder");
@@ -91,11 +116,15 @@ function check(condition, message) { assert.ok(condition, message); }
             roster: [names.length,order.length,document.querySelectorAll("#pips i").length],
             overlay: !!document.querySelector("#power"),
             models: [inspect(reiner),inspect(armored)],
+            uniform: scoutBody(reiner),
+            scout: scoutBody(armin),
             pickup: !!armoredMask.getObjectByName("armored-mask"),
             distinct: titanPaint.get("armored").map !== titanPaint.get("attack").map,
           };
         });
         assert.deepEqual(initial.roster,[6,6,6]);
+        assert.deepEqual(initial.uniform,initial.scout,"Reiner must use the shared scout body and joints");
+        check(initial.uniform.panels === 2 && initial.uniform.flutter,"Reiner's coat must move with his stride");
         check(!initial.overlay && initial.pickup && initial.distinct,"Armored token or portrait mismatch");
         for(const rig of initial.models)
           check(rig.sprites === 0 && rig.moving && rig.visible && rig.groundShadow && rig.depth > 1,
@@ -108,10 +137,17 @@ function check(condition, message) { assert.ok(condition, message); }
         check(await page.evaluate(() => choice === 0), "six-character wraparound");
         // Five actual native touch taps traverse the complete original roster.
         for (let i = 0; i < 5; i++) await page.locator("#next").tap();
-        await page.evaluate(() => { lastStill = null; frame(then + 1); });
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await $("logo").decode();
+          // Capture the avatar after the selector's slide-in finishes.
+          time = selectedAt + 0.35;
+          lastStill = null;
+          frame(then + 1);
+        });
         const selected = await page.evaluate(() => {
           const r = document.querySelector("#next").getBoundingClientRect();
-          return { selection: choice, mode, w: r.width, h: r.height, left: r.left, right: r.right, viewport: innerWidth, runnerVisible: reiner.visible, groundShadow: reiner.children.at(-1).visible, shown: reiner.getObjectByName("reiner-head").visible };
+          return { selection: choice, mode, w: r.width, h: r.height, left: r.left, right: r.right, viewport: innerWidth, runnerVisible: reiner.visible && Math.abs(reiner.position.x) < 0.001, groundShadow: reiner.children.at(-1).visible, shown: reiner.getObjectByName("reiner-head").visible };
         });
         check(selected.selection === 5 && selected.mode === "home" && selected.shown && selected.runnerVisible && selected.groundShadow, `${kind}/${width}: Reiner selection/art/shadow ${JSON.stringify(selected)}`);
         check(selected.w >= 44 && selected.h >= 44 && selected.left >= 0 && selected.right <= width, `${kind}/${width}: touch layout`);
