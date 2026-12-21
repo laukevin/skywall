@@ -1862,6 +1862,10 @@ function instancedRigs(rigs) {
   };
 }
 const drawArmy = instancedRigs(army);
+// The giant would fill the forward inset on a jump. Keep his body on the
+// main camera only, leaving the ground shadow visible in both views.
+colossus.children[0].traverse((part) => part.layers.set(1));
+cam.layers.enable(1);
 
 function select(d) {
   if (mode === "lost" || mode === "paused") {
@@ -2184,6 +2188,11 @@ function frame(now) {
   const closeUp = home && viewer.visible;
   const runner = closeUp ? viewer.actor : boost ? activeForm : cast[choice],
     rum = !home && runner === founder,
+    // Only Armin grows. The Rumbling uses separate, ordinary-sized clones.
+    growth =
+      !home && runner === colossus
+        ? T.MathUtils.smoothstep(Math.min(10 - boost, boost), 0, 0.32)
+        : 0,
     human = isHuman(),
     t = home ? time * 3.2 : time * 11 + distance * 0.24;
   for (let a of [...models, monster, pilot, erenChaser]) a.visible = false;
@@ -2195,6 +2204,7 @@ function frame(now) {
     !home && air > 0 && Math.abs((distance % period) - 62) > 2;
   airShadow.position.x = x;
   airShadow.scale.set(2.24 - air * 0.22, 1.6 - air * 0.17, 1);
+  if (growth) airShadow.scale.multiplyScalar(1 + 1.6 * growth);
   const steer = home ? 0 : steeringTarget() - x;
   const lean = Math.max(-1, Math.min(1, steer));
   runner.rotation.z = lean * 0.17;
@@ -2216,7 +2226,7 @@ function frame(now) {
             ? 0.89
             : runner === cart
               ? 1.12
-              : 1.06,
+              : 1.06 + 1.7 * growth,
   );
   if (!home) {
     const squash = 0.095 * landing * sin(pi * landing);
@@ -2345,6 +2355,16 @@ function frame(now) {
     scoutCamera.position.set(x * 0.15, 9.25, 6.4);
     scoutCamera.rotation.x = -0.437;
     scoutCamera.updateProjectionMatrix();
+  }
+  // Move with the transformation so the head stays below the road preview.
+  if (growth) {
+    const { lerp } = T.MathUtils;
+    const targetY = frontView ? 6.2 + air : 13.44 + air * 0.63;
+    const follow = frontView ? (narrow ? 0.79 : 0.38) : (narrow ? 0.76 : 0.41);
+    cam.position.x = lerp(cam.position.x, x * follow, growth);
+    cam.position.y = lerp(cam.position.y, targetY, growth);
+    cam.position.z = lerp(cam.position.z, frontView ? -14.45 : 13.7, growth);
+    cam.rotation.x = lerp(cam.rotation.x, frontView ? -0.075 : -0.493, growth);
   }
   if (closeUp) viewer.pose(runner, dt);
   land.rotation.y = frontView ? pi : 0;
